@@ -1,4 +1,4 @@
-"""Reproduce the v2.1.0 portable Windows archive on Linux with Info-ZIP 3.0."""
+"""Reproduce the v2.2.0 portable Windows archive on Linux with Info-ZIP 3.0."""
 from pathlib import Path
 from zipfile import ZipFile
 from tempfile import TemporaryDirectory
@@ -46,11 +46,11 @@ def assemble(runtime, destination):
             raise ValueError('Electron checksum mismatch')
     destination.mkdir(exist_ok=True)
     layout = json.loads((PKG / 'layout.json').read_text())
-    windows = destination / 'Flux-2.1-Windows-x64.zip'
-    web = destination / 'Flux-2.1-Web.zip'
+    windows = destination / 'Flux-2.2-Windows-x64.zip'
+    web = destination / 'Flux-2.2-Web.zip'
     shutil.copyfile(PKG / web.name, web)
-    shutil.copyfile(ROOT / 'GUIDE.txt', destination / 'Flux-2.1-Guide.txt')
-    shutil.copyfile(ROOT / 'SHA256SUMS.txt', destination / 'Flux-2.1-SHA256SUMS.txt')
+    shutil.copyfile(ROOT / 'GUIDE.txt', destination / 'Flux-2.2-Guide.txt')
+    shutil.copyfile(ROOT / 'SHA256SUMS.txt', destination / 'Flux-2.2-SHA256SUMS.txt')
     with TemporaryDirectory() as work, ZipFile(runtime) as electron, \
             ZipFile(PKG / 'application.zip') as app, ZipFile(web) as browser:
         for name in layout:
@@ -64,7 +64,7 @@ def assemble(runtime, destination):
             if name == 'Flux/README-RU.txt':
                 shutil.copyfile(ROOT / 'GUIDE.txt', target)
             elif name == 'Flux/resources/app/index.html':
-                target.write_bytes(browser.read('Flux-2.1.html'))
+                target.write_bytes(browser.read('Flux-2.2.html'))
             elif name.startswith('Flux/resources/app/'):
                 target.write_bytes(app.read(name))
             else:
@@ -79,7 +79,7 @@ def assemble(runtime, destination):
                        input='\n'.join(layout) + '\n', text=True, env={**os.environ, 'TZ': 'UTC'})
         normalize_owner(Path(work) / 'portable.zip')
         shutil.copyfile(Path(work) / 'portable.zip', windows)
-    subprocess.run(['sha256sum', '-c', 'Flux-2.1-SHA256SUMS.txt'], cwd=destination, check=True)
+    subprocess.run(['sha256sum', '-c', 'Flux-2.2-SHA256SUMS.txt'], cwd=destination, check=True)
 
 
 if __name__ == '__main__':
