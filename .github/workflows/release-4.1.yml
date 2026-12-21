@@ -1,0 +1,30 @@
+name: Assemble Flux 4.1 release
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main' && github.repository == 'hxvvvvxn/flux-rgb-studio'
+    runs-on: ubuntu-24.14
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the public release files at the selected commit
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Assemble and verify release assets
+        run: |
+          curl -fsSL --retry 3 'https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip' -o "$RUNNER_TEMP/electron.zip"
+          python3 Flux-4.1/packaging/assemble.py "$RUNNER_TEMP/electron.zip" dist
+          sha256sum dist/*
+      - name: Attach verified files to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v4.1.0 -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload v4.1.0 -R "$GITHUB_REPOSITORY" dist/*
