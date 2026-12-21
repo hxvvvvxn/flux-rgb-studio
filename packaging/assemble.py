@@ -1,4 +1,4 @@
-"""Reproduce the v3.4.0 portable Windows archive on Linux with Info-ZIP 3.0."""
+"""Reproduce the v4.0.0 portable Windows archive on Linux with Info-ZIP 3.0."""
 from pathlib import Path
 from zipfile import ZipFile
 from tempfile import TemporaryDirectory
@@ -46,17 +46,17 @@ def assemble(runtime, destination):
             raise ValueError('Electron checksum mismatch')
     destination.mkdir(exist_ok=True)
     layout = json.loads((PKG / 'layout.json').read_text())
-    windows = destination / 'Flux-3.4-Windows-x64.zip'
-    web = destination / 'Flux-3.4-Web.zip'
+    windows = destination / 'Flux-4.0-Windows-x64.zip'
+    web = destination / 'Flux-4.0-Web.zip'
     shutil.copyfile(PKG / web.name, web)
-    shutil.copyfile(ROOT / 'GUIDE.txt', destination / 'Flux-3.4-Guide.txt')
-    shutil.copyfile(ROOT / 'SHA256SUMS.txt', destination / 'Flux-3.4-SHA256SUMS.txt')
+    shutil.copyfile(ROOT / 'GUIDE.txt', destination / 'Flux-4.0-Guide.txt')
+    shutil.copyfile(ROOT / 'SHA256SUMS.txt', destination / 'Flux-4.0-SHA256SUMS.txt')
     with TemporaryDirectory() as work, ZipFile(runtime) as electron, \
             ZipFile(PKG / 'application.zip') as app, ZipFile(web) as browser:
-        for extra in ('Flux-3.4.html', 'Flux-3.4-Sky.json'):
+        for extra in ('Flux-4.0.html', 'Flux-4.0-Sky.json', 'Flux-4.0-Art.json', 'Flux-4.0-Live.json'):
             (destination / extra).write_bytes(browser.read(extra))
-        for extra in ('Flux-3.4-Profiles.zip', 'Flux-3.4-Preview.mp4'):
-            shutil.copyfile(PKG / extra, destination / extra)
+        profiles = 'Flux-4.0-Profiles.zip'
+        shutil.copyfile(PKG / profiles, destination / profiles)
         for name in layout:
             target = Path(work) / name
             if not target.resolve().is_relative_to(Path(work)):
@@ -68,11 +68,11 @@ def assemble(runtime, destination):
             if name == 'Flux/README-RU.txt':
                 shutil.copyfile(ROOT / 'GUIDE.txt', target)
             elif name == 'Flux/Last-Train.mp3':
-                target.write_bytes(browser.read('Flux-3.4-Last-Train.mp3'))
-            elif name == 'Flux/Flux-3.4-Sky.json':
-                target.write_bytes(browser.read('Flux-3.4-Sky.json'))
+                target.write_bytes(browser.read('Flux-4.0-Last-Train.mp3'))
+            elif name in ('Flux/Flux-4.0-Sky.json', 'Flux/Flux-4.0-Live.json', 'Flux/Flux-4.0-Art.json'):
+                target.write_bytes(browser.read(target.name))
             elif name == 'Flux/resources/app/index.html':
-                target.write_bytes(browser.read('Flux-3.4.html'))
+                target.write_bytes(browser.read('Flux-4.0.html'))
             elif name.startswith('Flux/resources/app/'):
                 target.write_bytes(app.read(name))
             else:
@@ -86,8 +86,8 @@ def assemble(runtime, destination):
         subprocess.run(['zip', '-q', '-3', 'portable.zip', '-@'], check=True, cwd=work,
                        input='\n'.join(layout) + '\n', text=True, env={**os.environ, 'TZ': 'UTC'})
         normalize_owner(Path(work) / 'portable.zip')
-        shutil.copyfile(Path(work) / 'portable.zip', windows)
-    subprocess.run(['sha256sum', '-c', 'Flux-3.4-SHA256SUMS.txt'], cwd=destination, check=True)
+        shutil.move(Path(work) / 'portable.zip', windows)
+    subprocess.run(['sha256sum', '-c', 'Flux-4.0-SHA256SUMS.txt'], cwd=destination, check=True)
 
 
 if __name__ == '__main__':

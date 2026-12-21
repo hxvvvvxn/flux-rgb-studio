@@ -1,33 +1,25 @@
-# Flux RGB Studio 3.4
+# Flux RGB Studio 4.0
 
-**[Скачать для Windows x64 · ZIP, 162 МБ](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Windows-x64.zip)** · [Веб-версия · ZIP](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Web.zip) · [Один HTML-файл](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4.html)
+**[Скачать для Windows x64 · ZIP, 162 МБ](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-Windows-x64.zip)** · [Веб-версия · ZIP](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-Web.zip) · [Один HTML-файл](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0.html)
 
-[Полный набор профилей](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Profiles.zip) · [Новая подборка · JSON](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Sky.json) · [Видео · 18 секунд](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Preview.mp4) · [Инструкция](https://github.com/hxvvvvxn/flux-rgb-studio/blob/v3.4.0/GUIDE.txt)
+[Все профили · ZIP](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-Profiles.zip) · [Живые сцены](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-Live.json) · [Рисунки](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-Art.json) · [Небо](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-Sky.json) · [Инструкция](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-Guide.txt) · [SHA-256](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v4.0.0/Flux-4.0-SHA256SUMS.txt)
 
-Flux RGB Studio управляет подсветкой **MelGeek Centauri80** и **MADE68 Ultra V2**. Предпросмотр работает без подключения клавиатуры.
+Flux RGB Studio управляет подсветкой **MelGeek Centauri80** и **MADE68 Ultra V2**. Для знакомства с редактором подключать клавиатуру не обязательно.
 
-В Windows распакуйте весь архив, откройте папку `Flux` и запустите `Flux.exe`. Для веб-версии откройте `Flux-3.4.html` в настольном Chrome или Edge. Перед обновлением сохраните собственные профили в JSON.
+Перед обновлением экспортируйте свои профили в JSON. В Windows распакуйте архив целиком и запустите `Flux/Flux.exe`. Для веб-версии откройте `Flux-4.0.html` в настольном Chrome или Edge с поддержкой WebHID.
 
-![Облако на MelGeek Centauri80](Studio.png)
+## Что попробовать в 4.0
 
-## Что попробовать
+В разделе **Живые** собраны 20 интерактивных сцен. По умолчанию каждая занимает до 38% клавиш. Предел можно менять отдельно для слоя и для всей композиции.
 
-- Откройте «Эффекты» → «Облако». При нажатии клавиши с края облака сорвутся капли. Для постоянного дождя выберите «Морось».
-- В фильтре «Новые» также есть «Светлячки», «Бумажный самолёт», «Лунный кит», «Небесный фонарь» и «Капля».
-- В «Затмении», «Медузе» и «Орбитах» теперь по три четырёхцветные палитры. Можно включить смену оттенков за 18, 45 или 90 секунд.
-- Через Ctrl+K найдите сцены «Час дождя», «Полярный рейс», «Сад в июле» и «Синий пролив».
+- **Последний самурай**. Удерживайте H около секунды и отпустите для взмаха катаны на фоне красной луны.
+- **Жидкая ртуть**. Зажмите D, G, J и K. Капли потянутся друг к другу. Попробуйте изменить вязкость.
+- **Рельсотрон**. Удерживайте D или K для заряда. Отпустите клавишу, чтобы направить луч к дальнему краю.
+- **Нить пульса**. Удерживайте от двух до четырёх клавиш. Свет побежит по контуру между ними.
 
-В полном наборе по 113 профилей для каждой раскладки. Чтобы добавить только новую подборку в «Мои», откройте «Профили» → «Импорт» и выберите `Flux-3.4-Sky.json`. Файл содержит 27 цветовых вариантов и четыре многослойные сцены для обеих клавиатур.
+В **Таймлайне** можно менять порядок и длительность этапов автопоказа. В **Траектории** нарисуйте путь мышью. Кнопка **Сравнить** показывает обе раскладки, а **Перелёт** переносит эффект с одной клавиатуры на другую.
 
-![Шесть новых эффектов в движении](Effects.gif)
-
-## Редактор
-
-В библиотеке 102 палитры. Настраивайте до 16 слоёв на каждую модель, меняйте режимы наложения и рисуйте прямо по клавишам. Наведение на эффект показывает его на экране, сохраняя текущую подсветку подключённой клавиатуры.
-
-В разделе «Аниме» откройте «Феникс» и удерживайте F. В «Ночном лотосе» по очереди зажмите D, F и G, затем отпускайте их по одной. Для озвучивания сцены откройте меню с нотой и выберите аудиофайл или источник звука.
-
-![Морось на MADE68 Ultra V2](MADE68.png)
+В редакторе 124 палитры, включая 10 новых. В архиве по 145 профилей для каждой модели. Для импорта выберите **Профили → Импорт**. В **Режимах** настраиваются автоматическая яркость, подсветка корпуса и сочетания Ctrl+Alt+1…6.
 
 ## Подключение и ограничения
 
@@ -39,7 +31,7 @@ Flux RGB Studio управляет подсветкой **MelGeek Centauri80** �
 
 ## Проверка сборки
 
-Контрольные суммы приведены в [SHA256SUMS.txt](SHA256SUMS.txt). В Windows командой `Get-FileHash .\Flux-3.4-Windows-x64.zip -Algorithm SHA256` можно проверить скачанный архив.
+Контрольные суммы приведены в [SHA256SUMS.txt](SHA256SUMS.txt). В Windows командой `Get-FileHash .\Flux-4.0-Windows-x64.zip -Algorithm SHA256` можно проверить скачанный архив.
 
 В [packaging](packaging) хранятся содержимое приложения, автономная веб-версия и сценарий сборки. Он объединяет файлы Flux с проверенным по SHA-256 дистрибутивом Electron 45.8.2 для Windows x64. Для воспроизведения сборки на Linux нужны Python 3.11 или новее и Info-ZIP 3.0.
 

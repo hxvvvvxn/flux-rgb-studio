@@ -1,4 +1,4 @@
-name: Assemble Flux 3.4 release
+name: Assemble Flux 4.0 release
 on:
   workflow_dispatch:
 
@@ -26,5 +26,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh release view v3.4.0 -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
-          gh release upload v3.4.0 -R "$GITHUB_REPOSITORY" dist/*
+          test "$(gh release view v4.0.0 -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload v4.0.0 -R "$GITHUB_REPOSITORY" dist/*
