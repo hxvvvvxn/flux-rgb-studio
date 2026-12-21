@@ -1,17 +1,20 @@
-## Flux RGB Studio 3.0
+**[Скачать для Windows x64 · ZIP, 162 МБ](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Windows-x64.zip)** · [Веб-версия · ZIP](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Web.zip) · [Один HTML-файл](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4.html)
 
-**[Скачать для Windows x64](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.0.0/Flux-3.0-Windows-x64.zip)** · [Автономная веб-версия](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.0.0/Flux-3.0-Web.zip) · [Инструкция](https://github.com/hxvvvvxn/flux-rgb-studio/blob/v3.0.0/GUIDE.txt) · [Анимация четырёх сцен](https://github.com/hxvvvvxn/flux-rgb-studio/blob/v3.0.0/Effects.gif)
+[Полный набор профилей](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Profiles.zip) · [Новая подборка · JSON](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Sky.json) · [Видео · 18 секунд](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-Preview.mp4) · [Инструкция](https://github.com/hxvvvvxn/flux-rgb-studio/blob/v3.4.0/GUIDE.txt)
 
-Версия для **MelGeek Centauri80** и **MADE68 Ultra V2**. В библиотеке 64 эффекта, 40 сцен и 34 палитры. Откройте «Все эффекты» → «Новые», чтобы попробовать 15 новых анимаций и кисть.
+Flux RGB Studio управляет подсветкой **MelGeek Centauri80** и **MADE68 Ultra V2**. Предпросмотр работает без подключения клавиатуры.
 
-- Зажмите F в «Магнитных полюсах» и отпустите её. Радиус волны зависит от времени удержания.
-- В «Раскалённом металле» повторные нажатия нагревают клавишу. «Индикатор скорости» меняется в ритме набора.
-- «Кисть» позволяет рисовать по клавишам четырьмя цветами. Ластик открывает нижний слой. Палитру можно заменить после рисования.
-- Для верхней полосы MADE68 добавлены «Ореол», «Темп набора» и «Бегущие огни».
-- Светлая и тёмная темы, миниатюры эффектов для обеих раскладок и удаление каждого слоя кнопкой «−».
+В Windows распакуйте весь архив, откройте папку `Flux` и запустите `Flux.exe`. Для веб-версии откройте `Flux-3.4.html` в настольном Chrome или Edge. Перед обновлением сохраните собственные профили в JSON.
 
-Перед обновлением экспортируйте свои профили в JSON. В Windows распакуйте весь архив и запустите Flux.exe. Веб-версия открывается из HTML в настольном Chrome или Edge.
+## Что попробовать
 
-Сборка для Windows не подписана. USB проверен на программных имитаторах. Физические клавиатуры и фоновый ввод в Windows не тестировались. Поддержка Centauri80 экспериментальная. Приложение передаёт подсветку в реальном времени и не обновляет прошивку.
+- Откройте «Эффекты» → «Облако». При нажатии клавиши с края облака сорвутся капли. Для постоянного дождя выберите «Морось».
+- В фильтре «Новые» также есть «Светлячки», «Бумажный самолёт», «Лунный кит», «Небесный фонарь» и «Капля».
+- В «Затмении», «Медузе» и «Орбитах» теперь по три четырёхцветные палитры. Можно включить смену оттенков за 18, 45 или 90 секунд.
+- Через Ctrl+K найдите сцены «Час дождя», «Полярный рейс», «Сад в июле» и «Синий пролив».
 
-[Предыдущая версия 2.2](https://github.com/hxvvvvxn/flux-rgb-studio/releases/tag/v2.2.0) по-прежнему доступна.
+В полном наборе по 113 профилей для каждой раскладки. Чтобы добавить только новую подборку в «Мои», откройте «Профили» → «Импорт» и выберите `Flux-3.4-Sky.json`. Файл содержит 27 цветовых вариантов и четыре многослойные сцены для обеих клавиатур.
+
+Сборка Windows без цифровой подписи. Интерфейс проверен в Chromium и Electron на Linux, USB проверен на имитаторе. Испытания на физических клавиатурах и в Windows не проводились. Вывод на корпус Centauri80 экспериментальный, для него нужна совместимая карта из настольного MelGeek Hive.
+
+[Контрольные суммы SHA-256](https://github.com/hxvvvvxn/flux-rgb-studio/releases/download/v3.4.0/Flux-3.4-SHA256SUMS.txt) · [Предыдущий релиз 3.0](https://github.com/hxvvvvxn/flux-rgb-studio/releases/tag/v3.0.0)
