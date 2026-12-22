@@ -1,0 +1,299 @@
+{
+  "format": "Flux-library-1",
+  "items": [
+    {
+      "name": "Разлив",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "Разлив",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keySpill",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#00ffdc",
+            "baseLight": 26
+          }
+        ]
+      }
+    },
+    {
+      "name": "Клавиша",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "Клавиша",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyTap",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#00ffdc",
+            "baseLight": 26
+          }
+        ]
+      }
+    },
+    {
+      "name": "По строке",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "По строке",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keySweep",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#00ffdc",
+            "baseLight": 26
+          }
+        ]
+      }
+    },
+    {
+      "name": "Волна",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "Волна",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyRipple",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#00ffdc",
+            "baseLight": 26
+          }
+        ]
+      }
+    },
+    {
+      "name": "Связь",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "Связь",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyLink",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#00ffdc",
+            "baseLight": 26
+          }
+        ]
+      }
+    },
+    {
+      "name": "Вверх",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "Вверх",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyLift",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#00ffdc",
+            "baseLight": 26
+          }
+        ]
+      }
+    }
+  ]
+}

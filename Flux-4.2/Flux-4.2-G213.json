@@ -1,0 +1,785 @@
+{
+  "format": "Flux-library-1",
+  "items": [
+    {
+      "name": "G213 · Кобальт",
+      "model": "g213",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "G213 · Кобальт",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keySpill",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#00ffdc",
+            "baseLight": 0
+          },
+          {
+            "id": "solid",
+            "a": "#1825af",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region1",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#212eff",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region2",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#005eff",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region3",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#00a0d1",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region4",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#00bd9b",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region5",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "G213 · Малина",
+      "model": "g213",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "G213 · Малина",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyRipple",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#ff7247",
+            "baseLight": 0
+          },
+          {
+            "id": "solid",
+            "a": "#650025",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region1",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#a40042",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region2",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#dd0055",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region3",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#99003e",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region4",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#560029",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region5",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "G213 · Мята",
+      "model": "g213",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "G213 · Мята",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyTap",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#bdff52",
+            "baseLight": 0
+          },
+          {
+            "id": "solid",
+            "a": "#004b66",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region1",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#006b75",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region2",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#008f8b",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region3",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#00ad8b",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region4",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#007449",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region5",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "G213 · Цедра",
+      "model": "g213",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "G213 · Цедра",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keySweep",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#ffeb32",
+            "baseLight": 0
+          },
+          {
+            "id": "solid",
+            "a": "#8a1002",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region1",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#b42500",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region2",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#c74600",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region3",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#9b3900",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region4",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#753102",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region5",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "G213 · Фуксия",
+      "model": "g213",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "G213 · Фуксия",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyLink",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#ff79ea",
+            "baseLight": 0
+          },
+          {
+            "id": "solid",
+            "a": "#4901b0",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region1",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#8400c9",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region2",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#c20091",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region3",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#8a006e",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region4",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#580074",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region5",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "G213 · Лайм",
+      "model": "g213",
+      "scene": {
+        "shell": {
+          "rear": {
+            "mode": "follow",
+            "color": "#4377ff",
+            "level": 66,
+            "rate": 72
+          },
+          "left": {
+            "mode": "follow",
+            "color": "#b562ff",
+            "level": 44,
+            "rate": 72
+          },
+          "right": {
+            "mode": "follow",
+            "color": "#1cd8f7",
+            "level": 44,
+            "rate": 72
+          }
+        },
+        "strip": "mirror",
+        "name": "G213 · Лайм",
+        "bright": 94,
+        "layers": [
+          {
+            "id": "keyLift",
+            "a": "#1936ff",
+            "b": "#4820ff",
+            "mode": "auto",
+            "speed": 100,
+            "width": 46,
+            "trail": 38,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "all",
+            "start": "all",
+            "mask": [],
+            "visible": true,
+            "c": "#009aff",
+            "d": "#eeff38",
+            "baseLight": 0
+          },
+          {
+            "id": "solid",
+            "a": "#156326",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region1",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#439700",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region2",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#7fbb00",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region3",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#438000",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region4",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          },
+          {
+            "id": "solid",
+            "a": "#115635",
+            "b": "#5424c8",
+            "mode": "auto",
+            "speed": 100,
+            "width": 50,
+            "trail": 60,
+            "opacity": 100,
+            "blend": "normal",
+            "direction": 1,
+            "zone": "region5",
+            "start": "all",
+            "mask": [],
+            "visible": true
+          }
+        ]
+      }
+    }
+  ]
+}
