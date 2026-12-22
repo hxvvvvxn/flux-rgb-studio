@@ -7,7 +7,7 @@ permissions: {}
 jobs:
   upload:
     if: github.ref == 'refs/heads/main' && github.repository == 'hxvvvvxn/flux-rgb-studio'
-    runs-on: ubuntu-24.24
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
       contents: write
