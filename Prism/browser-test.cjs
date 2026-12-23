@@ -81,34 +81,113 @@ const assert = require("node:assert/strict");
       assert.equal(await p.inputValue("#probe"), "1");
       await p.click("#undo");
       await p.click("#cal");
-      await p.click("#artTab");
-      await p.click("#cards button");
-      assert.equal(await p.textContent("#pickName"), "Пульс");
-      assert((await p.locator(".chosen").count()) > 10);
-      await p.selectOption("#movement", "17");
+      assert.equal(await p.locator("#library").count(), 0);
+      assert.equal(await p.locator("#react option").count(), 16);
+      await p.click("#clear");
+      await p.waitForFunction(
+        () =>
+          document.querySelectorAll(".off").length ===
+          document.querySelectorAll(".led").length,
+      );
+      assert.equal(await p.getAttribute("#brush", "aria-pressed"), "true");
+      await p.locator("#swatches button").first().click();
+      const lamp = (i) => p.locator('.led[data-id="' + i + '"]');
+      await lamp(1).scrollIntoViewIfNeeded();
+      const a = await lamp(1).boundingBox(),
+        b = await lamp(6).boundingBox();
+      await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await p.mouse.down();
+      await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await p.mouse.up();
+      const painted = () =>
+        p.evaluate(() => profile().paint.filter(Boolean).length);
+      assert.equal(await painted(), 6);
+      await p.keyboard.press("Control+z");
+      assert.equal(await painted(), 0);
+      await p.keyboard.press("Control+Shift+z");
+      assert.equal(await painted(), 6);
+      await lamp(1).click({ button: "right" });
+      assert.equal(await painted(), 5);
+      await p.click("#erase");
+      await lamp(2).click();
+      assert.equal(await painted(), 4);
+      await p.click("#sample");
+      await lamp(5).click();
+      assert.equal(await p.getAttribute("#brush", "aria-pressed"), "true");
+      await p.getByText("Плазма", { exact: true }).click();
+      await p.selectOption("#react", "12");
+      await p.selectOption("#blend", "screen");
+      await lamp(8).click();
       assert(
-        await p.evaluate(() =>
-          profile().settings.every((s) =>
-            s.part === "ink" ? s.fx === 17 : s.fx !== 17,
-          ),
+        await p.evaluate(
+          () =>
+            profile().paint[8].fx === 13 &&
+            profile().paint[8].react === 12 &&
+            profile().paint[5].fx === 9,
         ),
       );
-      await p.click("#back");
-      await p.selectOption("#movement", "13");
-      await p.click("#ink");
-      assert.equal(await p.inputValue("#movement"), "17");
-      await p.click("#forwardPage");
-      await p.click("#cards button");
-      await p.click("#undo");
-      assert.equal(await p.textContent("#pickName"), "Пульс");
-      await p.click("#restore");
-      assert.equal(await p.evaluate(() => profile().name), "Основной");
-      await p.click("#sceneTab");
-      await p.click("#cards button");
-      assert.equal(await p.textContent("#pickName"), "Полярная буря");
-      assert.equal(await p.locator(".chosen").count(), 0);
+      await p.click("#base");
+      await p.locator("#swatches button").nth(6).click();
+      assert(
+        await p.evaluate(
+          () => profile().settings[0].fx === 9 && compiled[8].under?.fx === 9,
+        ),
+      );
+      await p.click("#background");
+      assert(
+        await p.evaluate(
+          () => !compiled[0] && compiled[8].fx === 13 && !compiled[8].under,
+        ),
+      );
+      await p.getByText("WASD", { exact: true }).click();
+      await p.click("#fill");
+      await p.selectOption("#react", "6");
+      await p.check("#only");
+      await p.waitForFunction(() =>
+        Array.from(document.querySelectorAll(".chosen")).every(
+          (el) => el.rgb === "rgb(0,0,0)",
+        ),
+      );
+      await p.keyboard.press("w");
+      await p.waitForFunction(() =>
+        Array.from(document.querySelectorAll(".chosen")).some(
+          (el) => el.rgb !== "rgb(0,0,0)",
+        ),
+      );
       await p.reload();
-      assert.equal(await p.textContent("#pickName"), "Полярная буря");
+      assert.equal(await painted(), 9);
+      assert(
+        await p.evaluate(
+          () => profile().paint[8].blend === "screen" && !profile().background,
+        ),
+      );
+      await p.selectOption("#preset", "Пульс");
+      assert((await painted()) > 10);
+      await p.selectOption("#preset", "Полярная буря");
+      assert.equal(await painted(), 0);
+      await p.click("#undo");
+      assert((await painted()) > 10);
+      await p.click("#redo");
+      assert.equal(await painted(), 0);
+      const legacy = await p.evaluate(() => {
+        const data = structuredClone(profile());
+        delete data.paint;
+        delete data.background;
+        data.name = "Legacy";
+        return JSON.stringify({ model, profile: data });
+      });
+      await p.setInputFiles("#upload", {
+        name: "old.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(legacy),
+      });
+      await p.waitForFunction(() => profile().name === "Legacy");
+      assert(
+        await p.evaluate(
+          () =>
+            profile().background && profile().paint.every((s) => s === null),
+        ),
+      );
       await p.click("#connect");
       await p.waitForSelector("#status.live");
       await p.waitForTimeout(220);
@@ -130,7 +209,9 @@ const assert = require("node:assert/strict");
     }
     for (const width of [1440, 1024, 768, 390]) {
       await p.setViewportSize({ width, height: 900 });
-      console.log(width, await p.evaluate(() => document.body.scrollWidth));
+      const actual = await p.evaluate(() => document.body.scrollWidth);
+      assert.equal(actual, width);
+      console.log(width, actual);
     }
     assert.deepEqual(errors, []);
   } finally {

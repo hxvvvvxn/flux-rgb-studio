@@ -30,7 +30,7 @@ let model,
   hits = [],
   last = 0;
 const profile = () => profiles[current];
-const config = () => profile().settings[[...selected][0]];
+
 let housing = null;
 const key = () =>
   "prism.v1." + model + (housing ? "." + housing.lamps.length : "");
@@ -61,6 +61,8 @@ $("cache").onchange = async (e) => {
 };
 const fresh = () => ({
   name: "Основной",
+  background: true,
+  paint: board.lamps.map(() => null),
   settings: board.lamps.map(() => structuredClone(defaults)),
   map: board.lamps.map((_, i) => i),
 });
@@ -81,17 +83,38 @@ function validate(p) {
     p.settings.length !== n
   )
     throw Error("Проверьте профиль и раскладку");
-  for (const s of p.settings) {
+  if (p.paint === undefined) {
+    p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
+    p.settings = p.settings.map((s) =>
+      s?.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
+    );
+    p.background = true;
+  }
+  if (
+    !Array.isArray(p.paint) ||
+    p.paint.length !== n ||
+    typeof p.background !== "boolean"
+  )
+    throw Error("Некорректные слои");
+  for (const s of [...p.settings, ...p.paint.filter((v) => v !== null)]) {
     const limits = {
       speed: 100,
       level: 100,
       size: 100,
       angle: 360,
-      react: 5,
+      react: reactions.length - 1,
       fx: effects.length - 1,
     };
     if (
       !s ||
+      (s.blend !== undefined &&
+        !["normal", "screen", "add"].includes(s.blend)) ||
+      (s.opacity !== undefined &&
+        (!Number.isInteger(s.opacity) || s.opacity < 0 || s.opacity > 100)) ||
+      (s.power !== undefined &&
+        (!Number.isInteger(s.power) || s.power < 0 || s.power > 100)) ||
+      (s.only !== undefined && typeof s.only !== "boolean") ||
+      (s.accent != null && !validHex(s.accent)) ||
       !Array.isArray(s.colors) ||
       s.colors.length !== 3 ||
       !s.colors.every(validHex) ||
@@ -116,7 +139,6 @@ function store() {
   }
 }
 function load() {
-  previousProfile = null;
   model = $("model").value;
   board = layout(model);
   hits = [];
@@ -155,42 +177,246 @@ function load() {
   }
   renderBoard();
   switchProfile(current);
-  displayCards(galleryList, galleryPage);
+}
+let tool = "select",
+  brush = {
+    ...defaults,
+    fx: 9,
+    react: 0,
+    colors: ["#ff3e80", "#774aff", "#00f8ce"],
+  },
+  redoStack = [];
+let demoBrush = null;
+const brushTools = ["brush", "erase", "sample"];
+const toolsList = ["select", ...brushTools, "base"];
+const visible = (i) =>
+  profile().paint[i] ?? (profile().background ? profile().settings[i] : null);
+const source = (i) =>
+  tool === "base" ? profile().settings[i] : (visible(i) ?? brush);
+const config = () =>
+  brushTools.includes(tool) ? brush : source(selected.values().next().value);
+function compile(i) {
+  const s = visible(i);
+  compiled[i] = s ? prepare(s) : null;
+  if (
+    s &&
+    profile().paint[i] &&
+    profile().background &&
+    ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
+  )
+    compiled[i].under = prepare(profile().settings[i]);
+}
+function refresh() {
+  compiled = Array(all.length);
+  all.forEach(compile);
+  hits = [];
+  demoBrush = null;
+  select([...selected]);
+  store();
 }
 function switchProfile(i) {
   current = i;
+  tool = "select";
+  drag = null;
   historyStack = [];
-  $("undo").disabled = true;
+  redoStack = [];
   $("profile").replaceChildren(
     ...profiles.map((p, j) => new Option(p.name, j)),
   );
   $("profile").value = i;
-  compiled = profile().settings.map(prepare);
-  const mask = parts("ink");
-  select(mask.length ? mask : all);
-  store();
+  selected = new Set(all);
+  refresh();
+}
+function snapshot() {
+  return { state: structuredClone(profile()), tool, ids: [...selected] };
+}
+function syncHistory() {
+  $("undo").disabled = !historyStack.length;
+  $("redo").disabled = !redoStack.length;
 }
 function checkpoint() {
-  historyStack.push(structuredClone(profile()));
+  historyStack.push(snapshot());
   if (historyStack.length > 40) historyStack.shift();
-  $("undo").disabled = false;
+  redoStack = [];
+  syncHistory();
 }
-$("undo").onclick = () => {
-  profiles[current] = historyStack.pop();
-  $("undo").disabled = !historyStack.length;
-  compiled = profile().settings.map(prepare);
-  select([...selected]);
-  store();
-};
+function restore(from, to) {
+  if (!from.length) return;
+  to.push(snapshot());
+  const entry = from.pop();
+  profiles[current] = entry.state;
+  tool = entry.tool;
+  selected = new Set(entry.ids);
+  refresh();
+}
+$("undo").onclick = () => restore(historyStack, redoStack);
+$("redo").onclick = () => restore(redoStack, historyStack);
 function edit(changes, record = true) {
+  demoBrush = null;
+  if (brushTools.includes(tool)) {
+    Object.assign(brush, changes);
+    tool = "brush";
+    sync();
+    return;
+  }
   if (record) checkpoint();
   for (const i of selected) {
-    const s = profile().settings[i];
-    Object.assign(s, changes);
-    compiled[i] = prepare(s);
+    const s = { ...source(i), ...changes };
+
+    if (tool === "base") profile().settings[i] = s;
+    else profile().paint[i] = s;
+    compile(i);
   }
   sync();
   store();
+}
+function changeTool(id) {
+  demoBrush = null;
+  if (testing) $("cal").click();
+  if (id === "base" && !profile().background) {
+    checkpoint();
+    profile().background = true;
+    tool = id;
+    selected = new Set(all);
+    refresh();
+    return;
+  }
+  tool = id;
+  select(id === "base" ? all : [...selected]);
+}
+function setPaint(i, s) {
+  profile().paint[i] = s ? structuredClone(s) : null;
+  compile(i);
+}
+function paintSelection(s) {
+  checkpoint();
+  for (const i of selected) setPaint(i, s);
+  tool = "select";
+  select([...selected]);
+  store();
+}
+function syncCanvas() {
+  syncHistory();
+  for (const t of toolsList) {
+    $(t).classList.toggle("active", tool === t);
+    $(t).setAttribute("aria-pressed", tool === t);
+  }
+  $("board").dataset.mode = tool;
+  const on = profile().background;
+  $("background").textContent = on ? "Фон включён" : "Без фона";
+  $("background").setAttribute("aria-pressed", on);
+  $("background").classList.toggle("active", on);
+  $("preset").options[0].textContent = profile().piece || "Пресеты";
+  $("fill").disabled = tool === "base";
+  $("fill").textContent =
+    selected.size === all.length ? "Залить всё" : "Залить · " + selected.size;
+  $("selected").textContent =
+    tool === "base"
+      ? "Фон · все LED"
+      : brushTools.includes(tool)
+        ? "Мазки · " + profile().paint.filter(Boolean).length + " LED"
+        : selected.size === 1
+          ? board.lamps[[...selected][0]].name +
+            " · LED " +
+            profile().map[[...selected][0]]
+          : selected.size + " / " + all.length + " LED";
+  $("brushDot").style.background =
+    "linear-gradient(120deg," +
+    (brush.fx === 9 ? [brush.colors[0], brush.colors[0]] : brush.colors).join(
+      ",",
+    ) +
+    ")";
+  $("target").textContent = "Кисть · " + effects[brush.fx];
+  $("hint").textContent = {
+    select:
+      "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
+    brush:
+      "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
+    erase: "Ведите по клавишам, чтобы вернуть фон. Без фона они погаснут.",
+    sample:
+      "Нажмите на клавишу, чтобы скопировать в кисть цвет, эффект и отклик.",
+    base: "Настройки фона действуют под всеми мазками. Нажмите «Кисть», чтобы рисовать поверх.",
+  }[tool];
+}
+function setupCanvas() {
+  for (const t of toolsList) $(t).onclick = () => changeTool(t);
+  $("background").onclick = () => {
+    checkpoint();
+    profile().background = !profile().background;
+    if (tool === "base") tool = "select";
+    refresh();
+  };
+  $("clear").onclick = () => {
+    if (paused) $("pause").click();
+    if (testing) $("cal").click();
+    checkpoint();
+    profile().paint = all.map(() => null);
+    profile().settings = all.map(() => structuredClone(defaults));
+    profile().background = false;
+    delete profile().piece;
+    tool = "brush";
+    selected = new Set(all);
+    refresh();
+  };
+  $("fill").onclick = () => paintSelection(brush);
+  for (const hex of [
+    "#ff365e",
+    "#ff952f",
+    "#ffdf4f",
+    "#a4ff45",
+    "#00efbc",
+    "#27beff",
+    "#6365ff",
+    "#be58ff",
+    "#ff78cf",
+    "#ffffff",
+    "#000000",
+  ]) {
+    const btn = add($("swatches"), "button");
+    btn.style.background = hex;
+    btn.title = hex === "#000000" ? "Погасить" : "Цвет " + hex;
+    btn.ariaLabel = btn.title;
+    btn.onclick = () => {
+      const changes = {
+        fx: 9,
+        colors: [hex, ...config().colors.slice(1)],
+        only: false,
+        react: 0,
+        level: config().level || 85,
+        ...(hex === "#000000" ? { opacity: 100, blend: "normal" } : {}),
+      };
+
+      edit(changes);
+    };
+  }
+  for (const [label, list] of [
+    ["Сцены", scenes],
+    ["Рисунки", pictures],
+  ]) {
+    const group = add($("preset"), "optgroup");
+    group.label = label;
+    for (const item of list) group.append(new Option(item.name, item.name));
+  }
+  $("preset").onchange = (e) => {
+    const item = [...scenes, ...pictures].find(
+      (p) => p.name === e.target.value,
+    );
+    if (!item) return;
+    if (testing) $("cal").click();
+    checkpoint();
+    const settings = recipe(board, item);
+    profile().paint = settings.map((s) => (s.part === "ink" ? s : null));
+    profile().settings = settings.map((s) =>
+      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
+    );
+    profile().background = true;
+    profile().piece = item.name;
+    tool = "select";
+    const ink = all.filter((i) => profile().paint[i]);
+    selected = new Set(ink.length ? ink : all);
+    refresh();
+    e.target.value = "";
+  };
 }
 let all, groups;
 function select(ids) {
@@ -202,10 +428,6 @@ function select(ids) {
       selected.size !== leds.length && selected.has(i),
     ),
   );
-  $("selected").textContent =
-    selected.size === 1
-      ? board.lamps[ids[0]].name + " · LED " + profile().map[ids[0]]
-      : selected.size + " / " + leds.length + " LED";
   for (const [el, list] of groups)
     el.classList.toggle(
       "active",
@@ -266,7 +488,10 @@ function renderBoard() {
     if (!list.length) return;
     const b = add($("groups"), "button", title);
     groups.push([b, list]);
-    b.onclick = () => select(list);
+    b.onclick = () => {
+      tool = "select";
+      select(list);
+    };
   }
   group("Всё", all);
   if (made || housing)
@@ -297,13 +522,13 @@ function hit(ids) {
   hits.push({ x: l.x, y: l.y, time: clock, ids });
   if (hits.length > 20) hits.shift();
 }
-function point(e) {
-  const id = document.elementFromPoint(e.clientX, e.clientY)?.dataset.id;
+function point(x, y) {
+  const id = document.elementFromPoint(x, y)?.dataset.id;
   if (id === undefined) return;
   const i = +id;
   $("where").textContent = board.lamps[i].name + " · LED " + profile().map[i];
-  if (!drag || drag.last === i) return;
-  drag.last = i;
+  if (!drag || drag.visited.has(i)) return;
+  drag.visited.add(i);
   if (testing) {
     checkpoint();
     const map = profile().map,
@@ -315,28 +540,111 @@ function point(e) {
     drag = null;
     return;
   }
+  if (drag.mode === "sample") {
+    const s = visible(i);
+    if (s) {
+      brush = structuredClone(s);
+      delete brush.part;
+      changeTool("brush");
+    }
+    drag = null;
+    return;
+  }
+  if (drag.mode === "brush" || drag.mode === "erase") {
+    if (!drag.changed) checkpoint();
+    drag.changed = true;
+    setPaint(i, drag.mode === "brush" ? brush : null);
+    return;
+  }
   if (drag.remove) drag.set.delete(i);
   else drag.set.add(i);
   select([...drag.set]);
   hit([i]);
 }
+function movePointer(e) {
+  if (!drag) {
+    point(e.clientX, e.clientY);
+    return;
+  }
+  if (e.pointerId !== drag.pointer) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / drag.pitch));
+  const x = drag.x,
+    y = drag.y;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  for (let n = 1; n <= steps && drag; n++)
+    point(x + (dx * n) / steps, y + (dy * n) / steps);
+}
+$("board").oncontextmenu = (e) => e.preventDefault();
 $("board").onpointerdown = (e) => {
-  if (e.button) return;
+  if (drag || ![0, 2].includes(e.button)) return;
+  demoBrush = null;
+  e.preventDefault();
+  if (tool === "base" && !testing) changeTool("select");
   drag = {
+    mode: e.button === 2 ? "erase" : tool,
+    pointer: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    pitch: Math.max(1, $("board").clientWidth / 230),
+    visited: new Set(),
     remove: e.altKey,
     set: new Set(e.shiftKey || e.altKey || e.ctrlKey ? selected : []),
   };
   $("board").setPointerCapture(e.pointerId);
-  point(e);
+  movePointer(e);
 };
-$("board").onpointermove = point;
-window.onpointerup = window.onpointercancel = () => (drag = null);
+$("board").onpointermove = movePointer;
+function endStroke(e) {
+  if (!drag || (e.pointerId !== undefined && drag.pointer !== e.pointerId))
+    return;
+  if (e.type === "pointerup") movePointer(e);
+  if (drag?.changed) {
+    sync();
+    store();
+  }
+  drag = null;
+}
+for (const type of ["pointerup", "pointercancel", "blur"])
+  window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
-  if (e.repeat || $("menu").open || e.target.matches("input")) return;
+  if (
+    e.repeat ||
+    $("menu").open ||
+    e.target.matches("input[type=text],input[type=number],textarea")
+  )
+    return;
+  if ((e.ctrlKey || e.metaKey) && ["KeyZ", "KeyY"].includes(e.code)) {
+    e.preventDefault();
+    $(e.shiftKey || e.code === "KeyY" ? "redo" : "undo").click();
+    return;
+  }
+  if (e.code === "Delete" && e.shiftKey && tool === "select" && !testing) {
+    paintSelection(null);
+    return;
+  }
+  if (e.code === "Escape" && tool !== "select") {
+    changeTool("select");
+    return;
+  }
   const key = board.keys.find((k) => k.code === e.code);
   if (key) hit(key.ids);
 };
-$("demo").onclick = () => hit(board.keys.find((k) => k.code === "KeyG").ids);
+$("demo").onclick = () => {
+  if (paused) $("pause").click();
+  const key = board.keys.find((k) => k.code === "KeyG");
+  if (tool === "brush") {
+    demoBrush = { s: prepare(brush), time: clock };
+    hit(key.ids);
+  } else
+    hit(
+      tool === "base" || selected.size === all.length
+        ? key.ids
+        : [selected.values().next().value],
+    );
+};
 const probe = () =>
   Math.min(all.length - 1, Math.max(0, Math.floor(+$("probe").value) || 0));
 function step(n) {
@@ -347,6 +655,7 @@ $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 $("cal").onclick = () => {
   testing = !testing;
+  demoBrush = null;
   $("cal").classList.toggle("active", testing);
   $("tune").hidden = !testing;
 };
@@ -361,127 +670,6 @@ $("pause").onclick = () => {
   $("pause").textContent = paused ? "▶" : "Ⅱ";
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
-let galleryList = pictures,
-  galleryPage = 0,
-  previousProfile;
-function thumbnail(item) {
-  const settings = recipe(board, item);
-  const dots = board.lamps.map((lamp, i) => {
-    if (lamp.zone !== "Клавиши") return "";
-    const rgb = color(prepare(settings[i]), lamp, i, 1.3, []);
-    const fill =
-      item.rows && settings[i].part === "back"
-        ? "#30313d"
-        : "rgb(" + rgb.join(",") + ")";
-    return (
-      '<rect width="8" height="8" rx="1.7" x="' +
-      (lamp.x * 10 - 4) +
-      '" y="' +
-      (lamp.y * 10 - 4) +
-      '" fill="' +
-      fill +
-      '"/>'
-    );
-  });
-  return (
-    '<svg aria-hidden="true" viewBox="0 0 160 64">' + dots.join("") + "</svg>"
-  );
-}
-function displayCards(list = galleryList, page = 0) {
-  galleryList = list;
-  const count = Math.ceil(list.length / 6);
-  galleryPage = (page + count) % count;
-  $("page").textContent = galleryPage + 1 + " / " + count;
-  $("sceneTab").classList.toggle("active", list === scenes);
-  $("artTab").classList.toggle("active", list === pictures);
-  $("cards").replaceChildren();
-  for (const item of list.slice(galleryPage * 6, galleryPage * 6 + 6)) {
-    const b = add($("cards"), "button");
-    b.innerHTML = thumbnail(item);
-    add(b, "span", item.name);
-    b.dataset.title = item.name;
-    b.onclick = () => applyCard(item);
-  }
-  syncGallery();
-}
-function parts(id) {
-  return all.filter((i) => profile().settings[i].part === id);
-}
-function applyCard(item) {
-  if (testing) $("cal").click();
-  // Keep the user's ordinary profiles intact, including their calibration.
-  const entering = !profile().workbench;
-  if (entering) {
-    previousProfile = profile();
-    let slot = profiles.findIndex((p) => p.workbench);
-    if (slot < 0) {
-      slot = profiles.length;
-      profiles.push({
-        ...structuredClone(profile()),
-        name: "Галерея",
-        workbench: true,
-      });
-    }
-    switchProfile(slot);
-  }
-  checkpoint();
-  if (entering) profile().map = previousProfile.map.slice();
-  profile().piece = item.name;
-  profile().settings = recipe(board, item);
-  compiled = profile().settings.map(prepare);
-  hits = [];
-  select(item.rows ? parts("ink") : all);
-  store();
-}
-function syncGallery() {
-  const name = profile().piece;
-  $("pickName").textContent = name || "";
-  $("tip").textContent = !name
-    ? "Выберите рисунок или сцену для всей клавиатуры"
-    : profile().workbench
-      ? "Сохранить копию через «+ Профиль»"
-      : "";
-  $("restore").hidden =
-    !profile().workbench || !profiles.some((p) => !p.workbench);
-  let isMask = false;
-  for (const id of ["ink", "back", "edge"]) {
-    const ids = parts(id);
-    $(id).hidden = !ids.length;
-    const active =
-      ids.length > 0 &&
-      ids.length === selected.size &&
-      ids.every((i) => selected.has(i));
-    $(id).classList.toggle("active", active);
-    if (active) isMask = true;
-  }
-  $("board").classList.toggle("mask", isMask);
-  $("movement").hidden = !name;
-  const fx = config().fx;
-  $("movement").value = [...selected].every(
-    (i) => profile().settings[i].fx === fx,
-  )
-    ? fx
-    : "";
-  for (const b of $("cards").children)
-    b.classList.toggle("active", name === b.dataset.title);
-}
-function setupGallery() {
-  $("artTab").onclick = () => displayCards(pictures);
-  $("sceneTab").onclick = () => displayCards(scenes);
-  $("backPage").onclick = () => displayCards(galleryList, galleryPage - 1);
-  $("forwardPage").onclick = () => displayCards(galleryList, galleryPage + 1);
-  for (const id of ["ink", "back", "edge"])
-    $(id).onclick = () => select(parts(id));
-  $("movement").add(new Option("Разные эффекты", ""));
-  $("movement").options[0].disabled = true;
-  effects.forEach((name, i) => $("movement").add(new Option(name, i)));
-  $("movement").onchange = (e) => edit({ fx: +e.target.value });
-  $("restore").onclick = () => {
-    const index = profiles.indexOf(previousProfile);
-    switchProfile(index < 0 ? profiles.findIndex((p) => !p.workbench) : index);
-  };
-}
-
 function setupEditor() {
   effects.forEach((name, i) => {
     const b = add($("effects"), "button");
@@ -544,13 +732,43 @@ function setupEditor() {
         ',90%,68%)"/>';
     }
     b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
-    b.onclick = () => edit({ fx: i });
+    b.onclick = () => edit({ fx: i, only: false });
   });
   $("scheme").add(new Option("Своя палитра", ""));
   $("scheme").options[0].disabled = true;
   for (const name in presets) $("scheme").add(new Option(name, name));
   $("scheme").onchange = (e) => edit({ colors: presets[e.target.value] });
-  $("react").onchange = (e) => edit({ react: +e.target.value });
+  reactions.forEach((name, i) => $("react").add(new Option(name, i)));
+  $("react").onchange = (e) => {
+    const react = +e.target.value;
+    if ([10, 11].includes(config().fx)) edit({ fx: 9, react, only: !!react });
+    else edit(react ? { react } : { react, only: false });
+  };
+  $("only").onchange = (e) => {
+    const only = e.target.checked;
+    const change = { only };
+    if (only && !config().react) change.react = 1;
+    edit(change);
+  };
+  $("blend").onchange = (e) => edit({ blend: e.target.value });
+  let fading = false;
+  $("opacity").oninput = (e) => {
+    edit({ opacity: +e.target.value }, !fading);
+    fading = true;
+  };
+  $("opacity").onchange = () => (fading = false);
+  $("auto").onclick = () => edit({ accent: null });
+  $("accent").onclick = () => {
+    if (!brushTools.includes(tool)) checkpoint();
+  };
+  $("accent").oninput = (e) => edit({ accent: e.target.value }, false);
+  let adjusting = false;
+  $("power").oninput = (e) => {
+    edit({ power: +e.target.value }, !adjusting);
+    adjusting = true;
+  };
+  $("power").onchange = () => (adjusting = false);
+
   for (let i = 0; i < 3; i++) {
     const root = add($("colors"), "label"),
       picker = add(root, "input"),
@@ -569,7 +787,9 @@ function setupEditor() {
       colors[i] = value.toLowerCase();
       edit({ colors }, record);
     }
-    picker.onclick = checkpoint;
+    picker.onclick = () => {
+      if (!brushTools.includes(tool)) checkpoint();
+    };
     picker.oninput = () => set(picker.value, false);
     hex.onchange = () =>
       set(hex.value.startsWith("#") ? hex.value : "#" + hex.value, true);
@@ -593,15 +813,26 @@ function setupEditor() {
   }
 }
 function sync() {
-  syncGallery();
+  syncCanvas();
   const s = config();
-  const mixed = [...selected].some((i) => profile().settings[i].fx !== s.fx);
+  const mixed =
+    !brushTools.includes(tool) &&
+    [...selected].some((i) => source(i).fx !== s.fx);
   $("effectName").textContent = mixed ? "Несколько эффектов" : effects[s.fx];
   Array.from($("effects").children).forEach((el, i) =>
     el.classList.toggle("active", !mixed && i === s.fx),
   );
-  $("react").disabled = s.fx === 10 || s.fx === 11;
+
   $("react").value = s.fx === 10 || s.fx === 11 ? s.fx - 9 : s.react;
+  $("layers").hidden = tool === "base";
+  $("blend").value = s.blend ?? "normal";
+  $("opacity").value = s.opacity ?? 100;
+  $("alpha").value = (s.opacity ?? 100) + "%";
+  $("only").checked = !!s.only;
+  $("accent").value = s.accent || "#ffffff";
+  $("auto").classList.toggle("active", !s.accent);
+  $("power").value = s.power ?? 100;
+  $("strength").value = (s.power ?? 100) + "%";
   $("scheme").value =
     Object.keys(presets).find((k) => String(presets[k]) === String(s.colors)) ||
     "";
@@ -743,20 +974,31 @@ function frame(now) {
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
   hits = hits.filter((h) => clock - h.time < 4.5);
+  if (demoBrush && clock - demoBrush.time > 2.3) demoBrush = null;
   const data = [],
     map = profile().map,
     id = probe();
   for (let i = 0; i < leds.length; i++) {
-    const rgb = testing
+    const cfg = demoBrush?.s || compiled[i];
+    let rgb = testing
       ? map[i] === id
         ? [200, 200, 200]
         : [0, 0, 0]
-      : color(compiled[i], board.lamps[i], i, clock, hits);
+      : cfg
+        ? color(cfg, board.lamps[i], i, clock, hits)
+        : [0, 0, 0];
+    if (!testing && cfg && ((cfg.opacity ?? 100) < 100 || cfg.under)) {
+      const lower = cfg.under
+        ? color(cfg.under, board.lamps[i], i, clock, hits)
+        : [0, 0, 0];
+      rgb = composite(lower, rgb, cfg.blend, cfg.opacity ?? 100);
+    }
     data[map[i]] = rgb;
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
       leds[i].style.setProperty("--rgb", css);
       leds[i].rgb = css;
+      leds[i].classList.toggle("off", !rgb.some(Boolean));
     }
   }
   for (const k of board.keys)
@@ -769,7 +1011,7 @@ function frame(now) {
 document.addEventListener("click", (e) => {
   if (e.detail && e.target.closest("button")) document.activeElement?.blur();
 });
-setupGallery();
+setupCanvas();
 setupEditor();
 try {
   const m = localStorage.getItem("prism.model");

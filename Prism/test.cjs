@@ -17,9 +17,11 @@ const {
   scenes,
   recipe,
   effects,
+  reactions,
+  composite,
 } = vm.runInNewContext(
   src +
-    "\n;({layout,color,prepare,defaults,shellMap,checksum,packets,compatible,pictures,scenes,recipe,effects})",
+    "\n;({layout,color,prepare,defaults,shellMap,checksum,packets,compatible,pictures,scenes,recipe,effects,reactions,composite})",
 );
 assert.equal(checksum(Buffer.from("123456789")), 0x29b1);
 for (const [model, n] of [
@@ -31,7 +33,7 @@ for (const [model, n] of [
   assert.equal(lamps.length, n);
   assert.equal(new Set(keys.map((k) => k.code)).size, model === "68" ? 68 : 79);
   for (let fx = 0; fx < effects.length; fx++)
-    for (let react = 0; react <= 5; react++) {
+    for (let react = 0; react < reactions.length; react++) {
       const cfg = prepare({ ...defaults, fx, react });
       const frame = lamps.map((lamp, i) =>
         color(cfg, lamp, i, 4, [{ x: 3, y: 2, time: 3.75, ids: [i] }]),
@@ -123,5 +125,33 @@ assert(
   ),
 );
 console.log(
-  "Layout, 360 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 960 effect combinations, RGB reports, Hive and device filters OK",
 );
+
+assert.equal(reactions.length, 16);
+assert.deepEqual(
+  composite([20, 40, 60], [60, 80, 100], "normal", 50),
+  [40, 60, 80],
+);
+assert.deepEqual(
+  composite([230, 160, 50], [100, 130, 50], "add", 100),
+  [255, 255, 100],
+);
+assert.deepEqual(
+  composite([20, 40, 60], [0, 0, 0], "screen", 100),
+  [20, 40, 60],
+);
+const key = layout("68").lamps[20];
+for (let react = 1; react < reactions.length; react++) {
+  const cfg = prepare({ ...defaults, fx: 9, react, only: true });
+  const still = color(cfg, key, 20, 1, []);
+  assert(still.every((v) => v === 0));
+  const animated = [0.01, 0.06, 0.12, 0.2, 0.3, 0.4].map((t) =>
+    color(cfg, key, 20, t, [{ ...key, time: 0, ids: [20] }]),
+  );
+  assert(
+    animated.flat().some((v) => v > 0),
+    reactions[react],
+  );
+}
+console.log("15 reactive modes and 3 blend modes OK");

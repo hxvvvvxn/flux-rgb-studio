@@ -43,7 +43,38 @@
       <div id="msg" role="status" hidden></div>
       <section class="stage">
         <div class="line top">
-          <span id="count"></span>
+          <div id="tools" class="line" role="group" aria-label="Инструменты">
+            <button id="select" title="Выделить клавиши">
+              <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
+              >Выбор
+            </button>
+            <button id="brush" title="Рисовать цветом или эффектом">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+                /></svg
+              >Кисть
+            </button>
+            <button id="erase" title="Стереть мазки и показать фон">
+              <svg viewBox="0 0 24 24">
+                <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
+              >Ластик
+            </button>
+            <button
+              id="sample"
+              aria-label="Пипетка"
+              title="Скопировать цвет, эффект и реакцию"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10" />
+              </svg>
+            </button>
+          </div>
+          <button id="clear" title="Очистить всё полотно">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg
+            >Очистить всё
+          </button>
           <div class="push"></div>
           <button id="hive">Карта Hive</button
           ><input id="cache" type="file" hidden /><button id="cal">
@@ -52,7 +83,8 @@
           <button id="undo" title="Отменить последнее изменение">
             ↶ Отменить
           </button>
-          <button id="pause" aria-label="Пауза">Ⅱ</button>
+          <button id="redo" aria-label="Повторить" title="Повторить">↷</button
+          ><button id="pause" aria-label="Пауза">Ⅱ</button>
         </div>
         <div id="tune" hidden>
           Тест LED <input type="number" id="probe" min="0" value="0" />
@@ -61,6 +93,21 @@
           <button id="reset">Сброс карты</button>
         </div>
         <div class="canvas"><div id="board"></div></div>
+        <div class="line paintbar">
+          <span id="brushDot"></span><span id="target"></span>
+          <div id="swatches" class="line"></div>
+          <button id="fill">Залить выбор</button>
+          <div class="push"></div>
+          <button id="background" title="Показать или скрыть фон">
+            Фон включён
+          </button>
+          <button id="base" title="Настроить подсветку под рисунком">
+            Настроить фон
+          </button>
+          <select id="preset" aria-label="Готовые пресеты">
+            <option value="">Пресеты</option>
+          </select>
+        </div>
         <div class="line strip">
           <div id="groups" class="line"></div>
           <div class="push"></div>
@@ -73,28 +120,8 @@
           убирает</span
         >
         <div class="push"></div>
-        <span id="where"></span>
+        <span id="count"></span><span id="where"></span>
       </div>
-      <section id="library">
-        <div class="line">
-          <button id="artTab" class="active">Рисунки · 24</button>
-          <button id="sceneTab">Сцены · 16</button>
-          <div class="push"></div>
-          <button id="backPage" aria-label="Назад">←</button>
-          <small id="page"></small>
-          <button id="forwardPage" aria-label="Далее">→</button>
-        </div>
-        <div id="cards"></div>
-        <div class="line" id="tools">
-          <strong id="pickName"></strong>
-          <span id="tip">Выберите рисунок или сцену для всей клавиатуры</span>
-          <div class="push"></div>
-          <button id="ink">Фигура</button><button id="back">Фон</button
-          ><button id="edge">Корпус</button>
-          <select id="movement" aria-label="Эффект фигуры"></select>
-          <button id="restore">Вернуть своё</button>
-        </div>
-      </section>
       <div class="panels">
         <section>
           <div class="line">
@@ -106,13 +133,7 @@
           <div class="line reaction">
             При нажатии
             <div class="push"></div>
-            <select id="react">
-              <option value="0">Без реакции</option>
-              <option value="1">Кольцо света</option>
-              <option value="2">Вспышка</option>
-              <option value="3">Крест</option>
-              <option value="4">Ореол</option>
-              <option value="5">Нагрев</option></select
+            <select id="react" aria-label="Реакция на нажатие"></select
             ><button id="demo">Тест</button>
           </div>
         </section>
@@ -125,10 +146,48 @@
           <div id="gradient"></div>
           <div id="colors"></div>
           <div id="sliders"></div>
+          <div class="line" id="layers">
+            <label for="blend">Наложение</label
+            ><select id="blend">
+              <option value="normal">Обычное</option>
+              <option value="screen">Свечение</option>
+              <option value="add">Сложение</option>
+            </select>
+            <div class="push"></div>
+            <input
+              id="opacity"
+              aria-label="Непрозрачность"
+              type="range"
+              min="0"
+              max="100"
+            /><output id="alpha"></output>
+          </div>
+          <div class="response">
+            <div class="line">
+              <strong>Отклик</strong>
+              <div class="push"></div>
+              <label
+                ><input type="checkbox" id="only" /> Только при нажатии</label
+              >
+            </div>
+            <div class="line">
+              <label for="accent">Цвет</label
+              ><input id="accent" type="color" value="#ffffff" /><button
+                id="auto"
+              >
+                Авто
+              </button>
+              <div class="push"></div>
+              <label for="power">Сила</label
+              ><input type="range" min="0" max="100" id="power" /><output
+                id="strength"
+              ></output>
+            </div>
+          </div>
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.2 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>

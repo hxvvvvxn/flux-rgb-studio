@@ -29,6 +29,24 @@ const effects = [
   "Блики",
   "Молния",
 ];
+const reactions = [
+  "Без реакции",
+  "Кольцо света",
+  "Вспышка",
+  "Крест",
+  "Ореол",
+  "Нагрев",
+  "Эхо",
+  "Горизонталь",
+  "Вертикаль",
+  "Диагонали",
+  "Призма",
+  "Огненный след",
+  "Спираль",
+  "Звёздная пыль",
+  "Луч",
+  "Затмение",
+];
 const defaults = {
   fx: 0,
   colors: presets["Полярное сияние"],
@@ -169,6 +187,12 @@ function prepare(s) {
   const rad = (s.angle * Math.PI) / 180;
   return {
     ...s,
+    accentRGB: s.accent
+      ? s.accent
+          .slice(1)
+          .match(/../g)
+          .map((h) => parseInt(h, 16))
+      : null,
     cos: Math.cos(rad),
     sin: Math.sin(rad),
     rgb: s.colors.map((hex) =>
@@ -310,7 +334,7 @@ function color(s, l, id, seconds, hits) {
       f = 0;
       break;
   }
-  rgb = (rgb || palette(s.rgb, f)).map((c) => c * g);
+  rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
   if (mode)
@@ -332,18 +356,92 @@ function color(s, l, id, seconds, hits) {
         heat += Math.exp(-age * 1.35);
         a = clamp(heat * 0.65);
       }
-      if (a > 0.005)
-        rgb = mix(
-          rgb,
+      const dx = l.x - h.x,
+        dy = l.y - h.y,
+        angle = Math.atan2(dy, dx);
+      const fade = clamp(1 - age / 1.65);
+      let tint;
+      if (mode === 6) {
+        const trail = age - d / 10;
+        a =
+          trail < 0
+            ? 0
+            : Math.pow(wave(trail * 3), 5) * Math.exp(-trail * 2.7) * fade;
+      }
+      if (mode === 7 || mode === 8) {
+        const across = Math.abs(mode === 7 ? dy : dx),
+          along = Math.abs(mode === 7 ? dx : dy);
+        a =
+          Math.exp(-across * across * 6 - Math.abs(along - 11 * age) * 1.4) *
+          fade;
+      }
+      if (mode === 9) {
+        const diff = Math.abs(Math.abs(dx) - Math.abs(dy));
+        a = Math.exp(-diff * diff * 3 - (d - age * 9) ** 2) * fade;
+      }
+      if (mode === 10) {
+        a = Math.exp(-((d - age * 7) ** 2) * 0.38) * fade;
+        tint = palette(s.rgb, angle / (Math.PI * 2) + age);
+      }
+      if (mode === 11) {
+        const front = age * 10 - d;
+        a = front < 0 ? 0 : Math.exp(-front * 0.6) * fade;
+        tint = front < 1.6 ? [255, 239, 160] : [255, 65, 21];
+      }
+      if (mode === 12) {
+        a =
+          (d < 0.2 ? 1 : wave(angle / Math.PI - age * 2.3 + d * k) ** 3) *
+          clamp(1 - d / (1 + age * 10)) *
+          fade;
+        tint = palette(s.rgb, d * k + age);
+      }
+      if (mode === 13) {
+        const delay = age - d / 12;
+        a =
+          delay < 0
+            ? 0
+            : wave(seed + delay * 3.4) ** 6 * Math.exp(-delay * 2.4) * fade;
+        tint = mix(s.rgb[1], [255, 255, 255], seed);
+      }
+      if (mode === 14) {
+        const along = dx * s.cos + dy * s.sin,
+          across = dy * s.cos - dx * s.sin;
+        a =
+          Math.exp(-Math.abs(across) * 2 - Math.abs(along - age * 13) * 0.6) *
+          fade;
+        tint = palette(s.rgb, along * k - age);
+      }
+      if (mode === 15) {
+        a = Math.exp(-((d - age * 8) ** 2) * 0.7) * fade;
+        tint = s.only ? [126, 88, 255] : [0, 0, 0];
+      }
+      if (a > 0.005) {
+        const fallback =
           mode === 5
             ? mix([255, 183, 42], [255, 14, 55], clamp(heat - 1))
             : s.fx === 10 || s.fx === 11
               ? mix(s.rgb[0], s.rgb[2], clamp(age))
-              : [255, 255, 255],
-          a,
+              : [255, 255, 255];
+        rgb = mix(
+          rgb,
+          s.accentRGB || tint || fallback,
+          clamp((a * (s.power ?? 100)) / 100),
         );
+      }
     }
   return rgb.map((c) => Math.round((c * s.level) / 100));
+}
+function composite(bottom, top, mode, opacity) {
+  return top.map((v, i) => {
+    const b = bottom[i];
+    const merged =
+      mode === "add"
+        ? Math.min(255, b + v)
+        : mode === "screen"
+          ? 255 - ((255 - b) * (255 - v)) / 255
+          : v;
+    return Math.round(b + ((merged - b) * opacity) / 100);
+  });
 }
 function shellMap(raw) {
   const list = raw?.lamps ?? raw?.data?.lamps;

@@ -384,93 +384,305 @@ dialog::backdrop {
     gap: 8px;
   }
 }
-#library {
-  margin: 0 0 16px;
-  padding: 16px 20px;
+
+[hidden] {
+  display: none !important;
 }
-#library button,
-#library select {
-  font-size: 13px;
+:root {
+  font-family: Inter, system-ui, sans-serif;
 }
-#library .line {
-  gap: 7px;
+body {
+  font-family: inherit;
 }
-#cards {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 9px;
-  margin: 14px 0;
+.top {
+  border-bottom: 1px solid #ffffff0f;
+  background: #17181ed9;
+  gap: 6px;
 }
-#cards button {
-  background: linear-gradient(160deg, #242531, #111219);
-  border: 1px solid #363640;
-  padding: 10px 6px;
-  min-width: 0;
-  display: grid;
-  grid-template-rows: auto 1fr;
+.top button,
+.paintbar button,
+.paintbar select {
+  display: inline-flex;
   align-items: center;
-}
-#cards button:hover {
-  border-color: #888899;
-}
-#cards button.active {
-  border-color: var(--lime);
-  background: #21281e;
-}
-#cards svg {
-  display: block;
-  width: 100%;
-  margin: 0 auto 7px;
-  max-width: 155px;
-}
-#tip {
+  gap: 7px;
+  min-height: 34px;
   font-size: 13px;
-  color: var(--muted);
+  padding: 7px 10px;
 }
-#pickName {
-  color: var(--lime);
+.top svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 #tools {
-  min-height: 36px;
+  gap: 3px;
 }
-#board.mask .led.chosen:not(:hover) {
-  outline: none;
+#tools button:not(.active) {
+  border-color: transparent;
+  background: transparent;
+}
+#tools button:hover {
+  background: #242730;
+  border-color: #494c55;
+}
+#clear {
+  color: #f4afb4;
+}
+#clear:hover {
+  background: #40252a;
+  border-color: #bc636f;
+}
+button {
+  transition:
+    background 0.14s,
+    border-color 0.14s,
+    color 0.14s;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.canvas {
+  margin: 23px auto 30px;
 }
 #board .key .led:before {
   background: linear-gradient(#1b1c22cc, #101118a6);
 }
 #board .key span {
-  color: color-mix(in srgb, var(--rgb), white 33%);
+  color: color-mix(in srgb, var(--rgb), white 47%);
+}
+#board[data-mode="erase"] .led {
+  cursor: cell;
+}
+#board:not([data-mode="select"]) .led.chosen:not(:hover) {
+  outline: 0;
+}
+#board .led:hover {
+  z-index: 2;
+  outline: 2px solid #fff;
+}
+#board .led.off {
+  background: #373945;
+  box-shadow: none;
+}
+#board .key .led.off:before {
+  background: linear-gradient(#22232b, #17181e);
+}
+.paintbar {
+  background: #191a20;
+  gap: 8px;
+  padding: 11px 18px;
+  border-top: 1px solid var(--line);
+}
+#target {
+  color: #e6e7ed;
+  font-size: 13px;
+}
+#brushDot {
+  height: 13px;
+  width: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #fff2;
+}
+#swatches {
+  gap: 6px;
+  padding: 0 6px;
+}
+#swatches button {
+  border: 1px solid #ffffff38;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+#swatches button:hover {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+#preset {
+  width: 142px;
+}
+#fill {
+  color: var(--lime);
+}
+.strip {
+  padding: 10px 18px;
+}
+#count,
+#where {
+  letter-spacing: 0.3px;
 }
 #effects {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-@media (max-width: 850px) {
-  #cards {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.response {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 16px;
+  font-size: 13px;
+}
+.response .line + .line {
+  margin-top: 12px;
+  color: #cecfda;
+}
+.response label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+input[type="checkbox"] {
+  accent-color: var(--lime);
+  width: 16px;
+  height: 16px;
+}
+#power {
+  width: clamp(70px, 8vw, 130px);
+}
+#strength {
+  width: 35px;
+}
+#auto {
+  padding: 4px 7px;
 }
 @media (max-width: 600px) {
-  #library {
-    padding: 10px;
-  }
-  #cards {
-    gap: 5px;
-  }
-  #cards button {
-    font-size: 11px;
-  }
   #effects {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   #effects button {
     font-size: 11px;
   }
-  #library .line {
+  .paintbar,
+  .top,
+  .strip {
+    padding: 9px;
+  }
+  .top button,
+  .paintbar button,
+  .paintbar select {
+    font-size: 12px;
+    padding: 6px;
     gap: 4px;
   }
-  #library .line button {
-    padding: 7px;
+  #swatches {
+    gap: 5px;
+  }
+  #preset {
+    width: 106px;
+  }
+  #count {
+    display: none;
+  }
+}
+#layers {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-size: 13px;
+  color: #cecfda;
+}
+#blend {
+  font-size: 13px;
+  padding: 7px;
+}
+#opacity {
+  width: clamp(72px, 8vw, 130px);
+}
+#alpha {
+  width: 35px;
+}
+#board[data-mode="sample"] .led {
+  cursor: copy;
+}
+#board[data-mode="brush"] .led:hover {
+  outline: 2px solid var(--lime);
+}
+@media (max-width: 500px) {
+  #layers {
+    gap: 6px;
+  }
+  #blend {
+    max-width: 107px;
+  }
+  #opacity {
+    width: 60px;
+  }
+  #effects svg {
+    max-width: 95%;
+  }
+}
+#swatches button:last-child {
+  border-color: #656874;
+}
+.top button:disabled {
+  opacity: 0.42;
+}
+#effects button:hover svg rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #effects button:hover svg rect {
+    animation: meter 0.74s ease-in-out infinite alternate;
+  }
+  #effects button:hover rect:nth-child(3n) {
+    animation-delay: -0.4s;
+  }
+  #effects button:hover rect:nth-child(3n + 1) {
+    animation-delay: -0.18s;
+  }
+  @keyframes meter {
+    from {
+      transform: scaleY(0.5);
+    }
+    to {
+      transform: scaleY(1.09);
+    }
+  }
+}
+@media (min-width: 941px) and (max-height: 960px) {
+  header .line {
+    min-height: 56px;
+    padding: 8px 0;
+  }
+  .heading {
+    margin: 13px 0;
+  }
+  .canvas {
+    max-width: clamp(710px, 95vh, 910px);
+    margin: 16px auto 23px;
+  }
+  .top,
+  .paintbar,
+  .strip {
+    padding-block: 8px;
+  }
+  .helper {
+    margin: 9px 3px 13px;
+  }
+  .panels > section {
+    padding: 16px;
+  }
+  #effects {
+    margin: 13px 0;
+    gap: 6px;
+  }
+  #effects button {
+    padding: 6px 2px;
+  }
+  #sliders label {
+    margin-top: 13px;
+  }
+  #layers,
+  .response {
+    margin-top: 14px;
+    padding-top: 12px;
   }
 }
 </style>
@@ -512,7 +724,38 @@ dialog::backdrop {
       <div id="msg" role="status" hidden></div>
       <section class="stage">
         <div class="line top">
-          <span id="count"></span>
+          <div id="tools" class="line" role="group" aria-label="Инструменты">
+            <button id="select" title="Выделить клавиши">
+              <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
+              >Выбор
+            </button>
+            <button id="brush" title="Рисовать цветом или эффектом">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+                /></svg
+              >Кисть
+            </button>
+            <button id="erase" title="Стереть мазки и показать фон">
+              <svg viewBox="0 0 24 24">
+                <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
+              >Ластик
+            </button>
+            <button
+              id="sample"
+              aria-label="Пипетка"
+              title="Скопировать цвет, эффект и реакцию"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10" />
+              </svg>
+            </button>
+          </div>
+          <button id="clear" title="Очистить всё полотно">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg
+            >Очистить всё
+          </button>
           <div class="push"></div>
           <button id="hive">Карта Hive</button
           ><input id="cache" type="file" hidden /><button id="cal">
@@ -521,7 +764,8 @@ dialog::backdrop {
           <button id="undo" title="Отменить последнее изменение">
             ↶ Отменить
           </button>
-          <button id="pause" aria-label="Пауза">Ⅱ</button>
+          <button id="redo" aria-label="Повторить" title="Повторить">↷</button
+          ><button id="pause" aria-label="Пауза">Ⅱ</button>
         </div>
         <div id="tune" hidden>
           Тест LED <input type="number" id="probe" min="0" value="0" />
@@ -530,6 +774,21 @@ dialog::backdrop {
           <button id="reset">Сброс карты</button>
         </div>
         <div class="canvas"><div id="board"></div></div>
+        <div class="line paintbar">
+          <span id="brushDot"></span><span id="target"></span>
+          <div id="swatches" class="line"></div>
+          <button id="fill">Залить выбор</button>
+          <div class="push"></div>
+          <button id="background" title="Показать или скрыть фон">
+            Фон включён
+          </button>
+          <button id="base" title="Настроить подсветку под рисунком">
+            Настроить фон
+          </button>
+          <select id="preset" aria-label="Готовые пресеты">
+            <option value="">Пресеты</option>
+          </select>
+        </div>
         <div class="line strip">
           <div id="groups" class="line"></div>
           <div class="push"></div>
@@ -542,28 +801,8 @@ dialog::backdrop {
           убирает</span
         >
         <div class="push"></div>
-        <span id="where"></span>
+        <span id="count"></span><span id="where"></span>
       </div>
-      <section id="library">
-        <div class="line">
-          <button id="artTab" class="active">Рисунки · 24</button>
-          <button id="sceneTab">Сцены · 16</button>
-          <div class="push"></div>
-          <button id="backPage" aria-label="Назад">←</button>
-          <small id="page"></small>
-          <button id="forwardPage" aria-label="Далее">→</button>
-        </div>
-        <div id="cards"></div>
-        <div class="line" id="tools">
-          <strong id="pickName"></strong>
-          <span id="tip">Выберите рисунок или сцену для всей клавиатуры</span>
-          <div class="push"></div>
-          <button id="ink">Фигура</button><button id="back">Фон</button
-          ><button id="edge">Корпус</button>
-          <select id="movement" aria-label="Эффект фигуры"></select>
-          <button id="restore">Вернуть своё</button>
-        </div>
-      </section>
       <div class="panels">
         <section>
           <div class="line">
@@ -575,13 +814,7 @@ dialog::backdrop {
           <div class="line reaction">
             При нажатии
             <div class="push"></div>
-            <select id="react">
-              <option value="0">Без реакции</option>
-              <option value="1">Кольцо света</option>
-              <option value="2">Вспышка</option>
-              <option value="3">Крест</option>
-              <option value="4">Ореол</option>
-              <option value="5">Нагрев</option></select
+            <select id="react" aria-label="Реакция на нажатие"></select
             ><button id="demo">Тест</button>
           </div>
         </section>
@@ -594,10 +827,48 @@ dialog::backdrop {
           <div id="gradient"></div>
           <div id="colors"></div>
           <div id="sliders"></div>
+          <div class="line" id="layers">
+            <label for="blend">Наложение</label
+            ><select id="blend">
+              <option value="normal">Обычное</option>
+              <option value="screen">Свечение</option>
+              <option value="add">Сложение</option>
+            </select>
+            <div class="push"></div>
+            <input
+              id="opacity"
+              aria-label="Непрозрачность"
+              type="range"
+              min="0"
+              max="100"
+            /><output id="alpha"></output>
+          </div>
+          <div class="response">
+            <div class="line">
+              <strong>Отклик</strong>
+              <div class="push"></div>
+              <label
+                ><input type="checkbox" id="only" /> Только при нажатии</label
+              >
+            </div>
+            <div class="line">
+              <label for="accent">Цвет</label
+              ><input id="accent" type="color" value="#ffffff" /><button
+                id="auto"
+              >
+                Авто
+              </button>
+              <div class="push"></div>
+              <label for="power">Сила</label
+              ><input type="range" min="0" max="100" id="power" /><output
+                id="strength"
+              ></output>
+            </div>
+          </div>
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.2 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -641,6 +912,24 @@ const effects = [
   "Глитч",
   "Блики",
   "Молния",
+];
+const reactions = [
+  "Без реакции",
+  "Кольцо света",
+  "Вспышка",
+  "Крест",
+  "Ореол",
+  "Нагрев",
+  "Эхо",
+  "Горизонталь",
+  "Вертикаль",
+  "Диагонали",
+  "Призма",
+  "Огненный след",
+  "Спираль",
+  "Звёздная пыль",
+  "Луч",
+  "Затмение",
 ];
 const defaults = {
   fx: 0,
@@ -782,6 +1071,12 @@ function prepare(s) {
   const rad = (s.angle * Math.PI) / 180;
   return {
     ...s,
+    accentRGB: s.accent
+      ? s.accent
+          .slice(1)
+          .match(/../g)
+          .map((h) => parseInt(h, 16))
+      : null,
     cos: Math.cos(rad),
     sin: Math.sin(rad),
     rgb: s.colors.map((hex) =>
@@ -923,7 +1218,7 @@ function color(s, l, id, seconds, hits) {
       f = 0;
       break;
   }
-  rgb = (rgb || palette(s.rgb, f)).map((c) => c * g);
+  rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
   if (mode)
@@ -945,18 +1240,92 @@ function color(s, l, id, seconds, hits) {
         heat += Math.exp(-age * 1.35);
         a = clamp(heat * 0.65);
       }
-      if (a > 0.005)
-        rgb = mix(
-          rgb,
+      const dx = l.x - h.x,
+        dy = l.y - h.y,
+        angle = Math.atan2(dy, dx);
+      const fade = clamp(1 - age / 1.65);
+      let tint;
+      if (mode === 6) {
+        const trail = age - d / 10;
+        a =
+          trail < 0
+            ? 0
+            : Math.pow(wave(trail * 3), 5) * Math.exp(-trail * 2.7) * fade;
+      }
+      if (mode === 7 || mode === 8) {
+        const across = Math.abs(mode === 7 ? dy : dx),
+          along = Math.abs(mode === 7 ? dx : dy);
+        a =
+          Math.exp(-across * across * 6 - Math.abs(along - 11 * age) * 1.4) *
+          fade;
+      }
+      if (mode === 9) {
+        const diff = Math.abs(Math.abs(dx) - Math.abs(dy));
+        a = Math.exp(-diff * diff * 3 - (d - age * 9) ** 2) * fade;
+      }
+      if (mode === 10) {
+        a = Math.exp(-((d - age * 7) ** 2) * 0.38) * fade;
+        tint = palette(s.rgb, angle / (Math.PI * 2) + age);
+      }
+      if (mode === 11) {
+        const front = age * 10 - d;
+        a = front < 0 ? 0 : Math.exp(-front * 0.6) * fade;
+        tint = front < 1.6 ? [255, 239, 160] : [255, 65, 21];
+      }
+      if (mode === 12) {
+        a =
+          (d < 0.2 ? 1 : wave(angle / Math.PI - age * 2.3 + d * k) ** 3) *
+          clamp(1 - d / (1 + age * 10)) *
+          fade;
+        tint = palette(s.rgb, d * k + age);
+      }
+      if (mode === 13) {
+        const delay = age - d / 12;
+        a =
+          delay < 0
+            ? 0
+            : wave(seed + delay * 3.4) ** 6 * Math.exp(-delay * 2.4) * fade;
+        tint = mix(s.rgb[1], [255, 255, 255], seed);
+      }
+      if (mode === 14) {
+        const along = dx * s.cos + dy * s.sin,
+          across = dy * s.cos - dx * s.sin;
+        a =
+          Math.exp(-Math.abs(across) * 2 - Math.abs(along - age * 13) * 0.6) *
+          fade;
+        tint = palette(s.rgb, along * k - age);
+      }
+      if (mode === 15) {
+        a = Math.exp(-((d - age * 8) ** 2) * 0.7) * fade;
+        tint = s.only ? [126, 88, 255] : [0, 0, 0];
+      }
+      if (a > 0.005) {
+        const fallback =
           mode === 5
             ? mix([255, 183, 42], [255, 14, 55], clamp(heat - 1))
             : s.fx === 10 || s.fx === 11
               ? mix(s.rgb[0], s.rgb[2], clamp(age))
-              : [255, 255, 255],
-          a,
+              : [255, 255, 255];
+        rgb = mix(
+          rgb,
+          s.accentRGB || tint || fallback,
+          clamp((a * (s.power ?? 100)) / 100),
         );
+      }
     }
   return rgb.map((c) => Math.round((c * s.level) / 100));
+}
+function composite(bottom, top, mode, opacity) {
+  return top.map((v, i) => {
+    const b = bottom[i];
+    const merged =
+      mode === "add"
+        ? Math.min(255, b + v)
+        : mode === "screen"
+          ? 255 - ((255 - b) * (255 - v)) / 255
+          : v;
+    return Math.round(b + ((merged - b) * opacity) / 100);
+  });
 }
 function shellMap(raw) {
   const list = raw?.lamps ?? raw?.data?.lamps;
@@ -1478,7 +1847,7 @@ let model,
   hits = [],
   last = 0;
 const profile = () => profiles[current];
-const config = () => profile().settings[[...selected][0]];
+
 let housing = null;
 const key = () =>
   "prism.v1." + model + (housing ? "." + housing.lamps.length : "");
@@ -1509,6 +1878,8 @@ $("cache").onchange = async (e) => {
 };
 const fresh = () => ({
   name: "Основной",
+  background: true,
+  paint: board.lamps.map(() => null),
   settings: board.lamps.map(() => structuredClone(defaults)),
   map: board.lamps.map((_, i) => i),
 });
@@ -1529,17 +1900,38 @@ function validate(p) {
     p.settings.length !== n
   )
     throw Error("Проверьте профиль и раскладку");
-  for (const s of p.settings) {
+  if (p.paint === undefined) {
+    p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
+    p.settings = p.settings.map((s) =>
+      s?.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
+    );
+    p.background = true;
+  }
+  if (
+    !Array.isArray(p.paint) ||
+    p.paint.length !== n ||
+    typeof p.background !== "boolean"
+  )
+    throw Error("Некорректные слои");
+  for (const s of [...p.settings, ...p.paint.filter((v) => v !== null)]) {
     const limits = {
       speed: 100,
       level: 100,
       size: 100,
       angle: 360,
-      react: 5,
+      react: reactions.length - 1,
       fx: effects.length - 1,
     };
     if (
       !s ||
+      (s.blend !== undefined &&
+        !["normal", "screen", "add"].includes(s.blend)) ||
+      (s.opacity !== undefined &&
+        (!Number.isInteger(s.opacity) || s.opacity < 0 || s.opacity > 100)) ||
+      (s.power !== undefined &&
+        (!Number.isInteger(s.power) || s.power < 0 || s.power > 100)) ||
+      (s.only !== undefined && typeof s.only !== "boolean") ||
+      (s.accent != null && !validHex(s.accent)) ||
       !Array.isArray(s.colors) ||
       s.colors.length !== 3 ||
       !s.colors.every(validHex) ||
@@ -1564,7 +1956,6 @@ function store() {
   }
 }
 function load() {
-  previousProfile = null;
   model = $("model").value;
   board = layout(model);
   hits = [];
@@ -1603,42 +1994,246 @@ function load() {
   }
   renderBoard();
   switchProfile(current);
-  displayCards(galleryList, galleryPage);
+}
+let tool = "select",
+  brush = {
+    ...defaults,
+    fx: 9,
+    react: 0,
+    colors: ["#ff3e80", "#774aff", "#00f8ce"],
+  },
+  redoStack = [];
+let demoBrush = null;
+const brushTools = ["brush", "erase", "sample"];
+const toolsList = ["select", ...brushTools, "base"];
+const visible = (i) =>
+  profile().paint[i] ?? (profile().background ? profile().settings[i] : null);
+const source = (i) =>
+  tool === "base" ? profile().settings[i] : (visible(i) ?? brush);
+const config = () =>
+  brushTools.includes(tool) ? brush : source(selected.values().next().value);
+function compile(i) {
+  const s = visible(i);
+  compiled[i] = s ? prepare(s) : null;
+  if (
+    s &&
+    profile().paint[i] &&
+    profile().background &&
+    ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
+  )
+    compiled[i].under = prepare(profile().settings[i]);
+}
+function refresh() {
+  compiled = Array(all.length);
+  all.forEach(compile);
+  hits = [];
+  demoBrush = null;
+  select([...selected]);
+  store();
 }
 function switchProfile(i) {
   current = i;
+  tool = "select";
+  drag = null;
   historyStack = [];
-  $("undo").disabled = true;
+  redoStack = [];
   $("profile").replaceChildren(
     ...profiles.map((p, j) => new Option(p.name, j)),
   );
   $("profile").value = i;
-  compiled = profile().settings.map(prepare);
-  const mask = parts("ink");
-  select(mask.length ? mask : all);
-  store();
+  selected = new Set(all);
+  refresh();
+}
+function snapshot() {
+  return { state: structuredClone(profile()), tool, ids: [...selected] };
+}
+function syncHistory() {
+  $("undo").disabled = !historyStack.length;
+  $("redo").disabled = !redoStack.length;
 }
 function checkpoint() {
-  historyStack.push(structuredClone(profile()));
+  historyStack.push(snapshot());
   if (historyStack.length > 40) historyStack.shift();
-  $("undo").disabled = false;
+  redoStack = [];
+  syncHistory();
 }
-$("undo").onclick = () => {
-  profiles[current] = historyStack.pop();
-  $("undo").disabled = !historyStack.length;
-  compiled = profile().settings.map(prepare);
-  select([...selected]);
-  store();
-};
+function restore(from, to) {
+  if (!from.length) return;
+  to.push(snapshot());
+  const entry = from.pop();
+  profiles[current] = entry.state;
+  tool = entry.tool;
+  selected = new Set(entry.ids);
+  refresh();
+}
+$("undo").onclick = () => restore(historyStack, redoStack);
+$("redo").onclick = () => restore(redoStack, historyStack);
 function edit(changes, record = true) {
+  demoBrush = null;
+  if (brushTools.includes(tool)) {
+    Object.assign(brush, changes);
+    tool = "brush";
+    sync();
+    return;
+  }
   if (record) checkpoint();
   for (const i of selected) {
-    const s = profile().settings[i];
-    Object.assign(s, changes);
-    compiled[i] = prepare(s);
+    const s = { ...source(i), ...changes };
+
+    if (tool === "base") profile().settings[i] = s;
+    else profile().paint[i] = s;
+    compile(i);
   }
   sync();
   store();
+}
+function changeTool(id) {
+  demoBrush = null;
+  if (testing) $("cal").click();
+  if (id === "base" && !profile().background) {
+    checkpoint();
+    profile().background = true;
+    tool = id;
+    selected = new Set(all);
+    refresh();
+    return;
+  }
+  tool = id;
+  select(id === "base" ? all : [...selected]);
+}
+function setPaint(i, s) {
+  profile().paint[i] = s ? structuredClone(s) : null;
+  compile(i);
+}
+function paintSelection(s) {
+  checkpoint();
+  for (const i of selected) setPaint(i, s);
+  tool = "select";
+  select([...selected]);
+  store();
+}
+function syncCanvas() {
+  syncHistory();
+  for (const t of toolsList) {
+    $(t).classList.toggle("active", tool === t);
+    $(t).setAttribute("aria-pressed", tool === t);
+  }
+  $("board").dataset.mode = tool;
+  const on = profile().background;
+  $("background").textContent = on ? "Фон включён" : "Без фона";
+  $("background").setAttribute("aria-pressed", on);
+  $("background").classList.toggle("active", on);
+  $("preset").options[0].textContent = profile().piece || "Пресеты";
+  $("fill").disabled = tool === "base";
+  $("fill").textContent =
+    selected.size === all.length ? "Залить всё" : "Залить · " + selected.size;
+  $("selected").textContent =
+    tool === "base"
+      ? "Фон · все LED"
+      : brushTools.includes(tool)
+        ? "Мазки · " + profile().paint.filter(Boolean).length + " LED"
+        : selected.size === 1
+          ? board.lamps[[...selected][0]].name +
+            " · LED " +
+            profile().map[[...selected][0]]
+          : selected.size + " / " + all.length + " LED";
+  $("brushDot").style.background =
+    "linear-gradient(120deg," +
+    (brush.fx === 9 ? [brush.colors[0], brush.colors[0]] : brush.colors).join(
+      ",",
+    ) +
+    ")";
+  $("target").textContent = "Кисть · " + effects[brush.fx];
+  $("hint").textContent = {
+    select:
+      "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
+    brush:
+      "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
+    erase: "Ведите по клавишам, чтобы вернуть фон. Без фона они погаснут.",
+    sample:
+      "Нажмите на клавишу, чтобы скопировать в кисть цвет, эффект и отклик.",
+    base: "Настройки фона действуют под всеми мазками. Нажмите «Кисть», чтобы рисовать поверх.",
+  }[tool];
+}
+function setupCanvas() {
+  for (const t of toolsList) $(t).onclick = () => changeTool(t);
+  $("background").onclick = () => {
+    checkpoint();
+    profile().background = !profile().background;
+    if (tool === "base") tool = "select";
+    refresh();
+  };
+  $("clear").onclick = () => {
+    if (paused) $("pause").click();
+    if (testing) $("cal").click();
+    checkpoint();
+    profile().paint = all.map(() => null);
+    profile().settings = all.map(() => structuredClone(defaults));
+    profile().background = false;
+    delete profile().piece;
+    tool = "brush";
+    selected = new Set(all);
+    refresh();
+  };
+  $("fill").onclick = () => paintSelection(brush);
+  for (const hex of [
+    "#ff365e",
+    "#ff952f",
+    "#ffdf4f",
+    "#a4ff45",
+    "#00efbc",
+    "#27beff",
+    "#6365ff",
+    "#be58ff",
+    "#ff78cf",
+    "#ffffff",
+    "#000000",
+  ]) {
+    const btn = add($("swatches"), "button");
+    btn.style.background = hex;
+    btn.title = hex === "#000000" ? "Погасить" : "Цвет " + hex;
+    btn.ariaLabel = btn.title;
+    btn.onclick = () => {
+      const changes = {
+        fx: 9,
+        colors: [hex, ...config().colors.slice(1)],
+        only: false,
+        react: 0,
+        level: config().level || 85,
+        ...(hex === "#000000" ? { opacity: 100, blend: "normal" } : {}),
+      };
+
+      edit(changes);
+    };
+  }
+  for (const [label, list] of [
+    ["Сцены", scenes],
+    ["Рисунки", pictures],
+  ]) {
+    const group = add($("preset"), "optgroup");
+    group.label = label;
+    for (const item of list) group.append(new Option(item.name, item.name));
+  }
+  $("preset").onchange = (e) => {
+    const item = [...scenes, ...pictures].find(
+      (p) => p.name === e.target.value,
+    );
+    if (!item) return;
+    if (testing) $("cal").click();
+    checkpoint();
+    const settings = recipe(board, item);
+    profile().paint = settings.map((s) => (s.part === "ink" ? s : null));
+    profile().settings = settings.map((s) =>
+      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
+    );
+    profile().background = true;
+    profile().piece = item.name;
+    tool = "select";
+    const ink = all.filter((i) => profile().paint[i]);
+    selected = new Set(ink.length ? ink : all);
+    refresh();
+    e.target.value = "";
+  };
 }
 let all, groups;
 function select(ids) {
@@ -1650,10 +2245,6 @@ function select(ids) {
       selected.size !== leds.length && selected.has(i),
     ),
   );
-  $("selected").textContent =
-    selected.size === 1
-      ? board.lamps[ids[0]].name + " · LED " + profile().map[ids[0]]
-      : selected.size + " / " + leds.length + " LED";
   for (const [el, list] of groups)
     el.classList.toggle(
       "active",
@@ -1714,7 +2305,10 @@ function renderBoard() {
     if (!list.length) return;
     const b = add($("groups"), "button", title);
     groups.push([b, list]);
-    b.onclick = () => select(list);
+    b.onclick = () => {
+      tool = "select";
+      select(list);
+    };
   }
   group("Всё", all);
   if (made || housing)
@@ -1745,13 +2339,13 @@ function hit(ids) {
   hits.push({ x: l.x, y: l.y, time: clock, ids });
   if (hits.length > 20) hits.shift();
 }
-function point(e) {
-  const id = document.elementFromPoint(e.clientX, e.clientY)?.dataset.id;
+function point(x, y) {
+  const id = document.elementFromPoint(x, y)?.dataset.id;
   if (id === undefined) return;
   const i = +id;
   $("where").textContent = board.lamps[i].name + " · LED " + profile().map[i];
-  if (!drag || drag.last === i) return;
-  drag.last = i;
+  if (!drag || drag.visited.has(i)) return;
+  drag.visited.add(i);
   if (testing) {
     checkpoint();
     const map = profile().map,
@@ -1763,28 +2357,111 @@ function point(e) {
     drag = null;
     return;
   }
+  if (drag.mode === "sample") {
+    const s = visible(i);
+    if (s) {
+      brush = structuredClone(s);
+      delete brush.part;
+      changeTool("brush");
+    }
+    drag = null;
+    return;
+  }
+  if (drag.mode === "brush" || drag.mode === "erase") {
+    if (!drag.changed) checkpoint();
+    drag.changed = true;
+    setPaint(i, drag.mode === "brush" ? brush : null);
+    return;
+  }
   if (drag.remove) drag.set.delete(i);
   else drag.set.add(i);
   select([...drag.set]);
   hit([i]);
 }
+function movePointer(e) {
+  if (!drag) {
+    point(e.clientX, e.clientY);
+    return;
+  }
+  if (e.pointerId !== drag.pointer) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / drag.pitch));
+  const x = drag.x,
+    y = drag.y;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  for (let n = 1; n <= steps && drag; n++)
+    point(x + (dx * n) / steps, y + (dy * n) / steps);
+}
+$("board").oncontextmenu = (e) => e.preventDefault();
 $("board").onpointerdown = (e) => {
-  if (e.button) return;
+  if (drag || ![0, 2].includes(e.button)) return;
+  demoBrush = null;
+  e.preventDefault();
+  if (tool === "base" && !testing) changeTool("select");
   drag = {
+    mode: e.button === 2 ? "erase" : tool,
+    pointer: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    pitch: Math.max(1, $("board").clientWidth / 230),
+    visited: new Set(),
     remove: e.altKey,
     set: new Set(e.shiftKey || e.altKey || e.ctrlKey ? selected : []),
   };
   $("board").setPointerCapture(e.pointerId);
-  point(e);
+  movePointer(e);
 };
-$("board").onpointermove = point;
-window.onpointerup = window.onpointercancel = () => (drag = null);
+$("board").onpointermove = movePointer;
+function endStroke(e) {
+  if (!drag || (e.pointerId !== undefined && drag.pointer !== e.pointerId))
+    return;
+  if (e.type === "pointerup") movePointer(e);
+  if (drag?.changed) {
+    sync();
+    store();
+  }
+  drag = null;
+}
+for (const type of ["pointerup", "pointercancel", "blur"])
+  window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
-  if (e.repeat || $("menu").open || e.target.matches("input")) return;
+  if (
+    e.repeat ||
+    $("menu").open ||
+    e.target.matches("input[type=text],input[type=number],textarea")
+  )
+    return;
+  if ((e.ctrlKey || e.metaKey) && ["KeyZ", "KeyY"].includes(e.code)) {
+    e.preventDefault();
+    $(e.shiftKey || e.code === "KeyY" ? "redo" : "undo").click();
+    return;
+  }
+  if (e.code === "Delete" && e.shiftKey && tool === "select" && !testing) {
+    paintSelection(null);
+    return;
+  }
+  if (e.code === "Escape" && tool !== "select") {
+    changeTool("select");
+    return;
+  }
   const key = board.keys.find((k) => k.code === e.code);
   if (key) hit(key.ids);
 };
-$("demo").onclick = () => hit(board.keys.find((k) => k.code === "KeyG").ids);
+$("demo").onclick = () => {
+  if (paused) $("pause").click();
+  const key = board.keys.find((k) => k.code === "KeyG");
+  if (tool === "brush") {
+    demoBrush = { s: prepare(brush), time: clock };
+    hit(key.ids);
+  } else
+    hit(
+      tool === "base" || selected.size === all.length
+        ? key.ids
+        : [selected.values().next().value],
+    );
+};
 const probe = () =>
   Math.min(all.length - 1, Math.max(0, Math.floor(+$("probe").value) || 0));
 function step(n) {
@@ -1795,6 +2472,7 @@ $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 $("cal").onclick = () => {
   testing = !testing;
+  demoBrush = null;
   $("cal").classList.toggle("active", testing);
   $("tune").hidden = !testing;
 };
@@ -1809,127 +2487,6 @@ $("pause").onclick = () => {
   $("pause").textContent = paused ? "▶" : "Ⅱ";
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
-let galleryList = pictures,
-  galleryPage = 0,
-  previousProfile;
-function thumbnail(item) {
-  const settings = recipe(board, item);
-  const dots = board.lamps.map((lamp, i) => {
-    if (lamp.zone !== "Клавиши") return "";
-    const rgb = color(prepare(settings[i]), lamp, i, 1.3, []);
-    const fill =
-      item.rows && settings[i].part === "back"
-        ? "#30313d"
-        : "rgb(" + rgb.join(",") + ")";
-    return (
-      '<rect width="8" height="8" rx="1.7" x="' +
-      (lamp.x * 10 - 4) +
-      '" y="' +
-      (lamp.y * 10 - 4) +
-      '" fill="' +
-      fill +
-      '"/>'
-    );
-  });
-  return (
-    '<svg aria-hidden="true" viewBox="0 0 160 64">' + dots.join("") + "</svg>"
-  );
-}
-function displayCards(list = galleryList, page = 0) {
-  galleryList = list;
-  const count = Math.ceil(list.length / 6);
-  galleryPage = (page + count) % count;
-  $("page").textContent = galleryPage + 1 + " / " + count;
-  $("sceneTab").classList.toggle("active", list === scenes);
-  $("artTab").classList.toggle("active", list === pictures);
-  $("cards").replaceChildren();
-  for (const item of list.slice(galleryPage * 6, galleryPage * 6 + 6)) {
-    const b = add($("cards"), "button");
-    b.innerHTML = thumbnail(item);
-    add(b, "span", item.name);
-    b.dataset.title = item.name;
-    b.onclick = () => applyCard(item);
-  }
-  syncGallery();
-}
-function parts(id) {
-  return all.filter((i) => profile().settings[i].part === id);
-}
-function applyCard(item) {
-  if (testing) $("cal").click();
-  // Keep the user's ordinary profiles intact, including their calibration.
-  const entering = !profile().workbench;
-  if (entering) {
-    previousProfile = profile();
-    let slot = profiles.findIndex((p) => p.workbench);
-    if (slot < 0) {
-      slot = profiles.length;
-      profiles.push({
-        ...structuredClone(profile()),
-        name: "Галерея",
-        workbench: true,
-      });
-    }
-    switchProfile(slot);
-  }
-  checkpoint();
-  if (entering) profile().map = previousProfile.map.slice();
-  profile().piece = item.name;
-  profile().settings = recipe(board, item);
-  compiled = profile().settings.map(prepare);
-  hits = [];
-  select(item.rows ? parts("ink") : all);
-  store();
-}
-function syncGallery() {
-  const name = profile().piece;
-  $("pickName").textContent = name || "";
-  $("tip").textContent = !name
-    ? "Выберите рисунок или сцену для всей клавиатуры"
-    : profile().workbench
-      ? "Сохранить копию через «+ Профиль»"
-      : "";
-  $("restore").hidden =
-    !profile().workbench || !profiles.some((p) => !p.workbench);
-  let isMask = false;
-  for (const id of ["ink", "back", "edge"]) {
-    const ids = parts(id);
-    $(id).hidden = !ids.length;
-    const active =
-      ids.length > 0 &&
-      ids.length === selected.size &&
-      ids.every((i) => selected.has(i));
-    $(id).classList.toggle("active", active);
-    if (active) isMask = true;
-  }
-  $("board").classList.toggle("mask", isMask);
-  $("movement").hidden = !name;
-  const fx = config().fx;
-  $("movement").value = [...selected].every(
-    (i) => profile().settings[i].fx === fx,
-  )
-    ? fx
-    : "";
-  for (const b of $("cards").children)
-    b.classList.toggle("active", name === b.dataset.title);
-}
-function setupGallery() {
-  $("artTab").onclick = () => displayCards(pictures);
-  $("sceneTab").onclick = () => displayCards(scenes);
-  $("backPage").onclick = () => displayCards(galleryList, galleryPage - 1);
-  $("forwardPage").onclick = () => displayCards(galleryList, galleryPage + 1);
-  for (const id of ["ink", "back", "edge"])
-    $(id).onclick = () => select(parts(id));
-  $("movement").add(new Option("Разные эффекты", ""));
-  $("movement").options[0].disabled = true;
-  effects.forEach((name, i) => $("movement").add(new Option(name, i)));
-  $("movement").onchange = (e) => edit({ fx: +e.target.value });
-  $("restore").onclick = () => {
-    const index = profiles.indexOf(previousProfile);
-    switchProfile(index < 0 ? profiles.findIndex((p) => !p.workbench) : index);
-  };
-}
-
 function setupEditor() {
   effects.forEach((name, i) => {
     const b = add($("effects"), "button");
@@ -1992,13 +2549,43 @@ function setupEditor() {
         ',90%,68%)"/>';
     }
     b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
-    b.onclick = () => edit({ fx: i });
+    b.onclick = () => edit({ fx: i, only: false });
   });
   $("scheme").add(new Option("Своя палитра", ""));
   $("scheme").options[0].disabled = true;
   for (const name in presets) $("scheme").add(new Option(name, name));
   $("scheme").onchange = (e) => edit({ colors: presets[e.target.value] });
-  $("react").onchange = (e) => edit({ react: +e.target.value });
+  reactions.forEach((name, i) => $("react").add(new Option(name, i)));
+  $("react").onchange = (e) => {
+    const react = +e.target.value;
+    if ([10, 11].includes(config().fx)) edit({ fx: 9, react, only: !!react });
+    else edit(react ? { react } : { react, only: false });
+  };
+  $("only").onchange = (e) => {
+    const only = e.target.checked;
+    const change = { only };
+    if (only && !config().react) change.react = 1;
+    edit(change);
+  };
+  $("blend").onchange = (e) => edit({ blend: e.target.value });
+  let fading = false;
+  $("opacity").oninput = (e) => {
+    edit({ opacity: +e.target.value }, !fading);
+    fading = true;
+  };
+  $("opacity").onchange = () => (fading = false);
+  $("auto").onclick = () => edit({ accent: null });
+  $("accent").onclick = () => {
+    if (!brushTools.includes(tool)) checkpoint();
+  };
+  $("accent").oninput = (e) => edit({ accent: e.target.value }, false);
+  let adjusting = false;
+  $("power").oninput = (e) => {
+    edit({ power: +e.target.value }, !adjusting);
+    adjusting = true;
+  };
+  $("power").onchange = () => (adjusting = false);
+
   for (let i = 0; i < 3; i++) {
     const root = add($("colors"), "label"),
       picker = add(root, "input"),
@@ -2017,7 +2604,9 @@ function setupEditor() {
       colors[i] = value.toLowerCase();
       edit({ colors }, record);
     }
-    picker.onclick = checkpoint;
+    picker.onclick = () => {
+      if (!brushTools.includes(tool)) checkpoint();
+    };
     picker.oninput = () => set(picker.value, false);
     hex.onchange = () =>
       set(hex.value.startsWith("#") ? hex.value : "#" + hex.value, true);
@@ -2041,15 +2630,26 @@ function setupEditor() {
   }
 }
 function sync() {
-  syncGallery();
+  syncCanvas();
   const s = config();
-  const mixed = [...selected].some((i) => profile().settings[i].fx !== s.fx);
+  const mixed =
+    !brushTools.includes(tool) &&
+    [...selected].some((i) => source(i).fx !== s.fx);
   $("effectName").textContent = mixed ? "Несколько эффектов" : effects[s.fx];
   Array.from($("effects").children).forEach((el, i) =>
     el.classList.toggle("active", !mixed && i === s.fx),
   );
-  $("react").disabled = s.fx === 10 || s.fx === 11;
+
   $("react").value = s.fx === 10 || s.fx === 11 ? s.fx - 9 : s.react;
+  $("layers").hidden = tool === "base";
+  $("blend").value = s.blend ?? "normal";
+  $("opacity").value = s.opacity ?? 100;
+  $("alpha").value = (s.opacity ?? 100) + "%";
+  $("only").checked = !!s.only;
+  $("accent").value = s.accent || "#ffffff";
+  $("auto").classList.toggle("active", !s.accent);
+  $("power").value = s.power ?? 100;
+  $("strength").value = (s.power ?? 100) + "%";
   $("scheme").value =
     Object.keys(presets).find((k) => String(presets[k]) === String(s.colors)) ||
     "";
@@ -2191,20 +2791,31 @@ function frame(now) {
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
   hits = hits.filter((h) => clock - h.time < 4.5);
+  if (demoBrush && clock - demoBrush.time > 2.3) demoBrush = null;
   const data = [],
     map = profile().map,
     id = probe();
   for (let i = 0; i < leds.length; i++) {
-    const rgb = testing
+    const cfg = demoBrush?.s || compiled[i];
+    let rgb = testing
       ? map[i] === id
         ? [200, 200, 200]
         : [0, 0, 0]
-      : color(compiled[i], board.lamps[i], i, clock, hits);
+      : cfg
+        ? color(cfg, board.lamps[i], i, clock, hits)
+        : [0, 0, 0];
+    if (!testing && cfg && ((cfg.opacity ?? 100) < 100 || cfg.under)) {
+      const lower = cfg.under
+        ? color(cfg.under, board.lamps[i], i, clock, hits)
+        : [0, 0, 0];
+      rgb = composite(lower, rgb, cfg.blend, cfg.opacity ?? 100);
+    }
     data[map[i]] = rgb;
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
       leds[i].style.setProperty("--rgb", css);
       leds[i].rgb = css;
+      leds[i].classList.toggle("off", !rgb.some(Boolean));
     }
   }
   for (const k of board.keys)
@@ -2217,7 +2828,7 @@ function frame(now) {
 document.addEventListener("click", (e) => {
   if (e.detail && e.target.closest("button")) document.activeElement?.blur();
 });
-setupGallery();
+setupCanvas();
 setupEditor();
 try {
   const m = localStorage.getItem("prism.model");
