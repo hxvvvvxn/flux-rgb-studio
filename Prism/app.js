@@ -156,6 +156,7 @@ function store() {
   }
 }
 function load() {
+  resetOutput();
   clearPressed();
   slots = [0, null, null, null, null];
   model = $("model").value;
@@ -255,6 +256,7 @@ function refresh() {
   store();
 }
 function switchProfile(i) {
+  beginFade();
   soloLayer = null;
   clipIndex = 0;
   scrub = false;
@@ -427,7 +429,7 @@ function syncCanvas() {
         select:
           "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
         brush:
-          "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
+          "Shift + мазок рисует градиент · Правая кнопка стирает · Ctrl+Z отменяет мазок",
         erase:
           "Стирает мазок только на текущем слое. Под ним видны остальные слои.",
         muteKeys:
@@ -673,6 +675,11 @@ function point(x, y) {
   if (!drag || drag.visited.has(i)) return;
   drag.visited.add(i);
   if (testing) {
+    if (scanTimer) {
+      stopScan();
+      drag = null;
+      return;
+    }
     checkpoint();
     const map = profile().map,
       j = map.indexOf(probe());
@@ -706,6 +713,10 @@ function point(x, y) {
     if (!drag.changed) checkpoint();
     drag.changed = true;
 
+    if (drag.gradient) {
+      paintStroke(drag);
+      return;
+    }
     for (const id of new Set([i, drag.mirror?.[i] ?? i])) {
       if (drag.mode === "brush" && mutedKeys.has(id)) setMuted(id, false);
       setPaint(id, drag.mode === "brush" ? brush : null);
@@ -748,6 +759,7 @@ $("board").onpointerdown = (e) => {
   )
     return;
   drag = {
+    gradient: tool === "brush" && e.button === 0 && e.shiftKey && !testing,
     mirror: $("reflect").classList.contains("active") ? mirrorMap() : null,
     mode: e.button === 2 ? "erase" : tool,
     pointer: e.pointerId,
@@ -776,7 +788,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
-  if ($("studioDialog").open || $("layerDialog").open) return;
+  if ($("lab").open || $("studioDialog").open || $("layerDialog").open) return;
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
@@ -876,7 +888,9 @@ $("next").onclick = () => step(1);
 $("cal").onclick = () => {
   if (playMode) testMode(false);
   centerMode(false);
+  stopScan();
   testing = !testing;
+  if (testing) setupScanZones();
   demoBrush = null;
   $("cal").classList.toggle("active", testing);
   $("tune").hidden = !testing;
@@ -1081,6 +1095,7 @@ $("upload").onchange = async (e) => {
 };
 async function disconnect(error) {
   if (!link) return;
+  stopScan();
   const old = link;
   link = null;
   const secondary = stopPair();
@@ -1164,6 +1179,7 @@ function frame(now, timer = false) {
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
   updateSequence(now);
+  updateOutput(now);
   hits = hits.filter((h) => h.up == null || clock - h.up < 9);
   const previewHits = preview?.example
     ? [
@@ -1193,6 +1209,8 @@ function frame(now, timer = false) {
         : [0, 0, 0]
       : outputRGB(l, i, cfg, hits);
     if (profile().blackout || mutedKeys.has(i)) rgb = [0, 0, 0];
+    if (!testing) rgb = finalLight(rgb, i, now);
+    else lastColors = [];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
@@ -1208,7 +1226,7 @@ function frame(now, timer = false) {
     const col = leds[k.ids[Math.floor(k.ids.length / 2)]].rgb;
     if (k.caption.rgb !== col) {
       k.caption.rgb = col;
-      k.caption.style.setProperty("--rgb", col);
+      k.caption.parentElement.style.setProperty("--rgb", col);
     }
   }
   renderCasePreview(previewHits);
@@ -1230,6 +1248,7 @@ setupBackups();
 setupDesktop();
 setupPro();
 setupFinish();
+setupLab();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

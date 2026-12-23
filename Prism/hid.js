@@ -52,6 +52,13 @@ function compatible(dev, model) {
 class RGBLink {
   constructor(device, model, onError) {
     this.device = device;
+    this.stats = {
+      frames: 0,
+      reports: 0,
+      replaced: 0,
+      confirmed: 0,
+      latency: 0,
+    };
     this.model = model;
     this.onError = onError;
     this.receive = ({ data }) => {
@@ -98,6 +105,7 @@ class RGBLink {
     try {
       await this.timed(this.device.sendReport(0, packet(cmd, [value])));
       const code = await ack;
+      if (code === 0) this.stats.confirmed++;
       if (code === null && this.model !== "68")
         throw Error("Нет подтверждения от Centauri80. Поток остановлен.");
       if (code) throw Error("Отказ HID · " + code);
@@ -125,6 +133,7 @@ class RGBLink {
     if (!this.running) return;
     // At most one frame on the wire and the newest pending state. Never queue stale frames.
     if (this.pending) {
+      if (this.latest) this.stats.replaced++;
       this.latest = frame;
       return;
     }
@@ -137,6 +146,9 @@ class RGBLink {
       return;
     this.pending = this.write(frame)
       .then(() => {
+        if (!this.running) return;
+        this.stats.frames++;
+        this.stats.latency = Math.round(performance.now() - now);
         this.previous = frame;
         this.sent = performance.now();
       })
@@ -154,6 +166,7 @@ class RGBLink {
     for (const bytes of packets(frame)) {
       if (!this.running) return;
       await this.timed(this.device.sendReport(0, bytes));
+      this.stats.reports++;
     }
   }
   stop() {

@@ -242,6 +242,8 @@ function systemFeatures() {
   });
   ipcMain.handle("prism:system", async (e, cmd, value) => {
     if (!trusted(e.sender)) throw Error("Unavailable");
+    if (cmd === "idle")
+      return require("electron").powerMonitor.getSystemIdleTime();
     if (cmd === "login") {
       if (process.platform !== "win32") return false;
       if (typeof value === "boolean")

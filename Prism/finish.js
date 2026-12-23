@@ -167,17 +167,7 @@ function paintRamp() {
   for (const i of ids) {
     let t = (project(i) - lo) / (hi - lo);
     if (s.reverse) t = 1 - t;
-    const v =
-      t < 0.5
-        ? mix(s.rgb[0], s.rgb[1], t * 2)
-        : mix(s.rgb[1], s.rgb[2], t * 2 - 1);
-    const next = {
-      ...defaults,
-      fx: 9,
-      react: 0,
-      colors: [hexOf(v), ...s.colors.slice(1)],
-      level: s.level || 100,
-    };
+    const next = rampPixel(s, t);
     if (tool === "base") profile().settings[i] = next;
     else setPaint(i, next);
   }
@@ -268,7 +258,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 1.1 · последняя версия";
+        : "PRISM 1.2 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {

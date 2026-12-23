@@ -1,0 +1,268 @@
+/* Compact controls, sculpted keycaps and the private layer monitor. */
+body[data-finish] #board .key .led:not(.off) {
+  box-shadow:
+    0 0.09cqw 0.15cqw #07080d66,
+    0 0 0.35cqw color-mix(in srgb, var(--rgb) 66%, transparent),
+    0 0 0.97cqw color-mix(in srgb, var(--rgb) 22%, transparent);
+}
+body[data-finish] #board.solid .key .led:not(.off):before {
+  background:
+    radial-gradient(ellipse at 50% 35%, #06081919, transparent 65%),
+    linear-gradient(167deg, #ffffff22, #0a122d38 58%, #07091775);
+  box-shadow:
+    inset 0 0.11cqw 0.08cqw #ffffff68,
+    inset 0.16cqw 0 0.16cqw #ffffff14,
+    inset -0.16cqw -0.23cqw 0.17cqw #05061c33,
+    0 0.24cqw 0.12cqw #04050f88;
+}
+body[data-finish] #board:not(.solid) .key .led:not(.off):before {
+  inset: 0.21cqw 0.21cqw 0.36cqw;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    #191b20 3%,
+    #282a30 75%,
+    #1d2027
+  );
+  box-shadow:
+    inset 0 0.12cqw 0.14cqw #ffffff30,
+    inset 0 -0.16cqw 0.15cqw #0005,
+    0 0.13cqw 0.16cqw #07080caa;
+}
+body[data-finish="ivory"] #board:not(.solid) .key .led:not(.off):before {
+  background: radial-gradient(ellipse at 50% 35%, #e0dbd0, #fdfbf4 80%);
+}
+body[data-finish="ivory"] #board:not(.solid) .key span {
+  color: #302f2e;
+  text-shadow: none;
+}
+body[data-finish] #tools {
+  background: var(--bed);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  border-radius: 10px;
+}
+body[data-finish] #tools button.active {
+  background: var(--soft);
+  box-shadow:
+    inset 0 1px 0 #ffffff17,
+    0 2px 6px #0002;
+  color: var(--ink);
+}
+body[data-finish] #stack .layerRow.picked {
+  border-color: transparent;
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--hot);
+}
+body[data-finish] dialog.pro {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  padding: 21px;
+  border-radius: 18px;
+  max-height: 92dvh;
+  overflow: auto;
+}
+dialog.pro::backdrop {
+  background: #05070a9e;
+  backdrop-filter: blur(7px);
+}
+body[data-finish] dialog.pro :is(select, input[type="text"]) {
+  background: var(--bed);
+  color: var(--ink);
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  min-height: 32px;
+}
+#studioDialog[open] {
+  gap: 12px;
+}
+#studioDialog summary {
+  list-style: none;
+  padding-bottom: 2px;
+}
+#studioDialog summary:after {
+  float: right;
+  content: "＋";
+  color: var(--caption);
+}
+#studioDialog details[open] summary:after {
+  content: "−";
+  color: var(--hot);
+}
+#studioDialog #openLab {
+  border-radius: 12px;
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  gap: 4px;
+  padding: 14px 18px;
+  position: relative;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(105deg, var(--bed), var(--soft));
+  color: var(--ink);
+}
+#openLab span {
+  font-size: 15px;
+  font-weight: 650;
+}
+#openLab:after {
+  content: "";
+  position: absolute;
+  right: 6%;
+  top: 24%;
+  height: 52%;
+  width: 26%;
+  background: linear-gradient(90deg, #ff8647, #ff629b, #a575ff, #47e3ff);
+  mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
+  clip-path: polygon(
+    0 41%,
+    14% 25%,
+    23% 41%,
+    37% 2%,
+    55% 40%,
+    73% 10%,
+    87% 35%,
+    100% 44%,
+    100% 56%,
+    87% 65%,
+    73% 90%,
+    55% 60%,
+    37% 98%,
+    23% 59%,
+    14% 75%,
+    0 59%
+  );
+}
+#studioDialog #openLab:hover {
+  border-color: var(--hot);
+}
+#automation label {
+  display: flex;
+  justify-content: space-between;
+}
+#usbStats {
+  display: block;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.55;
+}
+#tune:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 5px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+#tune :is(button, input, select) {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+#scanInfo {
+  color: var(--hot);
+  font-weight: 600;
+  min-width: 76px;
+}
+#tune small {
+  margin-left: auto;
+  color: var(--caption);
+}
+#lab[open] {
+  width: min(720px, 94vw);
+  gap: 14px;
+}
+#lab > * {
+  flex-shrink: 0;
+}
+.labStage {
+  border-radius: 12px;
+  background: #101114;
+  color: #f5f4ed;
+  padding: 9px 16px 12px;
+  box-shadow: inset 0 0 0 1px #ffffff10;
+}
+.labStage small {
+  color: #bbbfc8;
+}
+#labPreview {
+  width: 100%;
+  height: min(26dvh, 245px);
+  object-fit: contain;
+  display: block;
+  margin-bottom: 6px;
+}
+.labFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+.labFields > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.labFields label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.labFields label:has(input[type="checkbox"]) {
+  justify-content: flex-start;
+}
+.labFields select {
+  width: 58%;
+  min-width: 0;
+}
+#labStops {
+  display: flex;
+  gap: 4px;
+  width: 58%;
+}
+#labStops input {
+  flex: 1;
+  min-width: 0;
+  height: 29px;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  border: none;
+}
+#labStops input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+#labParams label {
+  display: grid;
+  grid-template-columns: 104px 1fr 43px;
+}
+#labParams label input {
+  width: 100%;
+}
+#labParams output {
+  color: var(--hot);
+  font-size: 12px;
+}
+#labStatus {
+  line-height: 1.4;
+}
+@media (max-width: 680px) {
+  .labFields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #openLab:after {
+    display: none;
+  }
+}
+body[data-finish] #board .key:has(.led:not(.off)) {
+  box-shadow:
+    0 0.16cqw 0.15cqw #08090bd9,
+    0 0 0.36cqw color-mix(in srgb, var(--rgb) 66%, transparent),
+    0 0 0.95cqw color-mix(in srgb, var(--rgb) 34%, transparent);
+}

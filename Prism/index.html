@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 1.1</title>
+    <title>PRISM Studio · 1.2</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="desktop.css" />
     <link rel="stylesheet" href="pro.css" />
     <link rel="stylesheet" href="finish.css" />
+    <link rel="stylesheet" href="lab.css" />
   </head>
   <body>
     <header>
@@ -26,7 +27,7 @@
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 1.1</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 1.2</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -219,7 +220,10 @@
                     <path d="M12 2v20M3 18l6-12v12zM21 18 15 6v12z" />
                   </svg>
                 </button>
-                <button id="brush" title="Рисовать цветом или эффектом">
+                <button
+                  id="brush"
+                  title="Кисть · Shift + мазок для градиента вдоль пути"
+                >
                   <svg viewBox="0 0 24 24">
                     <path
                       d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
@@ -292,8 +296,11 @@
             </div>
             <div id="tune" hidden>
               Тест LED <input type="number" id="probe" min="0" value="0" />
-              <button id="prev">−</button><button id="next">+</button> Нажмите
-              на схеме тот LED, который светится на клавиатуре.
+              <button id="prev">−</button><button id="next">+</button>
+              <select id="scanZone" aria-label="Зона обхода"></select>
+              <button id="scan">Обход LED</button
+              ><output id="scanInfo"></output>
+              <small>Клик по макету меняет карту</small>
               <button id="reset">Сброс карты</button>
             </div>
             <div id="playInfo" class="line" hidden>
@@ -393,8 +400,8 @@
                 </button>
 
                 <button class="active" id="motionTab">
-                  Эффекты <small>48</small></button
-                ><button id="reactionTab">Отклик <small>33</small></button
+                  Эффекты <small>51</small></button
+                ><button id="reactionTab">Отклик <small>36</small></button
                 ><button id="timeOpen">Таймлайн</button>
               </div>
               <div class="push"></div>
@@ -612,7 +619,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 1.1</small>
+        ><small>PRISM · 1.2</small>
       </div>
     </main>
     <dialog id="naming">
@@ -774,7 +781,15 @@
         <button id="mask">Только выделенные</button
         ><button id="unmask">Снять маску</button>
       </div>
-      <small>Маска скрывает часть слоя и сохраняет все мазки.</small>
+      <div class="line">
+        <button id="maskAdd">Добавить</button
+        ><button id="maskCut">Вычесть</button
+        ><button id="maskFlip">Инверсия</button>
+      </div>
+      <small
+        >Добавляйте выделенные LED в маску или вычитайте их. Скрытые мазки
+        сохраняются.</small
+      >
       <h3>Группа</h3>
       <div class="line">
         <input
@@ -804,6 +819,52 @@
         ><button data-theme="ivory">Ivory</button
         ><button data-theme="titanium">Titanium</button>
       </div>
+      <button id="openLab">
+        <span>Конструктор эффектов</span
+        ><small>Палитра · движение · отклик</small>
+      </button>
+      <details id="automation">
+        <summary>Яркость и переходы</summary>
+        <label
+          >Затемнять через
+          <select id="idleTime">
+            <option value="0">Никогда</option>
+            <option value="30">30 секунд</option>
+            <option value="60">1 минуту</option>
+            <option value="300">5 минут</option>
+            <option value="900">15 минут</option>
+          </select></label
+        >
+        <label
+          >В простое
+          <input
+            id="idleLevel"
+            type="range"
+            min="0"
+            max="90"
+            step="5"
+            value="15" /><output id="idleVal"></output
+        ></label>
+        <label
+          >Смена профиля
+          <select id="fadeTime">
+            <option value="0">Мгновенно</option>
+            <option value="250">0,25 с</option>
+            <option value="600">0,6 с</option>
+            <option value="1200">1,2 с</option>
+          </select></label
+        >
+        <small id="idleHelp"></small>
+      </details>
+      <details id="health">
+        <summary>Диагностика USB</summary>
+        <output id="usbStats"></output><small id="zoneStats"></small>
+        <button id="openScan">Проверить LED по очереди</button>
+        <small
+          >Счётчик показывает отправку данных. Проверьте сами, совпадает ли свет
+          с макетом.</small
+        >
+      </details>
       <h3>Синхронизация RGB</h3>
       <div class="line">
         <button id="audioInput">Музыка</button
@@ -842,7 +903,7 @@
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 1.1 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 1.2 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -869,6 +930,46 @@
         >
       </div>
     </dialog>
+    <dialog id="lab" class="pro">
+      <div class="line">
+        <h2>Конструктор эффектов</h2>
+        <div class="push"></div>
+        <button data-close>Закрыть</button>
+      </div>
+      <div class="labStage">
+        <canvas
+          id="labPreview"
+          width="960"
+          height="384"
+          aria-label="Анимация выделенных LED"
+        ></canvas>
+        <div class="line">
+          <small id="labCount"></small>
+          <div class="push"></div>
+          <button id="labHit">Проба нажатия</button>
+        </div>
+      </div>
+      <div class="labFields">
+        <div>
+          <label>Движение<select id="labFX"></select></label>
+          <label>Отклик<select id="labReact"></select></label>
+          <label>Смешивание<select id="labBlend"></select></label>
+          <label>Палитра<span id="labStops"></span></label>
+          <label><input id="labOnly" type="checkbox" />Только отклик</label>
+        </div>
+        <div id="labParams"></div>
+      </div>
+      <div class="line">
+        <input
+          type="text"
+          id="labName"
+          aria-label="Имя эффекта"
+          placeholder="Название слоя"
+          maxlength="36"
+        /><button class="primary" id="labApply">Добавить слой</button>
+      </div>
+      <small id="labStatus" role="status"></small>
+    </dialog>
     <script src="engine.js"></script>
     <script src="gallery.js"></script>
     <script src="hid.js"></script>
@@ -879,6 +980,7 @@
     <script src="desktop.js"></script>
     <script src="pro.js"></script>
     <script src="finish.js"></script>
+    <script src="lab.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

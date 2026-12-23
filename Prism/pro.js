@@ -36,7 +36,6 @@ function validLayer(l, n) {
     ) &&
     (l.mask === undefined ||
       (Array.isArray(l.mask) &&
-        l.mask.length > 0 &&
         l.mask.length <= n &&
         new Set(l.mask).size === l.mask.length &&
         l.mask.every((i) => Number.isInteger(i) && i >= 0 && i < n)))
@@ -57,6 +56,9 @@ function fxPalette(id) {
       ["#0823ff", "#007bff", "#00fffb"],
       ["#00eaea", "#ff00ea", "#3524ff"],
       fullRGB,
+      fullRGB,
+      ["#59ffec", "#b59dff", "#ff64d1"],
+      ["#00ffc4", "#388cff", "#cd55ff"],
     ][id - 42] || fullRGB
   );
 }
@@ -135,6 +137,9 @@ function syncPro() {
     "rate",
     "rotation",
     "mask",
+    "maskAdd",
+    "maskCut",
+    "maskFlip",
     "joinGroup",
     "groupName",
   ])
@@ -187,6 +192,9 @@ function setupPro() {
     lock: (l) => (l.locked = !l.locked),
     revLayer: (l) => (l.rev = !l.rev),
     mask: (l) => (l.mask = [...selected]),
+    maskAdd: (l) => (l.mask = [...new Set([...(l.mask ?? []), ...selected])]),
+    maskCut: (l) => (l.mask = (l.mask ?? all).filter((i) => !selected.has(i))),
+    maskFlip: (l) => (l.mask = all.filter((i) => !(l.mask ?? all).includes(i))),
     unmask: (l) => delete l.mask,
     joinGroup: (l) => (l.group = $("groupName").value.trim()),
     toggleGroup: (l) => {

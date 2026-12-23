@@ -68,7 +68,7 @@ const assert = require("node:assert/strict");
       assert.equal(await p.locator(".led").count(), n);
       await p.getByText("WASD", { exact: true }).click();
       assert.equal(await p.locator(".chosen").count(), 4);
-      await p.getByText("Статика", { exact: true }).last().click();
+      await p.locator("#effects").getByText("Статика", { exact: true }).click();
       await p.locator("#colors input[type=text]").first().fill("ff0000");
       await p.keyboard.press("Enter");
       await p.waitForTimeout(140);
@@ -82,7 +82,7 @@ const assert = require("node:assert/strict");
       await p.click("#undo");
       await p.click("#cal");
       assert.equal(await p.locator("#library").count(), 0);
-      assert.equal(await p.locator("#react option").count(), 34);
+      assert.equal(await p.locator("#react option").count(), 37);
       await p.click("#clear");
       await p.waitForFunction(
         () =>
@@ -114,7 +114,7 @@ const assert = require("node:assert/strict");
       await p.click("#sample");
       await lamp(5).click();
       assert.equal(await p.getAttribute("#brush", "aria-pressed"), "true");
-      await p.getByText("Плазма", { exact: true }).click();
+      await p.locator("#effects").getByText("Плазма", { exact: true }).click();
       await p.selectOption("#react", "12");
       await p.selectOption("#blend", "screen");
       await lamp(8).click();
@@ -216,6 +216,14 @@ const assert = require("node:assert/strict");
       );
       await p.click("#connect");
       await p.waitForSelector("#status.live");
+      await p.waitForFunction(() => link.stats.frames > 0);
+      assert(
+        await p.evaluate(
+          () =>
+            link.stats.confirmed === 2 &&
+            link.stats.reports >= Math.ceil(all.length / 17),
+        ),
+      );
       await p.waitForTimeout(220);
       await p.click("#connect");
       await p.waitForSelector("#model:enabled");
@@ -286,12 +294,12 @@ const assert = require("node:assert/strict");
     await p.locator("#directions button").nth(2).click();
     assert(
       await p.evaluate(
-        () => config().fx === 53 && config().angle === 90 && config().reverse,
+        () => config().fx === 56 && config().angle === 90 && config().reverse,
       ),
     );
     await p.reload();
     assert.equal(await p.locator("#stack .layerRow").count(), 2);
-    assert(await p.evaluate((i) => activeLayer().pixels[i].fx === 53, w));
+    assert(await p.evaluate((i) => activeLayer().pixels[i].fx === 56, w));
     const v3 = await p.evaluate(() => {
       const old = structuredClone(profile());
       old.name = "0.3";
@@ -348,7 +356,7 @@ const assert = require("node:assert/strict");
     await p.click("#centerReset");
     assert(await p.evaluate(() => config().center === null));
     await p.click("#reactionTab");
-    assert.equal(await p.locator("#reactGrid button").count(), 33);
+    assert.equal(await p.locator("#reactGrid button").count(), 36);
     await p.locator("#reactGrid button").nth(1).click();
     await p.selectOption("#trigger", "release");
     await p.check("#only");

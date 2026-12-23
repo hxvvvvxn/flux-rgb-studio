@@ -7,6 +7,10 @@ const caseModes = {
   breath: "Дыхание",
   spectrum: "Радуга",
   pulse: "От нажатия",
+  aurora: "Аврора Pro",
+  flow: "Поток RGB",
+  holo: "Голограмма",
+  pull: "Притяжение",
 };
 const percent = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
 function validCase(zones) {
@@ -157,18 +161,20 @@ function renderCase() {
         ? caseCounts[i] + " LED"
         : "Макет";
     row.color.disabled = !["solid", "breath", "pulse"].includes(mode);
-    row.speed.disabled = !["breath", "spectrum", "pulse"].includes(mode);
+    row.speed.disabled = ["layers", "off", "solid"].includes(mode);
     row.level.disabled = mode === "off";
+    const effect =
+      { spectrum: 36, breath: 4, aurora: 56, flow: 54, holo: 55 }[mode] ?? 9;
     return prepare({
       ...defaults,
       mode,
-      fx: mode === "spectrum" ? 36 : mode === "breath" ? 4 : 9,
+      fx: effect,
       level,
       speed,
       angle: i === 1 ? 0 : 90,
-      react: mode === "pulse" ? 23 : 0,
-      only: mode === "pulse",
-      colors: mode === "spectrum" ? fullRGB : [hex, hex, hex],
+      react: mode === "pulse" ? 23 : mode === "pull" ? 31 : 0,
+      only: mode === "pulse" || mode === "pull",
+      colors: effect >= 36 ? fxPalette(effect) : [hex, hex, hex],
     });
   });
 }

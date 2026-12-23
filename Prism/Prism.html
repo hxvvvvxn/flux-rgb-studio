@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 1.1</title>
+    <title>PRISM Studio · 1.2</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -4279,10 +4279,10 @@ body[data-finish] .layerRow .layerName small {
 }
 @media (min-width: 1240px) and (min-height: 700px) {
   #effects {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(13, minmax(0, 1fr));
   }
   #reactGrid {
-    grid-template-columns: repeat(11, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 }
 @media (max-width: 1440px) {
@@ -4371,6 +4371,275 @@ body[data-finish] .layerRow .layerName small {
   text-overflow: ellipsis;
 }
 </style>
+    <style>/* Compact controls, sculpted keycaps and the private layer monitor. */
+body[data-finish] #board .key .led:not(.off) {
+  box-shadow:
+    0 0.09cqw 0.15cqw #07080d66,
+    0 0 0.35cqw color-mix(in srgb, var(--rgb) 66%, transparent),
+    0 0 0.97cqw color-mix(in srgb, var(--rgb) 22%, transparent);
+}
+body[data-finish] #board.solid .key .led:not(.off):before {
+  background:
+    radial-gradient(ellipse at 50% 35%, #06081919, transparent 65%),
+    linear-gradient(167deg, #ffffff22, #0a122d38 58%, #07091775);
+  box-shadow:
+    inset 0 0.11cqw 0.08cqw #ffffff68,
+    inset 0.16cqw 0 0.16cqw #ffffff14,
+    inset -0.16cqw -0.23cqw 0.17cqw #05061c33,
+    0 0.24cqw 0.12cqw #04050f88;
+}
+body[data-finish] #board:not(.solid) .key .led:not(.off):before {
+  inset: 0.21cqw 0.21cqw 0.36cqw;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    #191b20 3%,
+    #282a30 75%,
+    #1d2027
+  );
+  box-shadow:
+    inset 0 0.12cqw 0.14cqw #ffffff30,
+    inset 0 -0.16cqw 0.15cqw #0005,
+    0 0.13cqw 0.16cqw #07080caa;
+}
+body[data-finish="ivory"] #board:not(.solid) .key .led:not(.off):before {
+  background: radial-gradient(ellipse at 50% 35%, #e0dbd0, #fdfbf4 80%);
+}
+body[data-finish="ivory"] #board:not(.solid) .key span {
+  color: #302f2e;
+  text-shadow: none;
+}
+body[data-finish] #tools {
+  background: var(--bed);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  border-radius: 10px;
+}
+body[data-finish] #tools button.active {
+  background: var(--soft);
+  box-shadow:
+    inset 0 1px 0 #ffffff17,
+    0 2px 6px #0002;
+  color: var(--ink);
+}
+body[data-finish] #stack .layerRow.picked {
+  border-color: transparent;
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--hot);
+}
+body[data-finish] dialog.pro {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  padding: 21px;
+  border-radius: 18px;
+  max-height: 92dvh;
+  overflow: auto;
+}
+dialog.pro::backdrop {
+  background: #05070a9e;
+  backdrop-filter: blur(7px);
+}
+body[data-finish] dialog.pro :is(select, input[type="text"]) {
+  background: var(--bed);
+  color: var(--ink);
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  min-height: 32px;
+}
+#studioDialog[open] {
+  gap: 12px;
+}
+#studioDialog summary {
+  list-style: none;
+  padding-bottom: 2px;
+}
+#studioDialog summary:after {
+  float: right;
+  content: "＋";
+  color: var(--caption);
+}
+#studioDialog details[open] summary:after {
+  content: "−";
+  color: var(--hot);
+}
+#studioDialog #openLab {
+  border-radius: 12px;
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  gap: 4px;
+  padding: 14px 18px;
+  position: relative;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(105deg, var(--bed), var(--soft));
+  color: var(--ink);
+}
+#openLab span {
+  font-size: 15px;
+  font-weight: 650;
+}
+#openLab:after {
+  content: "";
+  position: absolute;
+  right: 6%;
+  top: 24%;
+  height: 52%;
+  width: 26%;
+  background: linear-gradient(90deg, #ff8647, #ff629b, #a575ff, #47e3ff);
+  mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px);
+  clip-path: polygon(
+    0 41%,
+    14% 25%,
+    23% 41%,
+    37% 2%,
+    55% 40%,
+    73% 10%,
+    87% 35%,
+    100% 44%,
+    100% 56%,
+    87% 65%,
+    73% 90%,
+    55% 60%,
+    37% 98%,
+    23% 59%,
+    14% 75%,
+    0 59%
+  );
+}
+#studioDialog #openLab:hover {
+  border-color: var(--hot);
+}
+#automation label {
+  display: flex;
+  justify-content: space-between;
+}
+#usbStats {
+  display: block;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.55;
+}
+#tune:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 5px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+#tune :is(button, input, select) {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+#scanInfo {
+  color: var(--hot);
+  font-weight: 600;
+  min-width: 76px;
+}
+#tune small {
+  margin-left: auto;
+  color: var(--caption);
+}
+#lab[open] {
+  width: min(720px, 94vw);
+  gap: 14px;
+}
+#lab > * {
+  flex-shrink: 0;
+}
+.labStage {
+  border-radius: 12px;
+  background: #101114;
+  color: #f5f4ed;
+  padding: 9px 16px 12px;
+  box-shadow: inset 0 0 0 1px #ffffff10;
+}
+.labStage small {
+  color: #bbbfc8;
+}
+#labPreview {
+  width: 100%;
+  height: min(26dvh, 245px);
+  object-fit: contain;
+  display: block;
+  margin-bottom: 6px;
+}
+.labFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+.labFields > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.labFields label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.labFields label:has(input[type="checkbox"]) {
+  justify-content: flex-start;
+}
+.labFields select {
+  width: 58%;
+  min-width: 0;
+}
+#labStops {
+  display: flex;
+  gap: 4px;
+  width: 58%;
+}
+#labStops input {
+  flex: 1;
+  min-width: 0;
+  height: 29px;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  border: none;
+}
+#labStops input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+#labParams label {
+  display: grid;
+  grid-template-columns: 104px 1fr 43px;
+}
+#labParams label input {
+  width: 100%;
+}
+#labParams output {
+  color: var(--hot);
+  font-size: 12px;
+}
+#labStatus {
+  line-height: 1.4;
+}
+@media (max-width: 680px) {
+  .labFields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #openLab:after {
+    display: none;
+  }
+}
+body[data-finish] #board .key:has(.led:not(.off)) {
+  box-shadow:
+    0 0.16cqw 0.15cqw #08090bd9,
+    0 0 0.36cqw color-mix(in srgb, var(--rgb) 66%, transparent),
+    0 0 0.95cqw color-mix(in srgb, var(--rgb) 34%, transparent);
+}
+</style>
   </head>
   <body>
     <header>
@@ -4385,7 +4654,7 @@ body[data-finish] .layerRow .layerName small {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 1.1</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 1.2</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -4578,7 +4847,10 @@ body[data-finish] .layerRow .layerName small {
                     <path d="M12 2v20M3 18l6-12v12zM21 18 15 6v12z" />
                   </svg>
                 </button>
-                <button id="brush" title="Рисовать цветом или эффектом">
+                <button
+                  id="brush"
+                  title="Кисть · Shift + мазок для градиента вдоль пути"
+                >
                   <svg viewBox="0 0 24 24">
                     <path
                       d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
@@ -4651,8 +4923,11 @@ body[data-finish] .layerRow .layerName small {
             </div>
             <div id="tune" hidden>
               Тест LED <input type="number" id="probe" min="0" value="0" />
-              <button id="prev">−</button><button id="next">+</button> Нажмите
-              на схеме тот LED, который светится на клавиатуре.
+              <button id="prev">−</button><button id="next">+</button>
+              <select id="scanZone" aria-label="Зона обхода"></select>
+              <button id="scan">Обход LED</button
+              ><output id="scanInfo"></output>
+              <small>Клик по макету меняет карту</small>
               <button id="reset">Сброс карты</button>
             </div>
             <div id="playInfo" class="line" hidden>
@@ -4752,8 +5027,8 @@ body[data-finish] .layerRow .layerName small {
                 </button>
 
                 <button class="active" id="motionTab">
-                  Эффекты <small>48</small></button
-                ><button id="reactionTab">Отклик <small>33</small></button
+                  Эффекты <small>51</small></button
+                ><button id="reactionTab">Отклик <small>36</small></button
                 ><button id="timeOpen">Таймлайн</button>
               </div>
               <div class="push"></div>
@@ -4971,7 +5246,7 @@ body[data-finish] .layerRow .layerName small {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 1.1</small>
+        ><small>PRISM · 1.2</small>
       </div>
     </main>
     <dialog id="naming">
@@ -5133,7 +5408,15 @@ body[data-finish] .layerRow .layerName small {
         <button id="mask">Только выделенные</button
         ><button id="unmask">Снять маску</button>
       </div>
-      <small>Маска скрывает часть слоя и сохраняет все мазки.</small>
+      <div class="line">
+        <button id="maskAdd">Добавить</button
+        ><button id="maskCut">Вычесть</button
+        ><button id="maskFlip">Инверсия</button>
+      </div>
+      <small
+        >Добавляйте выделенные LED в маску или вычитайте их. Скрытые мазки
+        сохраняются.</small
+      >
       <h3>Группа</h3>
       <div class="line">
         <input
@@ -5163,6 +5446,52 @@ body[data-finish] .layerRow .layerName small {
         ><button data-theme="ivory">Ivory</button
         ><button data-theme="titanium">Titanium</button>
       </div>
+      <button id="openLab">
+        <span>Конструктор эффектов</span
+        ><small>Палитра · движение · отклик</small>
+      </button>
+      <details id="automation">
+        <summary>Яркость и переходы</summary>
+        <label
+          >Затемнять через
+          <select id="idleTime">
+            <option value="0">Никогда</option>
+            <option value="30">30 секунд</option>
+            <option value="60">1 минуту</option>
+            <option value="300">5 минут</option>
+            <option value="900">15 минут</option>
+          </select></label
+        >
+        <label
+          >В простое
+          <input
+            id="idleLevel"
+            type="range"
+            min="0"
+            max="90"
+            step="5"
+            value="15" /><output id="idleVal"></output
+        ></label>
+        <label
+          >Смена профиля
+          <select id="fadeTime">
+            <option value="0">Мгновенно</option>
+            <option value="250">0,25 с</option>
+            <option value="600">0,6 с</option>
+            <option value="1200">1,2 с</option>
+          </select></label
+        >
+        <small id="idleHelp"></small>
+      </details>
+      <details id="health">
+        <summary>Диагностика USB</summary>
+        <output id="usbStats"></output><small id="zoneStats"></small>
+        <button id="openScan">Проверить LED по очереди</button>
+        <small
+          >Счётчик показывает отправку данных. Проверьте сами, совпадает ли свет
+          с макетом.</small
+        >
+      </details>
       <h3>Синхронизация RGB</h3>
       <div class="line">
         <button id="audioInput">Музыка</button
@@ -5201,7 +5530,7 @@ body[data-finish] .layerRow .layerName small {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 1.1 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 1.2 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -5227,6 +5556,46 @@ body[data-finish] .layerRow .layerName small {
           исходный профиль.</small
         >
       </div>
+    </dialog>
+    <dialog id="lab" class="pro">
+      <div class="line">
+        <h2>Конструктор эффектов</h2>
+        <div class="push"></div>
+        <button data-close>Закрыть</button>
+      </div>
+      <div class="labStage">
+        <canvas
+          id="labPreview"
+          width="960"
+          height="384"
+          aria-label="Анимация выделенных LED"
+        ></canvas>
+        <div class="line">
+          <small id="labCount"></small>
+          <div class="push"></div>
+          <button id="labHit">Проба нажатия</button>
+        </div>
+      </div>
+      <div class="labFields">
+        <div>
+          <label>Движение<select id="labFX"></select></label>
+          <label>Отклик<select id="labReact"></select></label>
+          <label>Смешивание<select id="labBlend"></select></label>
+          <label>Палитра<span id="labStops"></span></label>
+          <label><input id="labOnly" type="checkbox" />Только отклик</label>
+        </div>
+        <div id="labParams"></div>
+      </div>
+      <div class="line">
+        <input
+          type="text"
+          id="labName"
+          aria-label="Имя эффекта"
+          placeholder="Название слоя"
+          maxlength="36"
+        /><button class="primary" id="labApply">Добавить слой</button>
+      </div>
+      <small id="labStatus" role="status"></small>
     </dialog>
     <script>"use strict";
 const presets = {
@@ -5305,6 +5674,9 @@ const reelEffects = [
   "Лагуна",
   "Змейка RGB",
   "Накат",
+  "Поток RGB",
+  "Голограмма",
+  "Аврора Pro",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -5351,6 +5723,9 @@ const reactions = [
   "Притяжение",
   "Струна RGB",
   "Занавес",
+  "Воронка",
+  "Электродуга",
+  "Послесвечение",
 ];
 const defaults = {
   fx: 0,
@@ -5579,6 +5954,87 @@ function pullColor(s, mode, l, seconds, hits, k, base) {
   );
 }
 
+function contactWindow(h, trigger, now) {
+  const start =
+    trigger === "release" ? h.up : h.time + (trigger === "hold" ? 0.16 : 0);
+  if (start == null || start > now || (h.up != null && h.up < start))
+    return null;
+  return {
+    start,
+    end: trigger === "release" ? start + 0.28 : (h.up ?? Infinity),
+  };
+}
+// Arc and afterglow track the real release time, including long holds.
+function contactColor(s, mode, l, id, now, hits, k, base) {
+  const rate = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
+  let prev = null,
+    strength = 0,
+    tint;
+  for (const h of hits) {
+    const span = contactWindow(h, s.trigger, now);
+    if (!span) continue;
+    const age = (now - span.start) * rate,
+      tail = Math.max(0, now - span.end) * rate;
+    const dx = l.x - h.x,
+      dy = l.y - h.y,
+      d = Math.hypot(dx, dy);
+    let alpha = 0,
+      hue;
+    if (mode === 34) {
+      const orbit = (Math.atan2(dy, dx) / Math.PI) * (s.reverse ? -1 : 1);
+      const r = d * k * 1.7;
+      const swirl = orbit + 1.15 * Math.log(0.12 + r) + age * 1.8;
+      alpha =
+        clamp(1.1 + age * 3 - r * 2) *
+        Math.exp(-r * 1.3 - tail * 3) *
+        (0.32 + 0.68 * wave(swirl) ** 2);
+      hue = palette(s.rgb, swirl * 0.5 + r);
+      if (h.ids.includes(id)) {
+        alpha = Math.exp(-tail * 4);
+        hue = mix(s.rgb[2], [0, 0, 0], clamp(age * 4));
+      }
+    }
+    if (mode === 35) {
+      alpha = Math.exp(-d * d * 3 - tail * 6);
+      hue = mix(s.rgb[1], [255, 255, 255], 0.6);
+      if (prev && span.start <= prev.end && now <= span.end + 0.45 / rate) {
+        const vx = prev.h.x - h.x,
+          vy = prev.h.y - h.y;
+        const f = clamp((dx * vx + dy * vy) / (vx * vx + vy * vy || 1));
+        const tick = Math.floor(age * 16);
+        const bend =
+          (0.48 * Math.sin(f * 16 + tick * 4) +
+            0.24 * Math.sin(f * 32 - tick)) *
+          Math.sin(f * Math.PI);
+        const a = Math.atan2(vy, vx);
+        const gap = Math.hypot(
+          dx - vx * f + Math.sin(a) * bend,
+          dy - vy * f - Math.cos(a) * bend,
+        );
+        const spark = Math.exp(
+          -gap * gap * k * 42 - Math.max(tail, (now - prev.end) * rate) * 8,
+        );
+        if (spark > alpha) {
+          alpha = spark;
+          hue = mix(palette(s.rgb, f - age * 2), [255, 255, 255], spark ** 3);
+        }
+      }
+      if (span.end >= now) prev = { h, end: span.end };
+    }
+    if (mode === 36) {
+      const glow = h.ids.includes(id) ? 1 : 0.34 * Math.exp(-d * d * k * 7);
+      alpha = glow * Math.exp(-1.85 * tail) * clamp(3 - tail);
+      hue = mix(s.rgb[0], s.rgb[2], clamp(tail * 0.85));
+    }
+    if (alpha > strength) {
+      strength = alpha;
+      tint = hue;
+    }
+  }
+  return strength > 0.003
+    ? mix(base, s.accentRGB || tint, (strength * (s.power ?? 100)) / 100)
+    : base;
+}
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
@@ -5592,6 +6048,46 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 54: {
+      // Advect pigment through two rotating eddies, with a bright meniscus.
+      const ax = u + 0.19 * Math.sin(5 * v + 3 * t),
+        ay = v + 0.12 * Math.cos(8 * u - 4 * t);
+      const left = Math.hypot(ax + 0.23, ay - 0.13 * Math.sin(4 * t));
+      const right = Math.hypot(ax - 0.23, ay + 0.13 * Math.cos(3 * t));
+      const flow = (left - right) * 1.32 + 0.15 * Math.sin(17 * ay + 4 * t) - t;
+      rgb = mix(
+        anchoredRGB(s, flow),
+        [255, 255, 255],
+        0.22 * wave(flow * 3 + ax) ** 12,
+      );
+      break;
+    }
+    case 55: {
+      const tilt = 1.8 * u + 0.32 * Math.sin(7 * v + t * 4) - t;
+      const sheen = wave(tilt * 0.55 + v) ** 8;
+      const scan = wave(v * 5.7 - 3 * t);
+      rgb = mix(palette(s.rgb, tilt), [255, 255, 255], 0.56 * sheen);
+      g = 0.48 + 0.31 * scan + 0.21 * sheen;
+      break;
+    }
+    case 56: {
+      // Three curtains drift independently. Screen blend preserves each edge.
+      rgb = [0, 0, 0];
+      for (let j = 0; j < 3; j++) {
+        const wind = t * (1.9 + j * 0.63) + j * 2.08;
+        const line =
+          0.09 * Math.sin(u * 8 + wind) +
+          0.046 * Math.sin(u * 19 - wind) +
+          (j - 1) * 0.085;
+        const z = v - line;
+        const strength =
+          Math.exp(-Math.abs(z) * (z > 0 ? 32 : 10)) *
+          (0.48 + 0.52 * wave(u * 4 + 0.22 * wind));
+        for (let c = 0; c < 3; c++)
+          rgb[c] += ((255 - rgb[c]) * s.rgb[j][c] * strength) / 255;
+      }
+      break;
+    }
     case 50: {
       // Two moving centres form a saddle where the circular waves meet.
       const orbit = t * 3.2;
@@ -5987,7 +6483,9 @@ function color(s, l, id, seconds, hits) {
   rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
-  if (mode >= 31 && mode <= 33)
+  if (mode >= 34 && mode <= 36)
+    rgb = contactColor(s, mode, l, id, seconds, hits, k, rgb);
+  else if (mode >= 31 && mode <= 33)
     rgb = pullColor(s, mode, l, seconds, hits, k, rgb);
   else if (mode)
     for (let index = 0; index < hits.length; index++) {
@@ -6795,6 +7293,13 @@ function compatible(dev, model) {
 class RGBLink {
   constructor(device, model, onError) {
     this.device = device;
+    this.stats = {
+      frames: 0,
+      reports: 0,
+      replaced: 0,
+      confirmed: 0,
+      latency: 0,
+    };
     this.model = model;
     this.onError = onError;
     this.receive = ({ data }) => {
@@ -6841,6 +7346,7 @@ class RGBLink {
     try {
       await this.timed(this.device.sendReport(0, packet(cmd, [value])));
       const code = await ack;
+      if (code === 0) this.stats.confirmed++;
       if (code === null && this.model !== "68")
         throw Error("Нет подтверждения от Centauri80. Поток остановлен.");
       if (code) throw Error("Отказ HID · " + code);
@@ -6868,6 +7374,7 @@ class RGBLink {
     if (!this.running) return;
     // At most one frame on the wire and the newest pending state. Never queue stale frames.
     if (this.pending) {
+      if (this.latest) this.stats.replaced++;
       this.latest = frame;
       return;
     }
@@ -6880,6 +7387,9 @@ class RGBLink {
       return;
     this.pending = this.write(frame)
       .then(() => {
+        if (!this.running) return;
+        this.stats.frames++;
+        this.stats.latency = Math.round(performance.now() - now);
         this.previous = frame;
         this.sent = performance.now();
       })
@@ -6897,6 +7407,7 @@ class RGBLink {
     for (const bytes of packets(frame)) {
       if (!this.running) return;
       await this.timed(this.device.sendReport(0, bytes));
+      this.stats.reports++;
     }
   }
   stop() {
@@ -8262,10 +8773,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v7.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v8.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v7 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v7."));
+  if (v7 !== null) return v7;
   const v6 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v6."));
   if (v6 !== null) return v6;
   const v5 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v5."));
@@ -8290,7 +8803,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v[234567]\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[2345678]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -8444,6 +8957,10 @@ const caseModes = {
   breath: "Дыхание",
   spectrum: "Радуга",
   pulse: "От нажатия",
+  aurora: "Аврора Pro",
+  flow: "Поток RGB",
+  holo: "Голограмма",
+  pull: "Притяжение",
 };
 const percent = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
 function validCase(zones) {
@@ -8594,18 +9111,20 @@ function renderCase() {
         ? caseCounts[i] + " LED"
         : "Макет";
     row.color.disabled = !["solid", "breath", "pulse"].includes(mode);
-    row.speed.disabled = !["breath", "spectrum", "pulse"].includes(mode);
+    row.speed.disabled = ["layers", "off", "solid"].includes(mode);
     row.level.disabled = mode === "off";
+    const effect =
+      { spectrum: 36, breath: 4, aurora: 56, flow: 54, holo: 55 }[mode] ?? 9;
     return prepare({
       ...defaults,
       mode,
-      fx: mode === "spectrum" ? 36 : mode === "breath" ? 4 : 9,
+      fx: effect,
       level,
       speed,
       angle: i === 1 ? 0 : 90,
-      react: mode === "pulse" ? 23 : 0,
-      only: mode === "pulse",
-      colors: mode === "spectrum" ? fullRGB : [hex, hex, hex],
+      react: mode === "pulse" ? 23 : mode === "pull" ? 31 : 0,
+      only: mode === "pulse" || mode === "pull",
+      colors: effect >= 36 ? fxPalette(effect) : [hex, hex, hex],
     });
   });
 }
@@ -9096,6 +9615,7 @@ function addEffectLayer(id, reaction) {
 }
 
 // Swatches sample the same color function as the LEDs. Only the hovered tile animates.
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const swatchThemes = Object.values(presets);
 let hoveredTile = null,
   swatchTime = 0;
@@ -9131,6 +9651,8 @@ function effectTile(b, id, name, reaction) {
         ids: [38, 39],
       },
     ];
+    if (reaction && id === 35)
+      hits.push({ time: 0.05, up: 0.9, x: 2, y: 2.5, ids: [28] });
     for (let x = 0; x < 26; x++) {
       let rgb = [0, 0, 0];
       for (let y = 0; y < 3; y++) {
@@ -9154,6 +9676,7 @@ function effectTile(b, id, name, reaction) {
     }
   }
   const initial = reaction || id === 10 || id === 11 ? 0.16 : 0.53 + id * 0.14;
+  b.paintTile = render;
   render(initial);
   b.addEventListener("pointerenter", () => {
     hoveredTile = { render, start: performance.now() };
@@ -9164,9 +9687,17 @@ function effectTile(b, id, name, reaction) {
   });
 }
 function animateTiles(now) {
-  if (!hoveredTile || paused || now - swatchTime < 64) return;
+  if (paused || now - swatchTime < 80 || !$("catalog").hidden || $("lab").open)
+    return;
   swatchTime = now;
-  hoveredTile.render(((now - hoveredTile.start) / 1000) % 1.65);
+  if (hoveredTile)
+    hoveredTile.render(((now - hoveredTile.start) / 1000) % 1.65);
+  else if (!reduceMotion.matches) {
+    const active = (reactTab ? $("reactGrid") : $("effects")).querySelector(
+      ".active",
+    );
+    active?.paintTile?.(reactTab ? (now / 1000) % 2 : now / 1000);
+  }
 }
 function catalogShape(btn, item) {
   const canvas = add(btn, "canvas");
@@ -9245,6 +9776,7 @@ function searchActions() {
     commands.push({ type, name, run });
   }
   for (const [id, title] of Object.entries({
+    openLab: "Конструктор эффектов",
     blank: "Пустой профиль",
     newLayer: "Добавить слой",
     brush: "Кисть",
@@ -9472,7 +10004,6 @@ function validLayer(l, n) {
     ) &&
     (l.mask === undefined ||
       (Array.isArray(l.mask) &&
-        l.mask.length > 0 &&
         l.mask.length <= n &&
         new Set(l.mask).size === l.mask.length &&
         l.mask.every((i) => Number.isInteger(i) && i >= 0 && i < n)))
@@ -9493,6 +10024,9 @@ function fxPalette(id) {
       ["#0823ff", "#007bff", "#00fffb"],
       ["#00eaea", "#ff00ea", "#3524ff"],
       fullRGB,
+      fullRGB,
+      ["#59ffec", "#b59dff", "#ff64d1"],
+      ["#00ffc4", "#388cff", "#cd55ff"],
     ][id - 42] || fullRGB
   );
 }
@@ -9571,6 +10105,9 @@ function syncPro() {
     "rate",
     "rotation",
     "mask",
+    "maskAdd",
+    "maskCut",
+    "maskFlip",
     "joinGroup",
     "groupName",
   ])
@@ -9623,6 +10160,9 @@ function setupPro() {
     lock: (l) => (l.locked = !l.locked),
     revLayer: (l) => (l.rev = !l.rev),
     mask: (l) => (l.mask = [...selected]),
+    maskAdd: (l) => (l.mask = [...new Set([...(l.mask ?? []), ...selected])]),
+    maskCut: (l) => (l.mask = (l.mask ?? all).filter((i) => !selected.has(i))),
+    maskFlip: (l) => (l.mask = all.filter((i) => !(l.mask ?? all).includes(i))),
     unmask: (l) => delete l.mask,
     joinGroup: (l) => (l.group = $("groupName").value.trim()),
     toggleGroup: (l) => {
@@ -10407,17 +10947,7 @@ function paintRamp() {
   for (const i of ids) {
     let t = (project(i) - lo) / (hi - lo);
     if (s.reverse) t = 1 - t;
-    const v =
-      t < 0.5
-        ? mix(s.rgb[0], s.rgb[1], t * 2)
-        : mix(s.rgb[1], s.rgb[2], t * 2 - 1);
-    const next = {
-      ...defaults,
-      fx: 9,
-      react: 0,
-      colors: [hexOf(v), ...s.colors.slice(1)],
-      level: s.level || 100,
-    };
+    const next = rampPixel(s, t);
     if (tool === "base") profile().settings[i] = next;
     else setPaint(i, next);
   }
@@ -10508,7 +11038,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 1.1 · последняя версия";
+        : "PRISM 1.2 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -10548,6 +11078,414 @@ function gameActivity(exe) {
     gameNameActive = next;
     window.prismPC?.pulse?.(next);
   }
+}
+</script>
+    <script>"use strict";
+
+// Interpolate along the path in the order the LEDs were visited.
+function rampPixel(s, t) {
+  const rgb =
+    t < 0.5
+      ? mix(s.rgb[0], s.rgb[1], t * 2)
+      : mix(s.rgb[1], s.rgb[2], t * 2 - 1);
+  return {
+    ...defaults,
+    fx: 9,
+    react: 0,
+    colors: [hexOf(rgb), ...s.colors.slice(1)],
+    level: s.level || 100,
+  };
+}
+function paintStroke(stroke) {
+  const stops = prepare(brush),
+    ids = [...stroke.visited];
+  const gradient = new Map();
+  ids.forEach((id, j) => {
+    const t = j / Math.max(1, ids.length - 1);
+    gradient.set(id, rampPixel(stops, brush.reverse ? 1 - t : t));
+  });
+  for (const [id, pixel] of gradient) {
+    const pair = stroke.mirror?.[id];
+    for (const target of pair != null && !gradient.has(pair)
+      ? [id, pair]
+      : [id]) {
+      if (mutedKeys.has(target)) setMuted(target, false);
+      setPaint(target, pixel);
+    }
+  }
+}
+
+let scanTimer = null,
+  scanBoard = null;
+function stopScan() {
+  clearInterval(scanTimer);
+  scanTimer = null;
+  $("scan").textContent = "Обход LED";
+  for (const id of ["prev", "next", "reset", "probe", "scanZone"])
+    $(id).disabled = false;
+}
+function setupScanZones() {
+  scanBoard = board;
+  const select = $("scanZone");
+  select.replaceChildren(new Option("Все зоны", ""));
+  for (const zone of new Set(board.lamps.map((l) => l.zone)))
+    select.add(new Option(zone, zone));
+}
+function startScan() {
+  if (!testing || scanTimer) return stopScan();
+  const zone = $("scanZone").value;
+  const order = all
+    .filter((i) => !zone || board.lamps[i].zone === zone)
+    .map((i) => profile().map[i])
+    .sort((a, b) => a - b);
+  if (!order.length) return;
+  let index = 0;
+  $("scan").textContent = "Стоп";
+  for (const id of ["prev", "next", "reset", "probe", "scanZone"])
+    $(id).disabled = true;
+  $("probe").value = order[0];
+  scanTimer = setInterval(() => {
+    if (!testing || scanBoard !== board || ++index >= order.length)
+      return stopScan();
+    $("probe").value = order[index];
+  }, 360);
+}
+function reportUSB() {
+  const lines = [];
+  for (const l of [link, pairLink]) {
+    if (!l?.running) continue;
+    const s = l.stats;
+    lines.push(
+      l.device.productName + " · " + s.confirmed + "/2 подтверждений запуска",
+      s.frames +
+        " кадров · " +
+        s.reports +
+        " пакетов · " +
+        s.latency +
+        " мс на кадр · заменено " +
+        s.replaced,
+    );
+  }
+  $("usbStats").textContent =
+    lines.join("\n") ||
+    (navigator.hid ? "Предпросмотр · USB не подключён" : "WebHID недоступен");
+  $("zoneStats").textContent =
+    ["Клавиши", ...caseZones]
+      .map((z) => z + " · " + board.lamps.filter((l) => l.zone === z).length)
+      .join("   /   ") +
+    (model !== "68" && !housing ? "  ·  Для корпуса нужна карта Hive" : "");
+}
+
+let fadeFrom = null,
+  lastColors = [],
+  fadeStart = 0,
+  fadeDuration = 0;
+let idleScale = 1,
+  idleTarget = 1,
+  lastInput = performance.now(),
+  lastCheck = 0,
+  readingIdle = false;
+function resetOutput() {
+  stopScan();
+  fadeFrom = null;
+  lastColors = [];
+}
+function beginFade() {
+  stopScan();
+  fadeDuration = +$("fadeTime").value;
+  fadeStart = performance.now();
+  fadeFrom =
+    fadeDuration && lastColors.length === board.lamps.length && !testing
+      ? lastColors.slice()
+      : null;
+}
+function wake() {
+  lastInput = performance.now();
+  idleTarget = 1;
+}
+async function checkIdle() {
+  if (readingIdle) return;
+  readingIdle = true;
+  try {
+    let seconds = Infinity;
+    if (window.prismPC?.system) {
+      try {
+        seconds = await window.prismPC.system("idle");
+      } catch {
+        seconds = Infinity;
+      }
+    }
+    const limit = +$("idleTime").value;
+    const elapsed = Math.min((performance.now() - lastInput) / 1000, seconds);
+    idleTarget = limit && elapsed >= limit ? +$("idleLevel").value / 100 : 1;
+  } finally {
+    readingIdle = false;
+  }
+}
+function updateOutput(now) {
+  if (fadeFrom && (testing || now - fadeStart >= fadeDuration)) fadeFrom = null;
+  if (now - lastCheck > 500) {
+    lastCheck = now;
+    if ($("idleTime").value !== "0") checkIdle();
+    if ($("studioDialog").open && $("health").open) reportUSB();
+  }
+  idleScale +=
+    clamp(idleTarget - idleScale) * 0.52 -
+    clamp(idleScale - idleTarget) * 0.115;
+  if (Math.abs(idleScale - idleTarget) < 0.002) idleScale = idleTarget;
+  if (testing) {
+    const i = profile().map.indexOf(probe());
+    const lamp = board.lamps[i];
+    const label = lamp
+      ? lamp.name + (mutedKeys.has(i) || profile().blackout ? " · выкл" : "")
+      : "—";
+    if ($("scanInfo").textContent !== label) $("scanInfo").textContent = label;
+  }
+}
+function finalLight(rgb, i, now) {
+  // Never bring a disabled LED back, even for one intermediate frame.
+  if (fadeFrom) {
+    const p = profile(),
+      zone = board.lamps[i].zone,
+      style = caseStyles[caseZones.indexOf(zone)];
+    if (
+      !p.blackout &&
+      p.master &&
+      !mutedKeys.has(i) &&
+      !p.disabled.includes(zone) &&
+      style?.mode !== "off" &&
+      style?.level !== 0 &&
+      fadeFrom[i]
+    ) {
+      const t = clamp((now - fadeStart) / fadeDuration);
+      rgb = mix(fadeFrom[i], rgb, t * t * (3 - 2 * t)).map(Math.round);
+    } else fadeFrom[i] = null;
+  }
+  lastColors[i] = rgb;
+  return idleScale === 1 ? rgb : rgb.map((c) => Math.round(c * idleScale));
+}
+function setupOutput() {
+  $("scan").onclick = startScan;
+  $("health").ontoggle = () => {
+    if ($("health").open) reportUSB();
+  };
+  $("openScan").onclick = () => {
+    $("studioDialog").close();
+    if (!testing) $("cal").click();
+    if (!scanTimer) startScan();
+  };
+  $("idleHelp").textContent = window.prismPC?.system
+    ? "Учитывается активность во всей системе. Нажатия не записываются."
+    : "В Lite учитывается только активность в окне редактора.";
+  for (const type of ["keydown", "pointerdown", "pointermove", "wheel"])
+    window.addEventListener(type, wake, { passive: true });
+  for (const id of ["idleTime", "idleLevel", "fadeTime"]) {
+    const el = $(id);
+    try {
+      const raw = localStorage.getItem("prism." + id);
+      if (
+        raw != null &&
+        (el.type === "range" || [...el.options].some((o) => o.value === raw))
+      )
+        el.value = raw;
+    } catch {}
+    el.oninput = () => {
+      $("idleVal").value = $("idleLevel").value + "%";
+      $("idleLevel").disabled = $("idleTime").value === "0";
+      saveLocal(id, +el.value);
+      wake();
+    };
+  }
+  $("idleLevel").oninput();
+}
+
+// The designer has a private clock and hit buffer. No preview goes to USB.
+function setupLab() {
+  setupOutput();
+  const dlg = $("lab"),
+    canvas = $("labPreview"),
+    ctx = canvas.getContext("2d");
+  const controls = {},
+    stops = [];
+  let style,
+    sample,
+    started = 0,
+    raf,
+    previewBoard,
+    points,
+    shapes;
+  for (const id of motionIds)
+    if (![10, 11].includes(id)) $("labFX").add(new Option(fxName(id), id));
+  reactions.forEach((name, id) => $("labReact").add(new Option(name, id)));
+  for (const option of $("blend").options)
+    $("labBlend").add(option.cloneNode(true));
+  for (let n = 0; n < 3; n++) {
+    const c = add($("labStops"), "input");
+    c.type = "color";
+    c.ariaLabel = "Цвет " + (n + 1);
+    stops.push(c);
+  }
+  for (const [id, title] of Object.entries({
+    ...sliders,
+    opacity: "Непрозрачность",
+  })) {
+    const label = add($("labParams"), "label", title);
+    const input = add(label, "input");
+    input.type = "range";
+    input.max = id === "angle" ? 360 : 100;
+    input.min = 0;
+    input.id = "lab-" + id;
+    controls[id] = input;
+    add(label, "output");
+  }
+  function update() {
+    const react = +$("labReact").value;
+    $("labOnly").disabled = !react;
+    if (!react) $("labOnly").checked = false;
+    $("labHit").disabled = !react;
+    style = {
+      fx: +$("labFX").value,
+      react,
+      only: $("labOnly").checked,
+      blend: $("labBlend").value,
+      colors: stops.map((el) => el.value),
+    };
+    for (const [id, input] of Object.entries(controls)) {
+      style[id] = +input.value;
+      input.nextElementSibling.value =
+        input.value + (id === "angle" ? "°" : "%");
+      tintRange(input);
+    }
+    sample = prepare(style);
+    $("labApply").disabled = profile().stack.length >= limitLayers;
+    $("labStatus").textContent = $("labApply").disabled
+      ? "Уже 8 слоёв. Удалите один, чтобы добавить новый."
+      : "Предпросмотр слоя на выделении. На USB изменения уйдут после добавления.";
+  }
+  function draw(now) {
+    if (!dlg.open) return;
+    const t = Math.max(0, (now - started) / 1000);
+    const events = points.map((id, j) => ({
+      ...board.lamps[id],
+      ids: [id],
+      time: t - (t % 2.6) + j * 0.16,
+      up: t - (t % 2.6) + 1.2,
+    }));
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const [id, x, y, w, h, r] of shapes) {
+      const under = renderPixel(compiled[id], id, []);
+      const top = selected.has(id)
+        ? color(sample, board.lamps[id], id, t, events)
+        : null;
+      const rgb = top
+        ? composite(
+            under,
+            top,
+            compiled[id] ? style.blend : "normal",
+            style.opacity,
+          )
+        : under;
+      ctx.fillStyle =
+        mutedKeys.has(id) || !rgb.some(Boolean)
+          ? "#282b30"
+          : "rgb(" + rgb.join(",") + ")";
+      ctx.globalAlpha = top ? 1 : 0.27;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(draw);
+  }
+  dlg.onclose = () => cancelAnimationFrame(raf);
+  dlg.oninput = update;
+  $("labFX").oninput = () => {
+    const fx = +$("labFX").value;
+    if (fx >= reelStart)
+      stops.forEach((el, i) => (el.value = fxPalette(fx)[i]));
+  };
+  $("labHit").onclick = () => (started = performance.now());
+  $("openLab").onclick = () => {
+    if ($("studioDialog").open) $("studioDialog").close();
+    endPreview();
+    previewBoard = board;
+    const s = config();
+    $("labFX").value =
+      motionIds.includes(s.fx) && ![10, 11].includes(s.fx) ? s.fx : 9;
+    $("labReact").value = [10, 11].includes(s.fx) ? s.fx - 9 : s.react;
+    $("labBlend").value = s.blend ?? "normal";
+    $("labOnly").checked = !!s.only || [10, 11].includes(s.fx);
+    $("labName").value = "";
+    for (const [id, input] of Object.entries(controls))
+      input.value = s[id] ?? 100;
+    stops.forEach((el, i) => (el.value = s.colors[i]));
+    shapes = [];
+    const rowHeight = model === "68" ? 60 : 53;
+    for (const k of board.keys)
+      k.ids.forEach((id, j) => {
+        const w = (k.w * 56) / k.ids.length;
+        shapes.push([
+          id,
+          32 + k.x * 56 + j * w,
+          44 + k.y * rowHeight,
+          w - 4,
+          rowHeight - 5,
+          7,
+        ]);
+      });
+    for (const [idx, zone] of caseZones.entries()) {
+      const ids = all.filter((i) => board.lamps[i].zone === zone);
+      ids.forEach((id) => {
+        const l = board.lamps[id];
+        if (idx === 1)
+          shapes.push([
+            id,
+            30 + clamp(l.x / 16) * 888,
+            7 + clamp(l.y + 1) * 32,
+            10,
+            5,
+            2,
+          ]);
+        else
+          shapes.push([
+            id,
+            idx ? 939 : 10,
+            44 + clamp(l.y / (model === "68" ? 5 : 6.28)) * 318,
+            9,
+            13,
+            3,
+          ]);
+      });
+    }
+    const keys = board.keys
+      .flatMap((k) => k.ids)
+      .filter((id) => selected.has(id));
+    const pool = keys.length ? keys : [...selected];
+    points = [
+      ...new Set([0.4, 0.62].map((f) => pool[Math.floor(pool.length * f)])),
+    ];
+    $("labCount").textContent =
+      selected.size + " LED · " + $("model").selectedOptions[0].textContent;
+    update();
+    dlg.showModal();
+    started = performance.now();
+    raf = requestAnimationFrame(draw);
+  };
+  $("labApply").onclick = () => {
+    if (board !== previewBoard || profile().stack.length >= limitLayers) return;
+    const layer = emptyLayer(
+      all.length,
+      $("labName").value.trim() ||
+        (style.only ? reactions[style.react] : fxName(style.fx)),
+    );
+    for (const i of selected) layer.pixels[i] = structuredClone(style);
+    if (testing) $("cal").click();
+    checkpoint();
+    profile().stack.push(layer);
+    activate(profile().stack.length - 1);
+    dlg.close();
+    if (style.react) $("demo").click();
+  };
 }
 </script>
     <script>"use strict";
@@ -10708,6 +11646,7 @@ function store() {
   }
 }
 function load() {
+  resetOutput();
   clearPressed();
   slots = [0, null, null, null, null];
   model = $("model").value;
@@ -10807,6 +11746,7 @@ function refresh() {
   store();
 }
 function switchProfile(i) {
+  beginFade();
   soloLayer = null;
   clipIndex = 0;
   scrub = false;
@@ -10979,7 +11919,7 @@ function syncCanvas() {
         select:
           "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
         brush:
-          "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
+          "Shift + мазок рисует градиент · Правая кнопка стирает · Ctrl+Z отменяет мазок",
         erase:
           "Стирает мазок только на текущем слое. Под ним видны остальные слои.",
         muteKeys:
@@ -11225,6 +12165,11 @@ function point(x, y) {
   if (!drag || drag.visited.has(i)) return;
   drag.visited.add(i);
   if (testing) {
+    if (scanTimer) {
+      stopScan();
+      drag = null;
+      return;
+    }
     checkpoint();
     const map = profile().map,
       j = map.indexOf(probe());
@@ -11258,6 +12203,10 @@ function point(x, y) {
     if (!drag.changed) checkpoint();
     drag.changed = true;
 
+    if (drag.gradient) {
+      paintStroke(drag);
+      return;
+    }
     for (const id of new Set([i, drag.mirror?.[i] ?? i])) {
       if (drag.mode === "brush" && mutedKeys.has(id)) setMuted(id, false);
       setPaint(id, drag.mode === "brush" ? brush : null);
@@ -11300,6 +12249,7 @@ $("board").onpointerdown = (e) => {
   )
     return;
   drag = {
+    gradient: tool === "brush" && e.button === 0 && e.shiftKey && !testing,
     mirror: $("reflect").classList.contains("active") ? mirrorMap() : null,
     mode: e.button === 2 ? "erase" : tool,
     pointer: e.pointerId,
@@ -11328,7 +12278,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
-  if ($("studioDialog").open || $("layerDialog").open) return;
+  if ($("lab").open || $("studioDialog").open || $("layerDialog").open) return;
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
@@ -11428,7 +12378,9 @@ $("next").onclick = () => step(1);
 $("cal").onclick = () => {
   if (playMode) testMode(false);
   centerMode(false);
+  stopScan();
   testing = !testing;
+  if (testing) setupScanZones();
   demoBrush = null;
   $("cal").classList.toggle("active", testing);
   $("tune").hidden = !testing;
@@ -11633,6 +12585,7 @@ $("upload").onchange = async (e) => {
 };
 async function disconnect(error) {
   if (!link) return;
+  stopScan();
   const old = link;
   link = null;
   const secondary = stopPair();
@@ -11716,6 +12669,7 @@ function frame(now, timer = false) {
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
   updateSequence(now);
+  updateOutput(now);
   hits = hits.filter((h) => h.up == null || clock - h.up < 9);
   const previewHits = preview?.example
     ? [
@@ -11745,6 +12699,8 @@ function frame(now, timer = false) {
         : [0, 0, 0]
       : outputRGB(l, i, cfg, hits);
     if (profile().blackout || mutedKeys.has(i)) rgb = [0, 0, 0];
+    if (!testing) rgb = finalLight(rgb, i, now);
+    else lastColors = [];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
@@ -11760,7 +12716,7 @@ function frame(now, timer = false) {
     const col = leds[k.ids[Math.floor(k.ids.length / 2)]].rgb;
     if (k.caption.rgb !== col) {
       k.caption.rgb = col;
-      k.caption.style.setProperty("--rgb", col);
+      k.caption.parentElement.style.setProperty("--rgb", col);
     }
   }
   renderCasePreview(previewHits);
@@ -11782,6 +12738,7 @@ setupBackups();
 setupDesktop();
 setupPro();
 setupFinish();
+setupLab();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

@@ -75,6 +75,9 @@ const reelEffects = [
   "Лагуна",
   "Змейка RGB",
   "Накат",
+  "Поток RGB",
+  "Голограмма",
+  "Аврора Pro",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -121,6 +124,9 @@ const reactions = [
   "Притяжение",
   "Струна RGB",
   "Занавес",
+  "Воронка",
+  "Электродуга",
+  "Послесвечение",
 ];
 const defaults = {
   fx: 0,
@@ -349,6 +355,87 @@ function pullColor(s, mode, l, seconds, hits, k, base) {
   );
 }
 
+function contactWindow(h, trigger, now) {
+  const start =
+    trigger === "release" ? h.up : h.time + (trigger === "hold" ? 0.16 : 0);
+  if (start == null || start > now || (h.up != null && h.up < start))
+    return null;
+  return {
+    start,
+    end: trigger === "release" ? start + 0.28 : (h.up ?? Infinity),
+  };
+}
+// Arc and afterglow track the real release time, including long holds.
+function contactColor(s, mode, l, id, now, hits, k, base) {
+  const rate = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
+  let prev = null,
+    strength = 0,
+    tint;
+  for (const h of hits) {
+    const span = contactWindow(h, s.trigger, now);
+    if (!span) continue;
+    const age = (now - span.start) * rate,
+      tail = Math.max(0, now - span.end) * rate;
+    const dx = l.x - h.x,
+      dy = l.y - h.y,
+      d = Math.hypot(dx, dy);
+    let alpha = 0,
+      hue;
+    if (mode === 34) {
+      const orbit = (Math.atan2(dy, dx) / Math.PI) * (s.reverse ? -1 : 1);
+      const r = d * k * 1.7;
+      const swirl = orbit + 1.15 * Math.log(0.12 + r) + age * 1.8;
+      alpha =
+        clamp(1.1 + age * 3 - r * 2) *
+        Math.exp(-r * 1.3 - tail * 3) *
+        (0.32 + 0.68 * wave(swirl) ** 2);
+      hue = palette(s.rgb, swirl * 0.5 + r);
+      if (h.ids.includes(id)) {
+        alpha = Math.exp(-tail * 4);
+        hue = mix(s.rgb[2], [0, 0, 0], clamp(age * 4));
+      }
+    }
+    if (mode === 35) {
+      alpha = Math.exp(-d * d * 3 - tail * 6);
+      hue = mix(s.rgb[1], [255, 255, 255], 0.6);
+      if (prev && span.start <= prev.end && now <= span.end + 0.45 / rate) {
+        const vx = prev.h.x - h.x,
+          vy = prev.h.y - h.y;
+        const f = clamp((dx * vx + dy * vy) / (vx * vx + vy * vy || 1));
+        const tick = Math.floor(age * 16);
+        const bend =
+          (0.48 * Math.sin(f * 16 + tick * 4) +
+            0.24 * Math.sin(f * 32 - tick)) *
+          Math.sin(f * Math.PI);
+        const a = Math.atan2(vy, vx);
+        const gap = Math.hypot(
+          dx - vx * f + Math.sin(a) * bend,
+          dy - vy * f - Math.cos(a) * bend,
+        );
+        const spark = Math.exp(
+          -gap * gap * k * 42 - Math.max(tail, (now - prev.end) * rate) * 8,
+        );
+        if (spark > alpha) {
+          alpha = spark;
+          hue = mix(palette(s.rgb, f - age * 2), [255, 255, 255], spark ** 3);
+        }
+      }
+      if (span.end >= now) prev = { h, end: span.end };
+    }
+    if (mode === 36) {
+      const glow = h.ids.includes(id) ? 1 : 0.34 * Math.exp(-d * d * k * 7);
+      alpha = glow * Math.exp(-1.85 * tail) * clamp(3 - tail);
+      hue = mix(s.rgb[0], s.rgb[2], clamp(tail * 0.85));
+    }
+    if (alpha > strength) {
+      strength = alpha;
+      tint = hue;
+    }
+  }
+  return strength > 0.003
+    ? mix(base, s.accentRGB || tint, (strength * (s.power ?? 100)) / 100)
+    : base;
+}
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
@@ -362,6 +449,46 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 54: {
+      // Advect pigment through two rotating eddies, with a bright meniscus.
+      const ax = u + 0.19 * Math.sin(5 * v + 3 * t),
+        ay = v + 0.12 * Math.cos(8 * u - 4 * t);
+      const left = Math.hypot(ax + 0.23, ay - 0.13 * Math.sin(4 * t));
+      const right = Math.hypot(ax - 0.23, ay + 0.13 * Math.cos(3 * t));
+      const flow = (left - right) * 1.32 + 0.15 * Math.sin(17 * ay + 4 * t) - t;
+      rgb = mix(
+        anchoredRGB(s, flow),
+        [255, 255, 255],
+        0.22 * wave(flow * 3 + ax) ** 12,
+      );
+      break;
+    }
+    case 55: {
+      const tilt = 1.8 * u + 0.32 * Math.sin(7 * v + t * 4) - t;
+      const sheen = wave(tilt * 0.55 + v) ** 8;
+      const scan = wave(v * 5.7 - 3 * t);
+      rgb = mix(palette(s.rgb, tilt), [255, 255, 255], 0.56 * sheen);
+      g = 0.48 + 0.31 * scan + 0.21 * sheen;
+      break;
+    }
+    case 56: {
+      // Three curtains drift independently. Screen blend preserves each edge.
+      rgb = [0, 0, 0];
+      for (let j = 0; j < 3; j++) {
+        const wind = t * (1.9 + j * 0.63) + j * 2.08;
+        const line =
+          0.09 * Math.sin(u * 8 + wind) +
+          0.046 * Math.sin(u * 19 - wind) +
+          (j - 1) * 0.085;
+        const z = v - line;
+        const strength =
+          Math.exp(-Math.abs(z) * (z > 0 ? 32 : 10)) *
+          (0.48 + 0.52 * wave(u * 4 + 0.22 * wind));
+        for (let c = 0; c < 3; c++)
+          rgb[c] += ((255 - rgb[c]) * s.rgb[j][c] * strength) / 255;
+      }
+      break;
+    }
     case 50: {
       // Two moving centres form a saddle where the circular waves meet.
       const orbit = t * 3.2;
@@ -757,7 +884,9 @@ function color(s, l, id, seconds, hits) {
   rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
-  if (mode >= 31 && mode <= 33)
+  if (mode >= 34 && mode <= 36)
+    rgb = contactColor(s, mode, l, id, seconds, hits, k, rgb);
+  else if (mode >= 31 && mode <= 33)
     rgb = pullColor(s, mode, l, seconds, hits, k, rgb);
   else if (mode)
     for (let index = 0; index < hits.length; index++) {

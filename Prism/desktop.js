@@ -186,6 +186,7 @@ function addEffectLayer(id, reaction) {
 }
 
 // Swatches sample the same color function as the LEDs. Only the hovered tile animates.
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const swatchThemes = Object.values(presets);
 let hoveredTile = null,
   swatchTime = 0;
@@ -221,6 +222,8 @@ function effectTile(b, id, name, reaction) {
         ids: [38, 39],
       },
     ];
+    if (reaction && id === 35)
+      hits.push({ time: 0.05, up: 0.9, x: 2, y: 2.5, ids: [28] });
     for (let x = 0; x < 26; x++) {
       let rgb = [0, 0, 0];
       for (let y = 0; y < 3; y++) {
@@ -244,6 +247,7 @@ function effectTile(b, id, name, reaction) {
     }
   }
   const initial = reaction || id === 10 || id === 11 ? 0.16 : 0.53 + id * 0.14;
+  b.paintTile = render;
   render(initial);
   b.addEventListener("pointerenter", () => {
     hoveredTile = { render, start: performance.now() };
@@ -254,9 +258,17 @@ function effectTile(b, id, name, reaction) {
   });
 }
 function animateTiles(now) {
-  if (!hoveredTile || paused || now - swatchTime < 64) return;
+  if (paused || now - swatchTime < 80 || !$("catalog").hidden || $("lab").open)
+    return;
   swatchTime = now;
-  hoveredTile.render(((now - hoveredTile.start) / 1000) % 1.65);
+  if (hoveredTile)
+    hoveredTile.render(((now - hoveredTile.start) / 1000) % 1.65);
+  else if (!reduceMotion.matches) {
+    const active = (reactTab ? $("reactGrid") : $("effects")).querySelector(
+      ".active",
+    );
+    active?.paintTile?.(reactTab ? (now / 1000) % 2 : now / 1000);
+  }
 }
 function catalogShape(btn, item) {
   const canvas = add(btn, "canvas");
@@ -335,6 +347,7 @@ function searchActions() {
     commands.push({ type, name, run });
   }
   for (const [id, title] of Object.entries({
+    openLab: "Конструктор эффектов",
     blank: "Пустой профиль",
     newLayer: "Добавить слой",
     brush: "Кисть",

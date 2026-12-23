@@ -96,7 +96,7 @@ const { chromium } = require("playwright");
     assert(
       await p.evaluate(() =>
         activeLayer().pixels.every(
-          (s) => s.only && s.react === 33 && s.blend === "screen",
+          (s) => s.only && s.react === 36 && s.blend === "screen",
         ),
       ),
     );

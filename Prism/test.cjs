@@ -140,10 +140,10 @@ assert(
   ),
 );
 console.log(
-  "Layout, 5508 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 6327 effect combinations, RGB reports, Hive and device filters OK",
 );
 
-assert.equal(reactions.length, 34);
+assert.equal(reactions.length, 37);
 assert.deepEqual(
   composite([20, 40, 60], [60, 80, 100], "normal", 50),
   [40, 60, 80],
@@ -169,7 +169,7 @@ for (let react = 1; react < reactions.length; react++) {
     reactions[react],
   );
 }
-console.log("33 reactive modes and 3 blend modes OK");
+console.log("36 reactive modes and 3 blend modes OK");
 const stroke = { ...key, time: 0, ids: [20], up: null };
 for (const trigger of ["press", "hold", "release"]) {
   const s = prepare({ ...defaults, fx: 9, react: 2, trigger, only: true });
@@ -258,4 +258,48 @@ for (const model of ["68", "79", "81"]) {
 }
 console.log(
   "RGB pull: propagation, independent held keys, retraction, triggers and isolated rows OK",
+);
+for (const model of ["68", "79", "81"]) {
+  const b = layout(model);
+  const event = (code) => {
+    const ids = b.keys.find((k) => k.code === code).ids;
+    return { ...b.lamps[ids[0]], time: 0, up: null, ids };
+  };
+  const a = event("KeyA"),
+    l = event("KeyL"),
+    g = event("KeyG");
+  const react = (mode, target, time, events) =>
+    color(
+      prepare({ ...defaults, fx: 9, react: mode, only: true }),
+      target,
+      target.ids[0],
+      time,
+      events,
+    );
+  const bright = (c) => Math.max(...c);
+  assert.equal(bright(react(35, g, 10, [a])), 0);
+  assert(bright(react(35, g, 10, [a, l])) > 0);
+  assert.equal(bright(react(35, g, 10, [{ ...a, up: 2 }, l])), 0);
+  assert.equal(bright(react(34, a, 10, [a])), 0);
+  assert(bright(react(34, g, 10, [a])) > 0);
+  const released = [{ ...a, up: 10 }];
+  assert(
+    bright(react(36, a, 10, released)) > bright(react(36, a, 10.5, released)),
+  );
+  assert.equal(bright(react(36, a, 14, released)), 0);
+  const frames = new Set();
+  for (const fx of [54, 55, 56]) {
+    const draw = (reverse, t) =>
+      b.lamps.map((lamp, i) =>
+        color(prepare({ ...defaults, fx, react: 0, reverse }), lamp, i, t, []),
+      );
+    const still = draw(false, 1);
+    assert.notDeepEqual(still, draw(false, 2));
+    assert.notDeepEqual(still, draw(true, 1));
+    frames.add(JSON.stringify(still));
+  }
+  assert.equal(frames.size, 3);
+}
+console.log(
+  "New animations, reverse, long holds, held chords and black release OK",
 );
