@@ -1,0 +1,382 @@
+"use strict";
+const caseZones = ["Слева", "Панель", "Справа"];
+const caseModes = {
+  layers: "По слоям",
+  off: "Выключено",
+  solid: "Цвет",
+  breath: "Дыхание",
+  spectrum: "Радуга",
+  pulse: "От нажатия",
+};
+const percent = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
+function validCase(zones) {
+  return (
+    zones === undefined ||
+    (Array.isArray(zones) &&
+      zones.length === 3 &&
+      zones.every(
+        (s) =>
+          s &&
+          Object.hasOwn(caseModes, s.mode) &&
+          validHex(s.color) &&
+          percent(s.level) &&
+          percent(s.speed),
+      ))
+  );
+}
+const defaultCase = () =>
+  ["#ff7848", "#6b73ff", "#ff7848"].map((color) => ({
+    mode: "layers",
+    color,
+    level: 100,
+    speed: 45,
+  }));
+let caseDots = [],
+  caseStyles = [],
+  caseRows = [],
+  caseCounts = [];
+
+// Preserve the unmapped bank. Append only the LEDs from a validated Hive map.
+function extendBank(id, extra) {
+  const raw = readBank("prism.v1." + id);
+  if (!raw) return null;
+  const bank = checkBank("prism.v1." + id, JSON.parse(raw));
+  for (const p of bank.profiles) {
+    const recipeItem = [...reel, ...pictures, ...scenes, ...trails].find(
+      (r) => r.name === p.piece,
+    );
+    const settings = recipeItem && recipe(board, recipeItem);
+    for (const lamp of extra) {
+      const i = p.settings.length;
+      p.map.push(i);
+      p.settings.push(structuredClone(settings?.[i] ?? p.settings[0]));
+      for (const layer of p.stack) layer.pixels.push(null);
+    }
+  }
+  return JSON.stringify(bank);
+}
+
+function layoutCase(root, position) {
+  caseDots = [];
+  caseCounts = caseZones.map(
+    (zone) => board.lamps.filter((l) => l.zone === zone).length,
+  );
+  $("casePanel").hidden = true;
+  $("caseOpen").setAttribute("aria-expanded", "false");
+  if (model === "68" || housing) return;
+  // These are display samples only. They are never added to board.lamps or the USB map.
+  caseZones.forEach((zone, j) => {
+    const rear = j === 1,
+      n = rear ? 48 : 18;
+    for (let k = 0; k < n; k++) {
+      const part = (k + 0.5) / n;
+      const x = rear ? part * 16 : j === 0 ? -0.25 : 16.25;
+      const y = rear ? -0.52 : part * 6.2;
+      const w = rear ? 0.31 : 0.16,
+        h = rear ? 0.48 : 0.31;
+      const dot = add(root, "i", "", "caseDot");
+      position(dot, x - w / 2, y - h / 2, w, h);
+      dot.title = zone + " · макет";
+      const closest = board.lamps.reduce(
+        (a, l, i) =>
+          Math.hypot(l.x - x, l.y - y) <
+          Math.hypot(board.lamps[a].x - x, board.lamps[a].y - y)
+            ? i
+            : a,
+        0,
+      );
+      caseDots.push({ dot, closest, l: { x, y, zone } });
+    }
+  });
+}
+function outputRGB(l, i, cfg, events) {
+  const p = profile();
+  if (p.blackout || p.master === 0 || p.disabled.includes(l.zone))
+    return [0, 0, 0];
+  const zone = caseStyles[caseZones.indexOf(l.zone)];
+  if (zone?.mode === "off") return [0, 0, 0];
+  const separate = zone && zone.mode !== "layers";
+  const rgb = separate
+    ? color(zone, l, i, clock, events)
+    : renderPixel(cfg, i, events);
+  const scale = (p.master * (zone && !separate ? zone.level : 100)) / 10000;
+  return scale === 1 ? rgb : rgb.map((v) => Math.round(v * scale));
+}
+function renderCasePreview(previewHits) {
+  for (const { dot, closest, l } of caseDots) {
+    const rgb = testing
+      ? [0, 0, 0]
+      : outputRGB(
+          l,
+          closest,
+          preview?.cfg[closest] ?? demoBrush?.s ?? compiled[closest],
+          preview?.cfg[closest] ? previewHits : hits,
+        );
+    const css = "rgb(" + rgb.join(",") + ")";
+    if (dot.rgb !== css) {
+      dot.style.setProperty("--rgb", css);
+      dot.classList.toggle("unlit", !rgb.some(Boolean));
+      dot.rgb = css;
+    }
+  }
+}
+function renderCase() {
+  const p = profile(),
+    mapped = model === "68" || housing;
+  const states = p.shell ?? defaultCase();
+  $("caseHelp").hidden = !!mapped;
+  $("caseStatus").textContent = mapped
+    ? "По карте · " + caseCounts.reduce((a, b) => a + b, 0) + " LED"
+    : "Макет · USB управляет только клавишами";
+  $("caseOpen").querySelector("small").textContent = mapped
+    ? "3 зоны"
+    : "Макет";
+  $("mapOpen").disabled = $("hive").disabled;
+  caseStyles = states.map((s, i) => {
+    const { mode, level, speed, color: hex } = s;
+    const row = caseRows[i];
+    row.mode.value = mode;
+    row.color.value = hex;
+    row.level.value = level;
+    row.speed.value = speed;
+    row.light.value = level + "%";
+    row.rate.value = speed + "%";
+    const muted = p.disabled.includes(caseZones[i]);
+    row.count.textContent = muted
+      ? "Зона отключена"
+      : mapped
+        ? caseCounts[i] + " LED"
+        : "Макет";
+    row.color.disabled = !["solid", "breath", "pulse"].includes(mode);
+    row.speed.disabled = !["breath", "spectrum", "pulse"].includes(mode);
+    row.level.disabled = mode === "off";
+    return prepare({
+      ...defaults,
+      mode,
+      fx: mode === "spectrum" ? 36 : mode === "breath" ? 4 : 9,
+      level,
+      speed,
+      angle: i === 1 ? 0 : 90,
+      react: mode === "pulse" ? 23 : 0,
+      only: mode === "pulse",
+      colors: mode === "spectrum" ? fullRGB : [hex, hex, hex],
+    });
+  });
+}
+function setupCase() {
+  function open(on) {
+    $("casePanel").hidden = !on;
+    $("caseOpen").setAttribute("aria-expanded", on);
+    if (on) renderCase();
+  }
+  $("caseOpen").onclick = () => open($("casePanel").hidden);
+  $("caseClose").onclick = () => open(false);
+  $("copyPath").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("cachePath").textContent);
+      notifyUser("Путь скопирован");
+    } catch {
+      window.getSelection().selectAllChildren($("cachePath"));
+      notifyUser("Нажмите Ctrl+C");
+    }
+  };
+  $("mapOpen").onclick = () => $("hive").click();
+  $("matchSides").onclick = () => {
+    checkpoint();
+    const settings = (profile().shell ??= defaultCase());
+    settings[2] = structuredClone(settings[0]);
+    const disabled = profile().disabled.filter((z) => z !== "Справа");
+    if (disabled.includes("Слева")) disabled.push("Справа");
+    profile().disabled = disabled;
+    renderRail();
+    store();
+  };
+  $("caseReset").onclick = () => {
+    checkpoint();
+    delete profile().shell;
+    renderCase();
+    store();
+  };
+  ["Левый бок", "Задняя панель", "Правый бок"].forEach((title, i) => {
+    const card = add($("caseRows"), "div", "", "caseCard");
+    const head = add(card, "div", "", "line");
+    add(head, "strong", title);
+    const count = add(head, "small");
+    const group = add(card, "div", "", "line");
+    const mode = add(group, "select"),
+      color = add(group, "input");
+    for (const [id, name] of Object.entries(caseModes))
+      mode.add(new Option(name, id));
+    color.type = "color";
+    function bind(el, key, label) {
+      el.id = "case-" + key + "-" + i;
+      el.setAttribute("aria-label", title + " · " + label);
+      let moving = false;
+      el.oninput = () => {
+        if (!moving) checkpoint();
+        moving = true;
+        const settings = (profile().shell ??= defaultCase());
+        settings[i][key] = el.type === "range" ? Number(el.value) : el.value;
+        renderCase();
+        store();
+      };
+      el.onchange = () => (moving = false);
+    }
+    bind(mode, "mode", "Эффект");
+    bind(color, "color", "Цвет");
+    function slider(label, key) {
+      const holder = add(card, "label", label);
+      const el = add(holder, "input");
+      el.type = "range";
+      el.min = 0;
+      el.max = 100;
+      bind(el, key, label);
+      return [el, add(holder, "output")];
+    }
+    const [level, light] = slider("Яркость", "level"),
+      [speed, rate] = slider("Скорость", "speed");
+    caseRows.push({ mode, color, count, level, speed, light, rate });
+  });
+}
+
+function setupCatalog() {
+  const categories = [
+    ["Из ролика", reel],
+    ["Сцены", scenes],
+    ["Рисунки", pictures],
+    ["Маршруты", trails],
+  ];
+  let category = 0;
+  function show(on) {
+    endPreview();
+    $("catalogOpen").setAttribute("aria-expanded", on);
+    $("catalog").hidden = !on;
+    if (on) draw();
+  }
+  function draw() {
+    endPreview();
+    const q = $("query").value.trim().toLowerCase();
+    [...$("categories").children].forEach((btn, i) =>
+      btn.classList.toggle("active", !q && category === i),
+    );
+    const list = q
+      ? categories
+          .flatMap((c) => c[1])
+          .filter((item) => item.name.toLowerCase().includes(q))
+      : categories[category][1];
+    const root = $("choices");
+    root.replaceChildren();
+    if (!list.length) add(root, "small", "Ничего не найдено");
+    for (const item of list) {
+      const btn = add(root, "button");
+      const strip = add(btn, "i");
+      strip.style.background =
+        "linear-gradient(100deg," +
+        (item.fx >= reelStart
+          ? ["#ff413c", "#ffdb37", "#00dd79", "#5198ff", "#bc55ff"]
+          : item.colors
+        ).join(",") +
+        ")";
+      add(btn, "span", item.name);
+      add(
+        btn,
+        "small",
+        item.reel && item.react ? "При нажатии" : fxName(item.fx),
+      );
+      btn.classList.toggle("active", profile().piece === item.name);
+      btn.onpointerenter = (e) => {
+        if (e.pointerType === "touch" || testing || paused) return;
+        endPreview();
+        const origin = board.keys.find((k) => k.code === "KeyG").ids[0];
+        preview = {
+          cfg: recipe(board, item).map(prepare),
+          origin,
+          ...board.lamps[origin],
+          start: clock,
+          example: !!item.react,
+        };
+      };
+      btn.onpointerleave = endPreview;
+      btn.onclick = () => {
+        show(false);
+        $("preset").value = item.name;
+        $("preset").dispatchEvent(new Event("change"));
+        if (item.reel && item.react) notifyUser("Нажмите клавишу для вспышки");
+      };
+    }
+  }
+  categories.forEach(([label, list], i) => {
+    add($("categories"), "button", label + " · " + list.length).onclick =
+      () => {
+        category = i;
+        $("query").value = "";
+        draw();
+      };
+  });
+  $("catalogOpen").onclick = () => show($("catalog").hidden);
+  $("catalogClose").onclick = () => show(false);
+  $("query").oninput = draw;
+  $("query").onkeydown = (e) => {
+    if (e.key === "Escape") show(false);
+  };
+}
+function setupConsole() {
+  setupCase();
+  setupCatalog();
+  $("lighting").onclick = () => {
+    checkpoint();
+    profile().blackout = !profile().blackout;
+    refresh();
+  };
+  $("darken").onclick = () => {
+    const mask = {
+      ...defaults,
+      fx: 9,
+      react: 0,
+      level: 100,
+      colors: ["#000000", "#000000", "#000000"],
+    };
+    if (tool === "base") edit({ ...mask, only: false });
+    else paintSelection(mask);
+  };
+  $("layerBlend").onchange = (e) => {
+    checkpoint();
+    if (e.target.value) activeLayer().blend = e.target.value;
+    else delete activeLayer().blend;
+    refresh();
+  };
+  let adjusting = false;
+  $("layerOpacity").oninput = (e) => {
+    if (!adjusting) checkpoint();
+    adjusting = true;
+    activeLayer().opacity = +e.target.value;
+    for (const i of all) compile(i);
+    $("layerVal").value = activeLayer().opacity + "%";
+    store();
+  };
+  $("layerOpacity").onchange = () => (adjusting = false);
+}
+function renderConsole() {
+  const p = profile(),
+    enabled = !p.blackout;
+  $("lighting").setAttribute("aria-checked", enabled);
+  $("lighting").querySelector("span").textContent = enabled
+    ? "Свет включён"
+    : "Без подсветки";
+  $("board").classList.toggle("dark", !enabled);
+  $("layerLevel").hidden = tool === "base";
+  $("layerBlend").value = activeLayer().blend ?? "";
+  $("blend").disabled = !!activeLayer().blend;
+  $("blend").title = activeLayer().blend
+    ? "Режим задаётся для всего слоя. Выберите «По настройкам LED» в панели слоёв."
+    : "Наложение выделенных LED";
+  $("layerOpacity").value = activeLayer().opacity ?? 100;
+  $("layerVal").value = $("layerOpacity").value + "%";
+  if (!enabled)
+    $("hint").textContent =
+      "Подсветка выключена. Включите свет в верхнем меню, чтобы увидеть изменения.";
+  else if (tool !== "base" && !activeLayer().enabled)
+    $("hint").textContent =
+      "Слой скрыт. Чтобы увидеть правки, нажмите на глаз рядом с его названием.";
+  renderCase();
+}

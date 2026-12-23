@@ -73,7 +73,7 @@ function validate(p, n = board.lamps.length) {
   if (
     !p ||
     (p.piece !== undefined &&
-      ![...pictures, ...scenes, ...trails].some(
+      ![...pictures, ...scenes, ...trails, ...reel].some(
         (item) => item.name === p.piece,
       )) ||
     typeof p.name !== "string" ||
@@ -94,11 +94,11 @@ function validate(p, n = board.lamps.length) {
       size: 100,
       angle: 360,
       react: reactions.length - 1,
-      fx: effects.length + routeEffects.length - 1,
+      fx: reelStart + reelEffects.length - 1,
     };
     if (
       !s ||
-      (s.fx >= effects.length &&
+      (isRoute(s.fx) &&
         (!Number.isFinite(s.phase) ||
           s.phase < 0 ||
           s.phase >= 1 ||
@@ -188,7 +188,8 @@ function load() {
   current = 0;
   try {
     storageBlocked = false;
-    const saved = readBank(key());
+    const saved =
+      readBank(key()) ?? (housing ? extendBank(model, housing.lamps) : null);
     const obj = JSON.parse(saved);
     if (
       saved !== null &&
@@ -229,7 +230,14 @@ const toolsList = ["select", ...brushTools, "base"];
 const source = (i) =>
   tool === "base"
     ? profile().settings[i]
-    : (activeLayer().pixels[i] ?? visible(i, profile().active - 1) ?? brush);
+    : (activeLayer().pixels[i] ?? emptyPixel(i));
+function emptyPixel(i) {
+  // A new layer must not clone the lower layer's mask, blend, route or triggers.
+  const base = profile().settings[i];
+  if (profile().active === 0 && profile().background && base.level > 0)
+    return base;
+  return { ...defaults, fx: 9, react: 0, colors: brush.colors };
+}
 const config = () =>
   brushTools.includes(tool) ? brush : source(selected.values().next().value);
 function refresh() {
@@ -300,12 +308,16 @@ function edit(changes, record = true) {
   if (record) checkpoint();
   for (const i of selected) {
     const s = { ...source(i), ...changes };
+    if (
+      s.part === "back" &&
+      s.level === 0 &&
+      changes.level === undefined &&
+      (changes.colors || changes.fx != null)
+    )
+      s.level = defaults.level;
 
     if (tool === "base") profile().settings[i] = s;
-    else {
-      activeLayer().enabled = true;
-      activeLayer().pixels[i] = s;
-    }
+    else activeLayer().pixels[i] = s;
     compile(i);
   }
   sync();
@@ -328,7 +340,6 @@ function changeTool(id) {
   select(id === "base" ? all : [...selected]);
 }
 function setPaint(i, s) {
-  if (s) activeLayer().enabled = true;
   activeLayer().pixels[i] = s ? structuredClone(s) : null;
   compile(i);
 }
@@ -402,6 +413,7 @@ function setupCanvas() {
     profile().active = 0;
     profile().disabled = [];
     profile().master = 100;
+    delete profile().shell;
     profile().settings = all.map(() => structuredClone(defaults));
     profile().background = false;
     delete profile().piece;
@@ -444,6 +456,7 @@ function setupCanvas() {
     };
   }
   for (const [label, list] of [
+    ["Из ролика · RGB", reel],
     ["Маршруты", trails],
     ["Сцены", scenes],
     ["Рисунки", pictures],
@@ -453,7 +466,7 @@ function setupCanvas() {
     for (const item of list) group.append(new Option(item.name, item.name));
   }
   $("preset").onchange = (e) => {
-    const item = [...scenes, ...pictures, ...trails].find(
+    const item = [...scenes, ...pictures, ...trails, ...reel].find(
       (p) => p.name === e.target.value,
     );
     if (!item) return;
@@ -462,10 +475,10 @@ function setupCanvas() {
     const settings = recipe(board, item);
     profile().stack = [emptyLayer(all.length, item.name)];
     profile().active = 0;
-    profile().disabled = [];
+    profile().disabled = profile().disabled.filter((z) => z !== "Клавиши");
     activeLayer().pixels = settings.map((s) => (s.part === "ink" ? s : null));
     profile().settings = settings.map((s) =>
-      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
+      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 0, part: "back" } : s,
     );
     profile().background = true;
     profile().piece = item.name;
@@ -500,8 +513,8 @@ function renderBoard() {
   groups = [];
   const made = model === "68",
     width = 17.35,
-    height = made ? 6.75 : housing ? 7.94 : 7.02,
-    offset = made ? 1.38 : housing ? 1.3 : 0.32;
+    height = made ? 6.75 : 7.94,
+    offset = made ? 1.38 : 1.3;
   root.style.aspectRatio = width + "/" + height;
   function position(el, x, y, w, h) {
     Object.assign(el.style, {
@@ -540,6 +553,7 @@ function renderBoard() {
       l.h || h,
     );
   });
+  layoutCase(root, position);
   all = leds.map((_, i) => i);
   $("groups").replaceChildren();
   function group(title, list) {
@@ -691,7 +705,9 @@ window.onkeydown = (e) => {
     e.repeat ||
     $("menu").open ||
     $("bindings").open ||
-    e.target.matches("input[type=text],input[type=number],textarea")
+    e.target.matches(
+      "input[type=text],input[type=number],input[type=search],textarea",
+    )
   )
     return;
   if (e.code === "Escape") {
@@ -792,75 +808,81 @@ $("pause").onclick = () => {
   $("pause").textContent = paused ? "▶" : "Ⅱ";
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
+function motionChange(i) {
+  return { fx: i, only: false, ...(i >= reelStart ? { colors: fullRGB } : {}) };
+}
 function setupEditor() {
-  effects.forEach((name, i) => {
+  motionIds.forEach((i) => {
+    const name = fxName(i);
     const b = add($("effects"), "button");
     let lines = "";
     for (let j = 0; j < 15; j++) {
-      const h = [
-        12 + 9 * Math.sin(j * 0.52),
-        13 + 10 * Math.cos(j * 0.8),
-        18,
-        4 + 20 * Math.abs(Math.sin(j * 0.5)),
-        23 - Math.abs(j - 7) * 2,
-        3 + 20 * (j / 15) ** 3,
-        4 + 19 * frac(Math.sin(j) * 123),
-        10,
-        16,
-        16,
-        4 + 19 * Math.abs(Math.cos(j * 0.65)),
-        j === 7 ? 24 : 5,
-        5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
-        13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
-        4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
-        5 + 18 * Math.abs(Math.sin(j * 2.9)),
-        14 + 10 * Math.cos((j - 7) * 0.9),
-        6 + 18 * frac(Math.sin(j * 6) * 123),
-        7 + 17 * wave(j / 9) ** 5,
-        5 + 19 * wave(j / 6),
-        5 + 19 * wave(j / 5),
-        4 + 20 * Math.abs(Math.sin(j * 0.26)),
-        5 + (j % 5) * 4,
-        4 + 19 * wave(Math.abs(j - 7) / 9),
-        j % 2 ? 7 : 23,
-        6 + 17 * wave(j / 4) ** 2,
-        7 + 16 * wave(j / 11),
-        6 + 16 * frac(Math.sin(j * 45) * 842),
-        5 + 17 * wave(j / 7),
-        7 + 15 * Math.abs(Math.sin(j * 0.66)),
-      ][i];
-      const hue = [
-        168 + j * 8,
-        254 + j * 5,
-        j * 23,
-        200 + j * 6,
-        315 + j * 3,
-        20 + j * 2,
-        234 + j * 4,
-        160 + j * 2,
-        26 + j * 16,
-        178,
-        180 + j * 4,
-        320,
-        350,
-        189 + j * 8,
-        112 + j * 3,
-        15 + j * 2,
-        273 + j * 4,
-        170 + j * 9,
-        205,
-        248 - j * 4,
-        178 + j * 4,
-        24 + j * 2,
-        300 - j * 6,
-        190 + j * 4,
-        96 + j * 3,
-        348 + j * 2,
-        222 - j * 5,
-        54 + j * 5,
-        j * 23,
-        230 + j * 6,
-      ][i];
+      const h =
+        [
+          12 + 9 * Math.sin(j * 0.52),
+          13 + 10 * Math.cos(j * 0.8),
+          18,
+          4 + 20 * Math.abs(Math.sin(j * 0.5)),
+          23 - Math.abs(j - 7) * 2,
+          3 + 20 * (j / 15) ** 3,
+          4 + 19 * frac(Math.sin(j) * 123),
+          10,
+          16,
+          16,
+          4 + 19 * Math.abs(Math.cos(j * 0.65)),
+          j === 7 ? 24 : 5,
+          5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
+          13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
+          4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
+          5 + 18 * Math.abs(Math.sin(j * 2.9)),
+          14 + 10 * Math.cos((j - 7) * 0.9),
+          6 + 18 * frac(Math.sin(j * 6) * 123),
+          7 + 17 * wave(j / 9) ** 5,
+          5 + 19 * wave(j / 6),
+          5 + 19 * wave(j / 5),
+          4 + 20 * Math.abs(Math.sin(j * 0.26)),
+          5 + (j % 5) * 4,
+          4 + 19 * wave(Math.abs(j - 7) / 9),
+          j % 2 ? 7 : 23,
+          6 + 17 * wave(j / 4) ** 2,
+          7 + 16 * wave(j / 11),
+          6 + 16 * frac(Math.sin(j * 45) * 842),
+          5 + 17 * wave(j / 7),
+          7 + 15 * Math.abs(Math.sin(j * 0.66)),
+        ][i] ?? 5 + 18 * wave(((j - 7) * (i - 35)) / 17) ** 1.5;
+      const hue =
+        [
+          168 + j * 8,
+          254 + j * 5,
+          j * 23,
+          200 + j * 6,
+          315 + j * 3,
+          20 + j * 2,
+          234 + j * 4,
+          160 + j * 2,
+          26 + j * 16,
+          178,
+          180 + j * 4,
+          320,
+          350,
+          189 + j * 8,
+          112 + j * 3,
+          15 + j * 2,
+          273 + j * 4,
+          170 + j * 9,
+          205,
+          248 - j * 4,
+          178 + j * 4,
+          24 + j * 2,
+          300 - j * 6,
+          190 + j * 4,
+          96 + j * 3,
+          348 + j * 2,
+          222 - j * 5,
+          54 + j * 5,
+          j * 23,
+          230 + j * 6,
+        ][i] ?? (j * (i === 38 ? 48 : 24) + i * 13) % 360;
       const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
       lines +=
         '<rect x="' +
@@ -876,7 +898,7 @@ function setupEditor() {
     b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
     b.onclick = () => {
       if (i === 9) stopIndex = 0;
-      edit({ fx: i, only: false });
+      edit(motionChange(i));
     };
   });
   $("scheme").add(new Option("Своя палитра", ""));
@@ -970,13 +992,13 @@ function sync() {
     [...selected].some((i) => source(i).fx !== s.fx);
   $("effectName").textContent = mixed ? "Несколько эффектов" : fxName(s.fx);
   Array.from($("effects").children).forEach((el, i) =>
-    el.classList.toggle("active", !mixed && i === s.fx),
+    el.classList.toggle("active", !mixed && motionIds[i] === s.fx),
   );
 
   syncLive();
   $("react").value = s.fx === 10 || s.fx === 11 ? s.fx - 9 : s.react;
   $("layers").hidden = tool === "base";
-  $("blend").value = s.blend ?? "normal";
+  $("blend").value = activeLayer().blend ?? s.blend ?? "normal";
   $("opacity").value = s.opacity ?? 100;
   $("alpha").value = (s.opacity ?? 100) + "%";
   $("only").checked = !!s.only;
@@ -1066,14 +1088,22 @@ async function disconnect(error) {
   $("status").classList.remove("live");
   $("status").textContent = "Предпросмотр";
   $("connect").textContent = "Подключить USB";
-  $("hive").disabled = $("model").disabled = $("connect").disabled = false;
+  $("mapOpen").disabled =
+    $("hive").disabled =
+    $("model").disabled =
+    $("connect").disabled =
+      false;
   if (error) message(error.message);
 }
 $("connect").onclick = async () => {
   if (link) return disconnect();
   if (!navigator.hid)
     return message("Откройте файл в настольном Chrome или Edge с WebHID.");
-  $("hive").disabled = $("model").disabled = $("connect").disabled = true;
+  $("mapOpen").disabled =
+    $("hive").disabled =
+    $("model").disabled =
+    $("connect").disabled =
+      true;
   try {
     const devices = await navigator.hid.requestDevice({
       filters: [0x3854, 0x306f].map((vendorId) => ({
@@ -1112,7 +1142,7 @@ $("connect").onclick = async () => {
     if (link) await disconnect(e);
     else message(e.message);
   } finally {
-    $("hive").disabled = $("model").disabled = !!link;
+    $("mapOpen").disabled = $("hive").disabled = $("model").disabled = !!link;
     $("connect").disabled = false;
   }
 };
@@ -1144,24 +1174,17 @@ function frame(now) {
     id = probe();
   for (let i = 0; i < leds.length; i++) {
     const cfg = demoBrush?.s || compiled[i];
+    const l = board.lamps[i];
     let rgb = testing
       ? map[i] === id
         ? [200, 200, 200]
         : [0, 0, 0]
-      : profile().disabled.includes(board.lamps[i].zone)
-        ? [0, 0, 0]
-        : renderPixel(cfg, i);
-    if (!testing && profile().master !== 100)
-      rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
+      : outputRGB(l, i, cfg, hits);
+    if (profile().blackout) rgb = [0, 0, 0];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
-    if (preview?.cfg[i] && !testing) {
-      rgb = profile().disabled.includes(board.lamps[i].zone)
-        ? [0, 0, 0]
-        : renderPixel(preview.cfg[i], i, previewHits);
-      if (profile().master !== 100)
-        rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
-    }
+    if (preview?.cfg[i] && !testing && !profile().blackout)
+      rgb = outputRGB(l, i, preview.cfg[i], previewHits);
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
       leds[i].style.setProperty("--rgb", css);
@@ -1174,6 +1197,7 @@ function frame(now) {
       "--rgb",
       leds[k.ids[Math.floor(k.ids.length / 2)]].rgb,
     );
+  renderCasePreview(previewHits);
   updateStrip(now);
   link?.draw(data);
 }
@@ -1183,6 +1207,7 @@ document.addEventListener("click", (e) => {
 setupCanvas();
 setupEditor();
 setupStudio();
+setupConsole();
 setupLive();
 setupRoutes();
 setupBackups();

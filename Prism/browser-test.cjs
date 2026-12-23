@@ -82,7 +82,7 @@ const assert = require("node:assert/strict");
       await p.click("#undo");
       await p.click("#cal");
       assert.equal(await p.locator("#library").count(), 0);
-      assert.equal(await p.locator("#react option").count(), 22);
+      assert.equal(await p.locator("#react option").count(), 25);
       await p.click("#clear");
       await p.waitForFunction(
         () =>
@@ -286,12 +286,12 @@ const assert = require("node:assert/strict");
     await p.locator("#directions button").nth(2).click();
     assert(
       await p.evaluate(
-        () => config().fx === 29 && config().angle === 90 && config().reverse,
+        () => config().fx === 41 && config().angle === 90 && config().reverse,
       ),
     );
     await p.reload();
     assert.equal(await p.locator("#stack .layerRow").count(), 2);
-    assert(await p.evaluate((i) => activeLayer().pixels[i].fx === 29, w));
+    assert(await p.evaluate((i) => activeLayer().pixels[i].fx === 41, w));
     const v3 = await p.evaluate(() => {
       const old = structuredClone(profile());
       old.name = "0.3";
@@ -325,6 +325,10 @@ const assert = require("node:assert/strict");
     await p.click("#select");
     await p.click("#swatches button");
     const saved = await p.evaluate(() => JSON.stringify(profile()));
+    await p.waitForFunction(
+      () =>
+        leds[10].rgb === "rgb(" + renderPixel(compiled[10], 10).join(",") + ")",
+    );
     const col = await p.evaluate(() => leds[10].rgb);
     await p.locator("#effects button").nth(2).hover();
     await p.waitForFunction((c) => !!preview && leds[10].rgb !== c, col);
@@ -344,7 +348,7 @@ const assert = require("node:assert/strict");
     await p.click("#centerReset");
     assert(await p.evaluate(() => config().center === null));
     await p.click("#reactionTab");
-    assert.equal(await p.locator("#reactGrid button").count(), 21);
+    assert.equal(await p.locator("#reactGrid button").count(), 24);
     await p.locator("#reactGrid button").nth(1).click();
     await p.selectOption("#trigger", "release");
     await p.check("#only");
@@ -568,6 +572,204 @@ const assert = require("node:assert/strict");
       assert.deepEqual(overflow, []);
       console.log(width, "px layout OK");
     }
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#routeDialog", { state: "hidden" });
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await p.selectOption("#model", "79");
+    await p.click("#clear");
+    await p.click("#catalogOpen");
+    assert.equal(await p.locator("#choices button").count(), 11);
+    await p.fill("#query", "вихрь");
+    await p.locator("#choices button").first().hover();
+    await p.waitForFunction(
+      () => preview && leds.some((el) => el.rgb !== "rgb(0,0,0)"),
+    );
+    assert(await p.evaluate(() => compiled.every((c) => !c)));
+    await p.click("#choices button");
+    await p.reload();
+    assert(
+      await p.evaluate(
+        () => profile().piece === "Радужный вихрь" && compiled[0].fx === 39,
+      ),
+    );
+    await p.click("#clear");
+    await p.click("#select");
+    await p.click("#swatches button");
+    await p.click("#newLayer");
+    await p.getByText("WASD", { exact: true }).click();
+    await p.click("#darken");
+    const onW = () =>
+      p.evaluate(() => {
+        const i = [...selected][0];
+        return renderPixel(compiled[i], i);
+      });
+    assert.deepEqual(await onW(), [0, 0, 0]);
+    await p.selectOption("#layerBlend", "screen");
+    assert(await p.isDisabled("#blend"));
+    assert((await onW())[0] > 100);
+    await p.selectOption("#layerBlend", "");
+    assert.deepEqual(await onW(), [0, 0, 0]);
+    await p.locator("#layerOpacity").press("Home");
+    const under = await onW();
+    assert(under[0] > 100);
+    await p.locator("#layerOpacity").press("End");
+    await p.locator("#opacity").press("Home");
+    assert.deepEqual(await onW(), under);
+    await p.locator("#opacity").press("End");
+    await p.evaluate(() => {
+      for (const id of ["layerOpacity", "opacity"]) {
+        $(id).value = 50;
+        $(id).dispatchEvent(new Event("input"));
+        $(id).dispatchEvent(new Event("change"));
+      }
+    });
+    assert.deepEqual(
+      await onW(),
+      under.map((x) => Math.round(x * 0.75)),
+    );
+    await p.locator("#stack .eye").first().click();
+    await p.locator("#swatches button").nth(6).click();
+    assert.deepEqual(await onW(), under);
+    await p.click("#newLayer");
+    await p.locator("#effects button").nth(3).click();
+    assert(
+      await p.evaluate(
+        () => config().opacity == null && !config().only && !config().react,
+      ),
+    );
+    await p.click("#caseOpen");
+    assert.equal(await p.locator(".caseCard").count(), 3);
+    await p.selectOption("#case-mode-1", "solid");
+    await p.selectOption("#case-mode-0", "off");
+    await p.click("#matchSides");
+    await p.waitForFunction(() =>
+      caseDots.every(
+        ({ dot, l }) =>
+          dot.rgb === (l.zone === "Панель" ? "rgb(107,115,255)" : "rgb(0,0,0)"),
+      ),
+    );
+    await p.click("#lighting");
+    await p.reload();
+    await p.waitForFunction(
+      () =>
+        profile().blackout &&
+        leds.every((el) => el.rgb === "rgb(0,0,0)") &&
+        caseDots.every(({ dot }) => dot.rgb === "rgb(0,0,0)"),
+    );
+    await p.click("#lighting");
+    const lamps = Array.from({ length: 79 }, (_, i) => ({
+      lamp_id: i,
+      lamp_purposes: 1,
+      x: i % 16,
+      y: Math.floor(i / 16),
+    }));
+    for (const [x, y] of [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+      [0, 2],
+      [2, 1],
+      [2, 2],
+    ])
+      lamps.push({ lamp_id: lamps.length, lamp_purposes: 2, x, y });
+    await p.setInputFiles("#cache", {
+      name: "fixture.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ lamps })),
+    });
+    await p.waitForFunction(
+      () =>
+        !!housing && all.length === 86 && leds[79].rgb === "rgb(107,115,255)",
+    );
+    assert(
+      await p.evaluate(
+        () =>
+          !caseDots.length &&
+          profile().stack[1].opacity === 50 &&
+          profile().shell[2].mode === "off",
+      ),
+    );
+    await p.click("#connect");
+    await p.waitForSelector("#status.live");
+    await p.waitForFunction(() =>
+      reports.some((b) => b[1] === 134 && b[8] === 1),
+    );
+    const usb = await p.evaluate(() => window.reports.splice(0));
+    assert.equal(usb.find((b) => b[1] === 131)[8], 7);
+    const payload = usb
+      .filter((b) => b[1] === 134)
+      .flatMap((b) => b.slice(13, 13 + b[9] * 3));
+    assert.deepEqual(payload.slice(79 * 3, 86 * 3), [
+      107,
+      115,
+      255,
+      107,
+      115,
+      255,
+      107,
+      115,
+      255,
+      ...Array(12).fill(0),
+    ]);
+    await p.click("#lighting");
+    await p.click("#cal");
+    await p.keyboard.press("a");
+    await p.waitForTimeout(125);
+    await p.evaluate(() => (window.reports.length = 0));
+    await p.waitForFunction(() =>
+      reports.some((b) => b[1] === 134 && b[8] === 1),
+    );
+    assert(
+      await p.evaluate(() =>
+        reports
+          .filter((b) => b[1] === 134)
+          .every((b) => b.slice(13).every((v) => v === 0)),
+      ),
+    );
+    await p.click("#connect");
+    await p.click("#cal");
+    await p.click("#lighting");
+    await p.click("#caseOpen");
+    await p.click("#catalogOpen");
+    for (const width of [1440, 1280, 1024, 768, 390]) {
+      await p.setViewportSize({ width, height: 900 });
+      const issues = await p.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            "body,#casePanel,.caseCard,#catalog,.deck,aside,.stage,.paintbar,.top,#caseRows,#effects button,.layerOps",
+          ),
+        ]
+          .filter((el) => el.scrollWidth > el.clientWidth + 1)
+          .map((el) => [el.id || el.className, el.clientWidth, el.scrollWidth]),
+      );
+      assert.deepEqual(issues, [], width + " pixels " + JSON.stringify(issues));
+    }
+    console.log(
+      "Reel, opacity, hidden edits, real black HID frames, case preview and mapped USB OK",
+    );
+    assert(
+      await p.evaluate(() => {
+        const previous = fresh();
+        previous.piece = pictures[0].name;
+        previous.settings[0] = {
+          ...defaults,
+          part: "back",
+          fx: 9,
+          react: 0,
+          level: 5,
+        };
+        const data = JSON.stringify({ profiles: [previous], current: 0 });
+        const oldId = key().replace("v1", "v2");
+        localStorage.setItem(oldId, data);
+        localStorage.removeItem(bankStorage(key()));
+        load();
+        return (
+          profile().settings[0].level === 0 &&
+          localStorage.getItem(oldId) === data
+        );
+      }),
+    );
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

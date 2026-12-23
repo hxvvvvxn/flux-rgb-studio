@@ -12,12 +12,12 @@
 }
 :root {
   color-scheme: dark;
-  --gold: #ffcf59;
-  --line: #31333a;
-  --muted: #a3a6b0;
-  --surface: #191b20;
-  --soft: #22252c;
-  --black: #101115;
+  --gold: #ff965e;
+  --line: #3c3d39;
+  --muted: #b6b5ad;
+  --surface: #202120;
+  --soft: #2d2e2c;
+  --black: #161715;
   font:
     13px/1.35 "Segoe UI",
     Inter,
@@ -26,15 +26,15 @@
 }
 body {
   margin: 0;
-  background: #0e0f12;
-  color: #f5f6fa;
+  background: #141514;
+  color: #f5f2e9;
 }
 .wrap {
   width: min(1440px, 96%);
   margin: auto;
 }
 header {
-  background: #16181d;
+  background: #1d1d1c;
   border-bottom: 1px solid var(--line);
   margin-bottom: 16px;
 }
@@ -79,7 +79,7 @@ footer {
 }
 .divider {
   height: 25px;
-  border-left: 1px solid #393b42;
+  border-left: 1px solid #454540;
   margin: 0 10px;
 }
 .push {
@@ -99,7 +99,7 @@ select {
   border-radius: 8px;
   padding: 7px 10px;
   background: var(--soft);
-  border: 1px solid #343740;
+  border: 1px solid #42433f;
   transition:
     border-color 0.15s,
     background 0.15s,
@@ -119,7 +119,7 @@ select {
 button:hover,
 select:hover {
   border-color: #71757f;
-  background: #292d35;
+  background: #373835;
 }
 button:active {
   transform: translateY(1px);
@@ -127,9 +127,9 @@ button:active {
 button.active,
 .picked,
 .baseRow:has(.active#base) {
-  background: #342e20;
+  background: #3c2b22;
   color: var(--gold);
-  border-color: #b08f48;
+  border-color: #b96842;
 }
 button:focus-visible,
 select:focus-visible,
@@ -164,7 +164,7 @@ h2 svg {
   font-weight: 650;
 }
 .primary:hover {
-  background: #ffe191;
+  background: #ffb488;
 }
 #status {
   color: var(--muted);
@@ -252,14 +252,14 @@ aside {
 }
 .layerRow,
 .baseRow {
-  border: 1px solid #34363f;
+  border: 1px solid #41413e;
   border-radius: 9px;
   gap: 0;
   min-height: 37px;
 }
 .layerRow.picked,
 .baseRow:has(.active#base) {
-  border-color: #b08f48;
+  border-color: #b96842;
 }
 .layerRow button,
 .baseRow button {
@@ -284,7 +284,7 @@ aside {
   width: 16px;
   border-radius: 4px;
   flex-shrink: 0;
-  background: repeating-conic-gradient(#767784 0 25%, #393b42 0 50%) 0/8px 8px;
+  background: repeating-conic-gradient(#767784 0 25%, #454540 0 50%) 0/8px 8px;
 }
 .layerName span {
   overflow: hidden;
@@ -391,7 +391,7 @@ input[type="range"] {
 .paintbar {
   padding: 10px 14px;
   gap: 6px;
-  background: #191b20;
+  background: #202120;
 }
 .top {
   border-bottom: 1px solid var(--line);
@@ -602,7 +602,7 @@ input[type="range"] {
   align-items: center;
   gap: 3px;
   padding: 4px;
-  background: #101115;
+  background: #161715;
   border-radius: 7px;
   border: 1px solid var(--line);
 }
@@ -983,11 +983,11 @@ dialog::backdrop {
   letter-spacing: -0.25px;
 }
 #effects button.active {
-  background: #ffcf5915;
-  box-shadow: inset 0 0 0 0.4px #ffcf5977;
+  background: #ff965e15;
+  box-shadow: inset 0 0 0 0.4px #ff965e77;
 }
 #effects button.active svg {
-  filter: drop-shadow(0 0 4px #ffcf5933);
+  filter: drop-shadow(0 0 4px #ff965e33);
 }
 :is(#board, #routeBoard).solid .key .led:before {
   background: linear-gradient(170deg, #20202b22, #0b0c1a6b);
@@ -1125,12 +1125,12 @@ header {
   min-height: 33px;
 }
 #quick button {
-  background: #191b20;
+  background: #202120;
   gap: 7px;
 }
 #quick button.active {
-  background: #ffcf5912;
-  box-shadow: inset 0 -2px #ffcf59;
+  background: #ff965e12;
+  box-shadow: inset 0 -2px #ff965e;
 }
 #quick button:hover {
   border-color: var(--gold);
@@ -1260,11 +1260,11 @@ kbd {
 }
 #fxTabs .active {
   color: var(--gold);
-  background: #ffcf5915;
+  background: #ff965e15;
 }
 #fxTabs .active small {
   color: var(--gold);
-  background: #ffcf5915;
+  background: #ff965e15;
 }
 #audition {
   padding: 6px 0 0;
@@ -1350,11 +1350,11 @@ kbd {
   color: var(--muted);
 }
 #origin.active {
-  background: #ffcf59;
+  background: #ff965e;
   color: #1b1712;
 }
 #origin:not(.active) {
-  color: #e1c276;
+  color: #ffac81;
 }
 @media (max-width: 1180px) {
   #quick span {
@@ -1392,8 +1392,8 @@ kbd {
 #responseLayer {
   grid-column: 1/-1;
   color: var(--gold);
-  background: #ffcf590d;
-  border-color: #ffcf5933;
+  background: #ff965e0d;
+  border-color: #ff965e33;
   font-size: 12px;
   padding: 5px 8px;
 }
@@ -1569,6 +1569,425 @@ kbd {
 #routeBoard.mixed .led:not(.head, .tail, :hover) {
   outline: 0;
 }
+
+/* Graphite, ceramic switches and a machined aluminium deck */
+:root {
+  --mint: #a2e3c2;
+  --ceramic: #f1ede0;
+  --well: #171816;
+}
+header {
+  background: linear-gradient(180deg, #272825, #212220);
+  box-shadow: 0 2px 12px #0002;
+}
+.brand {
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  color: var(--ceramic);
+}
+.tag {
+  color: #c2bdae;
+  letter-spacing: 0.18em;
+}
+header .line > svg {
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--gold);
+  stroke: #302117;
+  box-shadow:
+    inset 0 1px #ffdebc,
+    0 2px #994c27;
+}
+#model,
+#profile {
+  background-color: var(--well);
+  border-radius: 9px;
+  min-height: 34px;
+}
+#model {
+  max-width: min(220px, 90vw);
+}
+#profile {
+  max-width: 152px;
+}
+section,
+aside,
+dialog {
+  box-shadow:
+    inset 0 1px #ffffff08,
+    0 5px 14px #0002;
+  border-radius: 18px;
+}
+.primary,
+.primary:hover {
+  color: #2c231e;
+  box-shadow:
+    inset 0 1px #ffffff60,
+    0 2px #99512c;
+}
+#lighting {
+  min-width: 132px;
+  color: var(--muted);
+  background: var(--well);
+  border-radius: 30px;
+}
+#lighting[aria-checked="true"] {
+  color: var(--mint);
+  background: #23352b;
+  border-color: #446451;
+}
+#lighting[aria-checked="true"] svg {
+  filter: drop-shadow(0 0 3px #9ff0bb55);
+}
+#lighting[aria-checked="false"] {
+  border-color: #656660;
+  color: var(--ceramic);
+}
+#catalogOpen,
+#caseOpen {
+  color: var(--ceramic);
+}
+:is(#catalogOpen, #caseOpen)[aria-expanded="true"] {
+  background: var(--ceramic);
+  color: #24251f;
+  border-color: var(--ceramic);
+}
+#caseOpen[aria-expanded="true"] small {
+  color: #58594f;
+}
+#caseOpen[aria-expanded="true"] span:last-child {
+  transform: rotate(90deg);
+}
+#caseOpen {
+  width: 100%;
+  margin-bottom: 10px;
+  justify-content: space-between;
+}
+#caseOpen span:last-child {
+  font-size: 18px;
+  line-height: 1;
+}
+#caseOpen small {
+  margin-left: auto;
+}
+#zones {
+  margin: 6px 0 8px;
+}
+#zones button[aria-checked="true"] i {
+  background: var(--mint);
+}
+#zones button[aria-checked="true"] i:before {
+  background: #1b332a;
+}
+#stack {
+  padding: 1px;
+}
+.layerRow,
+.baseRow {
+  background: var(--well);
+}
+.layerRow.muted .layerName {
+  opacity: 0.55;
+}
+.layerRow.picked,
+.baseRow:has(.active#base) {
+  background: linear-gradient(110deg, #493127, #30261f);
+  box-shadow: inset 3px 0 var(--gold);
+}
+#layerLevel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  font-size: 12px;
+  margin: 4px 0;
+}
+#layerOpacity {
+  width: 100%;
+  grid-column: span 2;
+  margin: 0;
+}
+.stage {
+  background:
+    radial-gradient(ellipse at 50% 45%, #353632 0, transparent 71%), #1a1b19;
+  overflow: hidden;
+}
+.stage .top,
+.stage .paintbar,
+.stage .strip {
+  background: var(--surface);
+}
+#tools,
+#fxTabs {
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--well);
+  gap: 2px;
+}
+:is(#tools, #fxTabs) button {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+:is(#tools, #fxTabs) button.active {
+  background: var(--ceramic);
+  color: #2a2a27;
+  box-shadow:
+    inset 0 1px #fff,
+    0 2px #898678;
+}
+#fxTabs button.active small {
+  color: #76513a;
+}
+#effects button,
+#reactGrid button {
+  border-radius: 10px;
+  background: linear-gradient(#30312f, #292a28);
+  border-color: #3a3b37;
+  box-shadow:
+    0 2px #141512,
+    inset 0 1px #ffffff09;
+  line-height: 1.13;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(#effects, #reactGrid) button:hover {
+  border-color: #898984;
+  background: #383936;
+}
+:is(#effects, #reactGrid) button.active {
+  background: #402e24;
+  border-color: var(--gold);
+  box-shadow: 0 2px #90431f;
+}
+#reactGrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+:is(#board, #routeBoard) {
+  background: linear-gradient(
+    145deg,
+    #676962,
+    #30312e 33%,
+    #242522 62%,
+    #575852
+  );
+  border-color: #878981;
+  box-shadow:
+    0 0.2cqw #484a44,
+    0 0.53cqw #242521,
+    0 0.67cqw #11120f,
+    0 1.65cqw 2.8cqw #0009,
+    inset 0 0.11cqw 0.19cqw #ffffff42;
+}
+.key {
+  border-radius: 0.68cqw;
+  background: #0c0d0b;
+  box-shadow:
+    0 0.2cqw 0.13cqw #080908,
+    0 0 0 0.06cqw #131411;
+}
+:is(#board, #routeBoard).solid .key .led:before {
+  inset: 0.11cqw 0.12cqw 0.26cqw;
+  background: linear-gradient(165deg, #ffffff14, #0e0e0e33);
+  box-shadow:
+    inset 0 0.08cqw 0.12cqw #ffffff35,
+    0 0.12cqw 0.13cqw #0a0a0a44;
+}
+:is(#board, #routeBoard) .led.off {
+  background: #090a09;
+  box-shadow: none;
+}
+:is(#board, #routeBoard).solid .key .led.off:before,
+#board .key .led.off:before {
+  background: linear-gradient(163deg, #1a1b19, #10110f);
+  border-color: #242523;
+  box-shadow: none;
+}
+:is(#board, #routeBoard) .key:not(:has(.led:not(.off))) span {
+  color: #84857e;
+  text-shadow: none;
+}
+#board.dark .led {
+  outline: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+.caseDot {
+  position: absolute;
+  background: var(--rgb, #080907);
+  box-shadow: 0 0 0.48cqw var(--rgb);
+  border-radius: 0.13cqw;
+}
+.caseDot.unlit {
+  box-shadow: none;
+}
+#casePanel,
+#catalog {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin: 0 12px 12px;
+  border-radius: 14px;
+}
+#catalog {
+  margin: 0 0 12px;
+}
+#catalog .line,
+#casePanel .line {
+  gap: 6px;
+}
+#choices,
+#caseRows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+#choices {
+  grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr));
+  max-height: 210px;
+  overflow: auto;
+  padding-right: 2px;
+}
+#choices button {
+  display: grid;
+  text-align: left;
+  justify-content: stretch;
+  gap: 3px;
+  grid-template-columns: 1fr;
+  min-width: 0;
+  background: var(--well);
+  padding: 11px 12px;
+}
+#choices button:hover,
+#choices button.active {
+  border-color: var(--gold);
+  background: #332923;
+}
+#choices span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#choices i {
+  display: block;
+  height: 5px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+#query {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  cursor: text;
+}
+.caseCard {
+  background: var(--well);
+  padding: 11px;
+  border-radius: 11px;
+  display: grid;
+  gap: 8px;
+}
+.caseCard .line {
+  justify-content: space-between;
+}
+.caseCard input[type="color"] {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.caseCard select {
+  flex: 1;
+}
+.caseCard label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 62px minmax(0, 1fr) 33px;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.caseCard input[type="range"] {
+  width: 100%;
+  margin: 0;
+}
+.caseCard output {
+  text-align: right;
+}
+.caseCard :disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+#caseHelp {
+  font-size: 12px;
+  color: var(--muted);
+}
+#cachePath {
+  user-select: all;
+  overflow-wrap: anywhere;
+  color: var(--mint);
+  padding: 5px;
+  background: var(--well);
+}
+@media (max-width: 1250px) {
+  header .divider,
+  .tag {
+    display: none;
+  }
+  #status {
+    max-width: 104px;
+  }
+}
+@media (max-width: 1020px) {
+  #status {
+    display: none;
+  }
+  #reactGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  .railBottom {
+    grid-row: 1/6;
+  }
+  aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  aside {
+    display: flex;
+  }
+  #reactGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .deck {
+    gap: 5px;
+  }
+  #tools {
+    flex-wrap: wrap;
+  }
+  #casePanel {
+    margin: 0 2px 10px;
+    padding: 9px;
+  }
+}
+#layerBlend {
+  grid-column: span 2;
+  width: 100%;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+#blend:disabled {
+  color: var(--gold);
+  cursor: help;
+}
+@media (min-width: 1021px) and (max-width: 1180px) {
+  #effects {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 </style>
   </head>
   <body>
@@ -1579,7 +1998,7 @@ kbd {
           height="34"
           viewBox="0 0 36 34"
           fill="none"
-          stroke="#ffcf59"
+          stroke="#ff925f"
           stroke-width="3.5"
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
@@ -1598,6 +2017,15 @@ kbd {
         <button id="files" title="Импорт и экспорт">•••</button>
 
         <div class="divider"></div>
+        <button
+          id="lighting"
+          role="switch"
+          aria-label="Подсветка"
+          title="Отключить все доступные LED без потери настроек"
+        >
+          <svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg
+          ><span></span>
+        </button>
         <span id="status">Предпросмотр</span>
         <button id="connect" class="primary">Подключить USB</button>
       </div>
@@ -1610,6 +2038,14 @@ kbd {
           Назначить
         </button>
         <div class="push"></div>
+        <button id="catalogOpen" aria-expanded="false">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="2" />
+            <rect x="14" y="3" width="7" height="7" rx="2" />
+            <rect x="3" y="14" width="7" height="7" rx="2" />
+            <rect x="14" y="14" width="7" height="7" rx="2" /></svg
+          >Коллекция
+        </button>
         <button id="play" aria-pressed="false">
           <svg viewBox="0 0 24 24">
             <path
@@ -1623,6 +2059,23 @@ kbd {
           >Фокус
         </button>
       </div>
+      <section id="catalog" hidden>
+        <div class="line">
+          <div id="categories" class="line"></div>
+          <div class="push"></div>
+          <input
+            id="query"
+            type="search"
+            aria-label="Найти пресет"
+            placeholder="Найти пресет"
+          /><button id="catalogClose" aria-label="Закрыть коллекцию">×</button>
+        </div>
+        <div id="choices"></div>
+        <small
+          >Наведите для примерки. Нажатие заменит полотно в профиле · Ctrl+Z
+          отменяет.</small
+        >
+      </section>
       <div class="work">
         <aside>
           <div class="line">
@@ -1658,6 +2111,23 @@ kbd {
               </svg></button
             ><button id="deleteLayer" title="Удалить слой">−</button>
           </div>
+          <div id="layerLevel">
+            <label for="layerOpacity">Весь слой</label
+            ><output id="layerVal"></output
+            ><input
+              type="range"
+              min="0"
+              max="100"
+              id="layerOpacity"
+              aria-label="Непрозрачность слоя"
+            />
+            <select id="layerBlend" aria-label="Наложение всего слоя">
+              <option value="">По настройкам LED</option>
+              <option value="normal">Обычное</option>
+              <option value="screen">Свечение</option>
+              <option value="add">Сложение</option>
+            </select>
+          </div>
           <div class="railBottom">
             <div class="line">
               <h3>Зоны</h3>
@@ -1665,6 +2135,9 @@ kbd {
               <small id="count"></small>
             </div>
             <div id="zones"></div>
+            <button id="caseOpen" aria-expanded="false">
+              <span>Корпус</span><small></small> <span>›</span>
+            </button>
             <div class="master">
               <label for="master">Общая яркость</label
               ><output id="masterVal"></output>
@@ -1741,6 +2214,34 @@ kbd {
             <button id="restart">Сброс</button>
           </div>
           <div class="canvas"><div id="board" class="solid"></div></div>
+          <div id="casePanel" hidden>
+            <div class="line">
+              <h2>Подсветка корпуса</h2>
+              <small id="caseStatus"></small>
+              <div class="push"></div>
+              <button
+                id="matchSides"
+                title="Скопировать настройки левой стороны направо"
+              >
+                Слева → вправо</button
+              ><button id="caseReset">По слоям</button
+              ><button id="caseClose" aria-label="Закрыть корпус">×</button>
+            </div>
+            <div id="caseRows"></div>
+            <div id="caseHelp">
+              <p>
+                Для управления корпусом по USB откройте клавиатуру в настольном
+                Hive и закройте Hive. Нажмите «Карта Hive» и выберите JSON своей
+                клавиатуры в этой папке.
+              </p>
+              <div class="line">
+                <code id="cachePath"
+                  >%APPDATA%\MelGeek\mghive\default\lampInfoCache</code
+                ><button id="copyPath">Копировать путь</button
+                ><button id="mapOpen">Карта Hive</button>
+              </div>
+            </div>
+          </div>
 
           <div class="line strip">
             <div id="groups" class="line"></div>
@@ -1749,6 +2250,12 @@ kbd {
           </div>
           <div class="line paintbar">
             <span id="brushDot"></span><span id="target"></span>
+            <button
+              id="darken"
+              title="Чёрная заливка выделения на активном слое"
+            >
+              Погасить
+            </button>
             <button id="fill">Залить</button>
             <div class="line" id="clipboard">
               <button
@@ -1829,8 +2336,8 @@ kbd {
           <div class="line">
             <div id="fxTabs" class="line">
               <button class="active" id="motionTab">
-                Эффекты <small>30</small></button
-              ><button id="reactionTab">Отклик <small>21</small></button>
+                Эффекты <small>36</small></button
+              ><button id="reactionTab">Отклик <small>24</small></button>
             </div>
             <div class="push"></div>
             <span id="effectName"></span>
@@ -1883,7 +2390,7 @@ kbd {
           <div id="sliders"></div>
           <div id="directions" class="line"></div>
           <div class="line" id="layers">
-            <label for="blend">Наложение</label
+            <label for="blend">Выделение</label
             ><select id="blend">
               <option value="normal">Обычное</option>
               <option value="screen">Свечение</option>
@@ -1892,7 +2399,7 @@ kbd {
             <div class="push"></div>
             <input
               id="opacity"
-              aria-label="Непрозрачность"
+              aria-label="Непрозрачность выделения"
               type="range"
               min="0"
               max="100"
@@ -1921,7 +2428,7 @@ kbd {
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.6 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.7 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -2063,8 +2570,26 @@ const routeEffects = [
   "Перелив",
   "Импульс",
 ];
+// IDs 30–35 are reserved for ordered paths in existing profiles.
+const isRoute = (id) =>
+  id >= effects.length && id < effects.length + routeEffects.length;
+const reelEffects = [
+  "Призма RGB",
+  "Круги RGB",
+  "Двойной ток",
+  "Вертушка",
+  "Калейдоскоп",
+  "Шёлк",
+];
+const reelStart = effects.length + routeEffects.length;
+const motionIds = [
+  ...effects.keys(),
+  ...reelEffects.map((_, i) => reelStart + i),
+];
 function fxName(i) {
-  return effects[i] ?? routeEffects[i - effects.length];
+  return (
+    effects[i] ?? routeEffects[i - effects.length] ?? reelEffects[i - reelStart]
+  );
 }
 const reactions = [
   "Без реакции",
@@ -2089,6 +2614,9 @@ const reactions = [
   "Лепестки",
   "Шлейф",
   "Разлом",
+  "Всплеск",
+  "Заливка",
+  "Хрома",
 ];
 const defaults = {
   fx: 0,
@@ -2246,6 +2774,11 @@ function prepare(s) {
     ),
   };
 }
+// Interpolate through all six saturated RGB sectors, including the wrap at red.
+function spectrum(phase) {
+  const h = frac(phase) * 6;
+  return [0, 4, 2].map((n) => 255 * clamp(Math.abs(((h + n) % 6) - 3) - 1));
+}
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
@@ -2259,6 +2792,41 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 36: // plane wave
+    case 37: // concentric rings
+    case 38: // two separated emitters
+    case 39: // polar spiral
+    case 40: // drifting mosaic
+    case 41: {
+      // folded waves
+      const r = dist * k,
+        a = Math.atan2(v, u) / (2 * Math.PI);
+      if (s.fx === 37) f = r - t;
+      if (s.fx === 38) f = Math.hypot(Math.abs(u) - 4 * k, v) - t;
+      if (s.fx === 39) f = a + r * 0.62 - t;
+      if (s.fx === 40)
+        f =
+          0.16 * Math.sin(u * 18 + t * 5) +
+          0.14 * Math.cos(v * 17 - t * 4) +
+          0.11 * Math.sin((u + v) * 24 + t * 2) +
+          0.62 -
+          t * 0.18;
+      if (s.fx === 41)
+        f =
+          u +
+          0.24 * Math.sin(v * 6 + t * 3) +
+          0.14 * Math.cos(u * 5 - t * 4) -
+          t;
+      // The three editable swatches are anchors at red, green and blue.
+      const weights = spectrum(f);
+      rgb = [0, 1, 2].map((c) =>
+        Math.min(
+          255,
+          s.rgb.reduce((sum, stop, i) => sum + (stop[c] * weights[i]) / 255, 0),
+        ),
+      );
+      break;
+    }
     case 30:
     case 31:
     case 32:
@@ -2275,28 +2843,26 @@ function color(s, l, id, seconds, hits) {
       const tail = (d) => Math.pow(clamp(1 - d / width), 1.7);
       f = position - phase * 0.22;
       if (s.fx === 30) {
-        g = 0.02 + 0.98 * tail(lag);
+        g = tail(lag);
         f = (lag / width) * 0.7;
       }
       if (s.fx === 31) {
         const h = wave(phase + 0.25) * (1 - 1 / (s.steps || 64));
-        g = 0.025 + 0.975 * tail(Math.abs(position - h));
+        g = tail(Math.abs(position - h));
         f = h * 0.66;
       }
       if (s.fx === 32) {
         const left = tail(lag),
           right = tail(frac(phase + position));
-        g = 0.025 + 0.975 * Math.max(left, right);
+        g = Math.max(left, right);
         f = left > right ? 0.04 : 0.67;
       }
       if (s.fx === 33) {
         g =
-          0.04 +
-          0.96 *
-            wave(
-              lag * Math.min(4, Math.max(1, Math.floor((s.steps || 64) / 3))),
-            ) **
-              (2 + width * 6);
+          wave(
+            lag * Math.min(4, Math.max(1, Math.floor((s.steps || 64) / 3))),
+          ) **
+          (2 + width * 6);
         f = Math.floor(position * 8) / 8 - phase;
       }
       if (s.fx === 34) {
@@ -2305,7 +2871,7 @@ function color(s, l, id, seconds, hits) {
       }
       if (s.fx === 35) {
         const pulse = frac(phase - Math.abs(position - 0.5) * 1.8);
-        g = 0.03 + 0.97 * tail(pulse);
+        g = tail(pulse);
         f = pulse;
       }
       break;
@@ -2331,19 +2897,19 @@ function color(s, l, id, seconds, hits) {
       break;
     case 4:
       f = t * 0.5;
-      g = 0.04 + 0.96 * wave(t);
+      g = wave(t);
       break;
     case 5:
-      g = 0.04 + 0.96 * Math.pow(frac(f), 5);
+      g = Math.pow(frac(f), 5);
       f = t;
       break;
     case 6:
       f = seed + t * 0.2;
-      g = 0.055 + 0.945 * wave(seed + t * (0.4 + seed)) ** (3 + s.size * 0.2);
+      g = wave(seed + t * (0.4 + seed)) ** (3 + s.size * 0.2);
       break;
     case 7:
       f = frac(v - t * 1.6 + Math.sin(Math.floor(u * 12) * 78) * 123);
-      g = 0.035 + 0.965 * (1 - f) ** 5;
+      g = (1 - f) ** 5;
       break;
     case 8:
       f = u;
@@ -2430,7 +2996,7 @@ function color(s, l, id, seconds, hits) {
     }
     case 21: {
       const d = Math.hypot(u - Math.sin(t * 4) * 0.36, v);
-      g = 0.04 + 0.96 * Math.exp(-Math.abs(d - 0.25) * 16);
+      g = Math.exp(-Math.abs(d - 0.25) * 16);
       f = d + t * 0.3;
       break;
     }
@@ -2469,7 +3035,7 @@ function color(s, l, id, seconds, hits) {
     }
     case 27: {
       const sparkle = wave(seed * 7 + (0.35 + seed) * t);
-      g = 0.035 + 0.965 * sparkle ** (16 + s.size * 0.35);
+      g = sparkle ** (16 + s.size * 0.35);
       f = seed;
       break;
     }
@@ -2484,7 +3050,7 @@ function color(s, l, id, seconds, hits) {
     }
     case 10:
     case 11:
-      g = 0.025;
+      g = 0;
       f = 0;
       break;
   }
@@ -2623,6 +3189,20 @@ function color(s, l, id, seconds, hits) {
           clamp(1 + age * 15 - Math.abs(dx)) *
           fade;
         tint = mix(s.rgb[1], [255, 255, 255], wave(dx * 0.32 - age * 3));
+      }
+      if (mode === 22) {
+        const radius = (0.8 + s.size / 23) * (0.5 + clamp(age * 4));
+        a = clamp(1 - age / 0.85) ** 1.6 * Math.exp(-((d / radius) ** 2));
+        tint = mix(s.rgb[0], s.rgb[1], clamp(1 - d / radius));
+      }
+      if (mode === 23) {
+        // Fast full-board flash followed by a short plateau and a clean fade.
+        a = clamp(1.1 + age * 18 - d * 0.08) * clamp((0.93 - age) * 2.1);
+        tint = s.rgb[0];
+      }
+      if (mode === 24) {
+        a = clamp(1 - age / 1.35) * Math.exp(-((d - age * 11) ** 2) * k * 6);
+        tint = spectrum(d * k - age * 1.25);
       }
       if (a > 0.005) {
         const fallback =
@@ -2913,6 +3493,30 @@ const scenes = [
   style,
 }));
 
+const fullRGB = ["#ff0000", "#00ff00", "#0000ff"];
+const reel = [
+  ["Синий всплеск", 9, 0, 45, 46, 22, ["#002aff", "#00cfff", "#002aff"]],
+  ["Розовая дымка", 9, 0, 52, 55, 22, ["#ea00b0", "#ff28fe", "#8c00ff"]],
+  ["Вспышка фуксии", 9, 0, 36, 45, 23, ["#ff00dc", "#fa22ff", "#9200ff"]],
+  ["Перелив по рядам", 36, 90, 54, 39],
+  ["Призма по диагонали", 36, 28, 58, 33],
+  ["Цветовые кольца", 37, 0, 49, 32],
+  ["Два солнца", 38, 0, 45, 21],
+  ["Радужный вихрь", 39, 15, 53, 47],
+  ["Кристаллы", 40, 0, 42, 18],
+  ["Шёлковая волна", 41, 20, 45, 44],
+  ["Радужный импульс", 9, 0, 45, 30, 24],
+].map(([name, fx, angle, speed, size, react = 0, colors = fullRGB]) => ({
+  name,
+  fx,
+  angle,
+  speed,
+  size,
+  react,
+  colors,
+  reel: true,
+}));
+
 function artPixels(board, rows) {
   const pixels = new Map();
   // Project each lit dot onto a physical LED. Sampling the other way
@@ -2960,7 +3564,7 @@ function recipe(board, item) {
         return {
           ...base,
           fx: edge ? 1 : 9,
-          level: edge ? 26 : 5,
+          level: edge ? 26 : 0,
           react: edge ? 1 : 0,
           speed: 30,
           part: edge ? "edge" : "back",
@@ -2976,6 +3580,8 @@ function recipe(board, item) {
     }
     const { angle, speed, size, react } = item;
     const s = { ...base, angle, speed, size, react };
+    if (item.reel)
+      return { ...s, only: !!react, level: 100, part: edge ? "edge" : "back" };
     if (edge) return { ...s, fx: item.rim, angle: 0, level: 66, part: "edge" };
     const code = codes[i];
     const action = /^Key[WASD]$|^Arrow/.test(code);
@@ -3227,7 +3833,7 @@ function upgrade(p, n) {
       p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
       p.settings = p.settings.map((s) =>
         s?.part === "ink"
-          ? { ...s, fx: 9, react: 0, level: 5, part: "back" }
+          ? { ...s, fx: 9, react: 0, level: 0, part: "back" }
           : s,
       );
       p.background = true;
@@ -3239,6 +3845,8 @@ function upgrade(p, n) {
     p.active = 0;
   }
   if (
+    (p.blackout !== undefined && typeof p.blackout !== "boolean") ||
+    !validCase(p.shell) ||
     !Array.isArray(p.stack) ||
     !p.stack.length ||
     p.stack.length > limitLayers ||
@@ -3258,6 +3866,9 @@ function upgrade(p, n) {
         typeof l.name === "string" &&
         l.name.length <= 40 &&
         typeof l.enabled === "boolean" &&
+        (l.blend === undefined ||
+          ["normal", "screen", "add"].includes(l.blend)) &&
+        (l.opacity === undefined || percent(l.opacity)) &&
         Array.isArray(l.pixels) &&
         l.pixels.length === n,
     )
@@ -3272,7 +3883,13 @@ function visible(i, top = profile().stack.length - 1) {
   const p = profile();
   for (let j = top; j >= 0; j--) {
     const layer = p.stack[j];
-    if (layer.enabled && layer.pixels[i]) return layer.pixels[i];
+    if (
+      layer.enabled &&
+      layer.opacity !== 0 &&
+      layer.pixels[i]?.opacity !== 0 &&
+      layer.pixels[i]
+    )
+      return layer.pixels[i];
   }
   return p.background ? p.settings[i] : null;
 }
@@ -3287,11 +3904,14 @@ function composeAt(i, override = null, onBase = false) {
   for (const layer of p.stack) {
     const editing = override && !onBase && layer === p.stack[p.active];
     const s = editing ? override : layer.pixels[i];
-    if ((!layer.enabled && !editing) || !s) continue;
+    if (!layer.enabled || !s || layer.opacity === 0 || s.opacity === 0)
+      continue;
     const next = prepare(s);
+    next.blend = layer.blend ?? s.blend;
+    next.opacity = ((layer.opacity ?? 100) * (s.opacity ?? 100)) / 100;
     if (
       cfg &&
-      ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
+      (next.opacity < 100 || next.blend === "screen" || next.blend === "add")
     )
       next.under = cfg;
     cfg = next;
@@ -3405,6 +4025,7 @@ function setupStudio() {
   initPicker();
 }
 function renderRail() {
+  renderConsole();
   const p = profile();
   $("master").value = p.master;
   $("masterVal").value = p.master + "%";
@@ -3431,6 +4052,7 @@ function renderRail() {
     stack.replaceChildren();
     p.stack.forEach((layer, i) => {
       const r = add(stack, "div", "", "layerRow");
+      r.classList.toggle("muted", !layer.enabled);
       r.classList.toggle("picked", tool !== "base" && p.active === i);
       const b = add(r, "button", "", "layerName");
       const sw = add(b, "i");
@@ -3902,9 +4524,7 @@ function tryMode(b, id, isReaction) {
       const cfg = [];
       for (const i of mask) {
         const s = brushTools.includes(tool) ? brush : source(i);
-        const change = isReaction
-          ? reactChange(s, id)
-          : { fx: id, only: false };
+        const change = isReaction ? reactChange(s, id) : motionChange(id);
         cfg[i] = brushTools.includes(tool)
           ? prepare({ ...s, ...change })
           : composeAt(i, { ...s, ...change }, tool === "base");
@@ -3924,7 +4544,7 @@ function tryMode(b, id, isReaction) {
         example: isReaction || id === 10 || id === 11,
       };
       $("tryName").textContent =
-        "Проба · " + (isReaction ? reactions[id] : effects[id]);
+        "Проба · " + (isReaction ? reactions[id] : fxName(id));
       $("audition").classList.add("trying");
     }, 170);
   };
@@ -4040,7 +4660,7 @@ function setupLive() {
   $("decay").onchange = () => (adjusting = false);
   for (let i = 0; i < 32; i++) add($("trace"), "i");
   for (const [i, b] of [...$("effects").children].entries())
-    tryMode(b, i, false);
+    tryMode(b, motionIds[i], false);
   for (let i = 1; i < reactions.length; i++) {
     const btn = add($("reactGrid"), "button");
     const icon = add(btn, "div", "", "spark");
@@ -4078,7 +4698,9 @@ function notifyUser(text) {
 }
 function copyKeys() {
   clipboard = [...selected].map((i) =>
-    structuredClone(tool === "base" ? profile().settings[i] : visible(i)),
+    structuredClone(
+      tool === "base" ? profile().settings[i] : activeLayer().pixels[i],
+    ),
   );
   $("pasteKeys").disabled = false;
   notifyUser(
@@ -4090,7 +4712,7 @@ function applyPixels(ids, styles) {
   const groups = new Map();
   ids.forEach((id, j) => {
     const s = styles[j % styles.length];
-    if (s?.fx >= effects.length) {
+    if (isRoute(s?.fx)) {
       if (!groups.has(s.routeId)) groups.set(s.routeId, crypto.randomUUID());
       setPaint(id, { ...s, routeId: groups.get(s.routeId) });
     } else setPaint(id, s);
@@ -4137,7 +4759,7 @@ function mirrorKeys() {
   }
   const styles = [...selected].map((i) => {
     const s = structuredClone(
-      tool === "base" ? profile().settings[i] : visible(i),
+      tool === "base" ? profile().settings[i] : activeLayer().pixels[i],
     );
     if (s) {
       s.angle = (540 - s.angle) % 360;
@@ -4257,9 +4879,10 @@ function renderPath(t) {
     if (mixMode) {
       const base = renderPixel(compiled[i], i);
       rgb = cfg ? composite(base, rgb, cfg.blend, cfg.opacity ?? 100) : base;
-      rgb = profile().disabled.includes(board.lamps[i].zone)
-        ? [0, 0, 0]
-        : rgb.map((v) => Math.round((v * profile().master) / 100));
+      rgb =
+        profile().blackout || profile().disabled.includes(board.lamps[i].zone)
+          ? [0, 0, 0]
+          : rgb.map((v) => Math.round((v * profile().master) / 100));
     }
     pathNodes[i].style.setProperty("--rgb", "rgb(" + rgb.join(",") + ")");
   }
@@ -4304,6 +4927,7 @@ function openRoute() {
   centerMode(false);
   const root = $("board").cloneNode(true);
   root.id = "routeBoard";
+  root.querySelectorAll(".caseDot").forEach((dot) => dot.remove());
   root.removeAttribute("data-mode");
   root.className = "solid";
   $("pathCanvas").replaceChildren(root);
@@ -4336,13 +4960,13 @@ function openRoute() {
   root.onlostpointercapture = () => (pathStroke = null);
   const existing = [...selected]
     .map((i) => activeLayer().pixels[i])
-    .filter((s) => s?.fx >= effects.length);
+    .filter((s) => isRoute(s?.fx));
   const same =
     existing.length && existing.every((s) => s.routeId === existing[0].routeId);
   const previous = same
     ? all.filter((i) => {
         const s = activeLayer().pixels[i];
-        return s?.fx >= effects.length && s.routeId === existing[0].routeId;
+        return isRoute(s?.fx) && s.routeId === existing[0].routeId;
       })
     : [];
   pathOriginal = previous;
@@ -4441,13 +5065,27 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v2.");
-const readBank = (id) =>
-  localStorage.getItem(bankStorage(id)) ?? localStorage.getItem(id);
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v3.");
+function readBank(id) {
+  const saved = localStorage.getItem(bankStorage(id));
+  if (saved !== null || !bankName.test(id)) return saved;
+  const raw =
+    localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v2.")) ??
+    localStorage.getItem(id);
+  if (raw === null) return null;
+  const data = JSON.parse(raw);
+  for (const p of data.profiles) {
+    if (!pictures.some((pic) => pic.name === p.piece)) continue;
+    for (const s of p.settings)
+      if (s.part === "back" && s.level === 5 && s.fx === 9 && s.react === 0)
+        s.level = 0;
+  }
+  return JSON.stringify(data);
+}
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v2\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[23]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -4593,6 +5231,389 @@ function setupBackups() {
 }
 </script>
     <script>"use strict";
+const caseZones = ["Слева", "Панель", "Справа"];
+const caseModes = {
+  layers: "По слоям",
+  off: "Выключено",
+  solid: "Цвет",
+  breath: "Дыхание",
+  spectrum: "Радуга",
+  pulse: "От нажатия",
+};
+const percent = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
+function validCase(zones) {
+  return (
+    zones === undefined ||
+    (Array.isArray(zones) &&
+      zones.length === 3 &&
+      zones.every(
+        (s) =>
+          s &&
+          Object.hasOwn(caseModes, s.mode) &&
+          validHex(s.color) &&
+          percent(s.level) &&
+          percent(s.speed),
+      ))
+  );
+}
+const defaultCase = () =>
+  ["#ff7848", "#6b73ff", "#ff7848"].map((color) => ({
+    mode: "layers",
+    color,
+    level: 100,
+    speed: 45,
+  }));
+let caseDots = [],
+  caseStyles = [],
+  caseRows = [],
+  caseCounts = [];
+
+// Preserve the unmapped bank. Append only the LEDs from a validated Hive map.
+function extendBank(id, extra) {
+  const raw = readBank("prism.v1." + id);
+  if (!raw) return null;
+  const bank = checkBank("prism.v1." + id, JSON.parse(raw));
+  for (const p of bank.profiles) {
+    const recipeItem = [...reel, ...pictures, ...scenes, ...trails].find(
+      (r) => r.name === p.piece,
+    );
+    const settings = recipeItem && recipe(board, recipeItem);
+    for (const lamp of extra) {
+      const i = p.settings.length;
+      p.map.push(i);
+      p.settings.push(structuredClone(settings?.[i] ?? p.settings[0]));
+      for (const layer of p.stack) layer.pixels.push(null);
+    }
+  }
+  return JSON.stringify(bank);
+}
+
+function layoutCase(root, position) {
+  caseDots = [];
+  caseCounts = caseZones.map(
+    (zone) => board.lamps.filter((l) => l.zone === zone).length,
+  );
+  $("casePanel").hidden = true;
+  $("caseOpen").setAttribute("aria-expanded", "false");
+  if (model === "68" || housing) return;
+  // These are display samples only. They are never added to board.lamps or the USB map.
+  caseZones.forEach((zone, j) => {
+    const rear = j === 1,
+      n = rear ? 48 : 18;
+    for (let k = 0; k < n; k++) {
+      const part = (k + 0.5) / n;
+      const x = rear ? part * 16 : j === 0 ? -0.25 : 16.25;
+      const y = rear ? -0.52 : part * 6.2;
+      const w = rear ? 0.31 : 0.16,
+        h = rear ? 0.48 : 0.31;
+      const dot = add(root, "i", "", "caseDot");
+      position(dot, x - w / 2, y - h / 2, w, h);
+      dot.title = zone + " · макет";
+      const closest = board.lamps.reduce(
+        (a, l, i) =>
+          Math.hypot(l.x - x, l.y - y) <
+          Math.hypot(board.lamps[a].x - x, board.lamps[a].y - y)
+            ? i
+            : a,
+        0,
+      );
+      caseDots.push({ dot, closest, l: { x, y, zone } });
+    }
+  });
+}
+function outputRGB(l, i, cfg, events) {
+  const p = profile();
+  if (p.blackout || p.master === 0 || p.disabled.includes(l.zone))
+    return [0, 0, 0];
+  const zone = caseStyles[caseZones.indexOf(l.zone)];
+  if (zone?.mode === "off") return [0, 0, 0];
+  const separate = zone && zone.mode !== "layers";
+  const rgb = separate
+    ? color(zone, l, i, clock, events)
+    : renderPixel(cfg, i, events);
+  const scale = (p.master * (zone && !separate ? zone.level : 100)) / 10000;
+  return scale === 1 ? rgb : rgb.map((v) => Math.round(v * scale));
+}
+function renderCasePreview(previewHits) {
+  for (const { dot, closest, l } of caseDots) {
+    const rgb = testing
+      ? [0, 0, 0]
+      : outputRGB(
+          l,
+          closest,
+          preview?.cfg[closest] ?? demoBrush?.s ?? compiled[closest],
+          preview?.cfg[closest] ? previewHits : hits,
+        );
+    const css = "rgb(" + rgb.join(",") + ")";
+    if (dot.rgb !== css) {
+      dot.style.setProperty("--rgb", css);
+      dot.classList.toggle("unlit", !rgb.some(Boolean));
+      dot.rgb = css;
+    }
+  }
+}
+function renderCase() {
+  const p = profile(),
+    mapped = model === "68" || housing;
+  const states = p.shell ?? defaultCase();
+  $("caseHelp").hidden = !!mapped;
+  $("caseStatus").textContent = mapped
+    ? "По карте · " + caseCounts.reduce((a, b) => a + b, 0) + " LED"
+    : "Макет · USB управляет только клавишами";
+  $("caseOpen").querySelector("small").textContent = mapped
+    ? "3 зоны"
+    : "Макет";
+  $("mapOpen").disabled = $("hive").disabled;
+  caseStyles = states.map((s, i) => {
+    const { mode, level, speed, color: hex } = s;
+    const row = caseRows[i];
+    row.mode.value = mode;
+    row.color.value = hex;
+    row.level.value = level;
+    row.speed.value = speed;
+    row.light.value = level + "%";
+    row.rate.value = speed + "%";
+    const muted = p.disabled.includes(caseZones[i]);
+    row.count.textContent = muted
+      ? "Зона отключена"
+      : mapped
+        ? caseCounts[i] + " LED"
+        : "Макет";
+    row.color.disabled = !["solid", "breath", "pulse"].includes(mode);
+    row.speed.disabled = !["breath", "spectrum", "pulse"].includes(mode);
+    row.level.disabled = mode === "off";
+    return prepare({
+      ...defaults,
+      mode,
+      fx: mode === "spectrum" ? 36 : mode === "breath" ? 4 : 9,
+      level,
+      speed,
+      angle: i === 1 ? 0 : 90,
+      react: mode === "pulse" ? 23 : 0,
+      only: mode === "pulse",
+      colors: mode === "spectrum" ? fullRGB : [hex, hex, hex],
+    });
+  });
+}
+function setupCase() {
+  function open(on) {
+    $("casePanel").hidden = !on;
+    $("caseOpen").setAttribute("aria-expanded", on);
+    if (on) renderCase();
+  }
+  $("caseOpen").onclick = () => open($("casePanel").hidden);
+  $("caseClose").onclick = () => open(false);
+  $("copyPath").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("cachePath").textContent);
+      notifyUser("Путь скопирован");
+    } catch {
+      window.getSelection().selectAllChildren($("cachePath"));
+      notifyUser("Нажмите Ctrl+C");
+    }
+  };
+  $("mapOpen").onclick = () => $("hive").click();
+  $("matchSides").onclick = () => {
+    checkpoint();
+    const settings = (profile().shell ??= defaultCase());
+    settings[2] = structuredClone(settings[0]);
+    const disabled = profile().disabled.filter((z) => z !== "Справа");
+    if (disabled.includes("Слева")) disabled.push("Справа");
+    profile().disabled = disabled;
+    renderRail();
+    store();
+  };
+  $("caseReset").onclick = () => {
+    checkpoint();
+    delete profile().shell;
+    renderCase();
+    store();
+  };
+  ["Левый бок", "Задняя панель", "Правый бок"].forEach((title, i) => {
+    const card = add($("caseRows"), "div", "", "caseCard");
+    const head = add(card, "div", "", "line");
+    add(head, "strong", title);
+    const count = add(head, "small");
+    const group = add(card, "div", "", "line");
+    const mode = add(group, "select"),
+      color = add(group, "input");
+    for (const [id, name] of Object.entries(caseModes))
+      mode.add(new Option(name, id));
+    color.type = "color";
+    function bind(el, key, label) {
+      el.id = "case-" + key + "-" + i;
+      el.setAttribute("aria-label", title + " · " + label);
+      let moving = false;
+      el.oninput = () => {
+        if (!moving) checkpoint();
+        moving = true;
+        const settings = (profile().shell ??= defaultCase());
+        settings[i][key] = el.type === "range" ? Number(el.value) : el.value;
+        renderCase();
+        store();
+      };
+      el.onchange = () => (moving = false);
+    }
+    bind(mode, "mode", "Эффект");
+    bind(color, "color", "Цвет");
+    function slider(label, key) {
+      const holder = add(card, "label", label);
+      const el = add(holder, "input");
+      el.type = "range";
+      el.min = 0;
+      el.max = 100;
+      bind(el, key, label);
+      return [el, add(holder, "output")];
+    }
+    const [level, light] = slider("Яркость", "level"),
+      [speed, rate] = slider("Скорость", "speed");
+    caseRows.push({ mode, color, count, level, speed, light, rate });
+  });
+}
+
+function setupCatalog() {
+  const categories = [
+    ["Из ролика", reel],
+    ["Сцены", scenes],
+    ["Рисунки", pictures],
+    ["Маршруты", trails],
+  ];
+  let category = 0;
+  function show(on) {
+    endPreview();
+    $("catalogOpen").setAttribute("aria-expanded", on);
+    $("catalog").hidden = !on;
+    if (on) draw();
+  }
+  function draw() {
+    endPreview();
+    const q = $("query").value.trim().toLowerCase();
+    [...$("categories").children].forEach((btn, i) =>
+      btn.classList.toggle("active", !q && category === i),
+    );
+    const list = q
+      ? categories
+          .flatMap((c) => c[1])
+          .filter((item) => item.name.toLowerCase().includes(q))
+      : categories[category][1];
+    const root = $("choices");
+    root.replaceChildren();
+    if (!list.length) add(root, "small", "Ничего не найдено");
+    for (const item of list) {
+      const btn = add(root, "button");
+      const strip = add(btn, "i");
+      strip.style.background =
+        "linear-gradient(100deg," +
+        (item.fx >= reelStart
+          ? ["#ff413c", "#ffdb37", "#00dd79", "#5198ff", "#bc55ff"]
+          : item.colors
+        ).join(",") +
+        ")";
+      add(btn, "span", item.name);
+      add(
+        btn,
+        "small",
+        item.reel && item.react ? "При нажатии" : fxName(item.fx),
+      );
+      btn.classList.toggle("active", profile().piece === item.name);
+      btn.onpointerenter = (e) => {
+        if (e.pointerType === "touch" || testing || paused) return;
+        endPreview();
+        const origin = board.keys.find((k) => k.code === "KeyG").ids[0];
+        preview = {
+          cfg: recipe(board, item).map(prepare),
+          origin,
+          ...board.lamps[origin],
+          start: clock,
+          example: !!item.react,
+        };
+      };
+      btn.onpointerleave = endPreview;
+      btn.onclick = () => {
+        show(false);
+        $("preset").value = item.name;
+        $("preset").dispatchEvent(new Event("change"));
+        if (item.reel && item.react) notifyUser("Нажмите клавишу для вспышки");
+      };
+    }
+  }
+  categories.forEach(([label, list], i) => {
+    add($("categories"), "button", label + " · " + list.length).onclick =
+      () => {
+        category = i;
+        $("query").value = "";
+        draw();
+      };
+  });
+  $("catalogOpen").onclick = () => show($("catalog").hidden);
+  $("catalogClose").onclick = () => show(false);
+  $("query").oninput = draw;
+  $("query").onkeydown = (e) => {
+    if (e.key === "Escape") show(false);
+  };
+}
+function setupConsole() {
+  setupCase();
+  setupCatalog();
+  $("lighting").onclick = () => {
+    checkpoint();
+    profile().blackout = !profile().blackout;
+    refresh();
+  };
+  $("darken").onclick = () => {
+    const mask = {
+      ...defaults,
+      fx: 9,
+      react: 0,
+      level: 100,
+      colors: ["#000000", "#000000", "#000000"],
+    };
+    if (tool === "base") edit({ ...mask, only: false });
+    else paintSelection(mask);
+  };
+  $("layerBlend").onchange = (e) => {
+    checkpoint();
+    if (e.target.value) activeLayer().blend = e.target.value;
+    else delete activeLayer().blend;
+    refresh();
+  };
+  let adjusting = false;
+  $("layerOpacity").oninput = (e) => {
+    if (!adjusting) checkpoint();
+    adjusting = true;
+    activeLayer().opacity = +e.target.value;
+    for (const i of all) compile(i);
+    $("layerVal").value = activeLayer().opacity + "%";
+    store();
+  };
+  $("layerOpacity").onchange = () => (adjusting = false);
+}
+function renderConsole() {
+  const p = profile(),
+    enabled = !p.blackout;
+  $("lighting").setAttribute("aria-checked", enabled);
+  $("lighting").querySelector("span").textContent = enabled
+    ? "Свет включён"
+    : "Без подсветки";
+  $("board").classList.toggle("dark", !enabled);
+  $("layerLevel").hidden = tool === "base";
+  $("layerBlend").value = activeLayer().blend ?? "";
+  $("blend").disabled = !!activeLayer().blend;
+  $("blend").title = activeLayer().blend
+    ? "Режим задаётся для всего слоя. Выберите «По настройкам LED» в панели слоёв."
+    : "Наложение выделенных LED";
+  $("layerOpacity").value = activeLayer().opacity ?? 100;
+  $("layerVal").value = $("layerOpacity").value + "%";
+  if (!enabled)
+    $("hint").textContent =
+      "Подсветка выключена. Включите свет в верхнем меню, чтобы увидеть изменения.";
+  else if (tool !== "base" && !activeLayer().enabled)
+    $("hint").textContent =
+      "Слой скрыт. Чтобы увидеть правки, нажмите на глаз рядом с его названием.";
+  renderCase();
+}
+</script>
+    <script>"use strict";
 const $ = (id) => document.getElementById(id);
 const add = (root, tag, txt = "", cls = "") => {
   const el = document.createElement(tag);
@@ -4667,7 +5688,7 @@ function validate(p, n = board.lamps.length) {
   if (
     !p ||
     (p.piece !== undefined &&
-      ![...pictures, ...scenes, ...trails].some(
+      ![...pictures, ...scenes, ...trails, ...reel].some(
         (item) => item.name === p.piece,
       )) ||
     typeof p.name !== "string" ||
@@ -4688,11 +5709,11 @@ function validate(p, n = board.lamps.length) {
       size: 100,
       angle: 360,
       react: reactions.length - 1,
-      fx: effects.length + routeEffects.length - 1,
+      fx: reelStart + reelEffects.length - 1,
     };
     if (
       !s ||
-      (s.fx >= effects.length &&
+      (isRoute(s.fx) &&
         (!Number.isFinite(s.phase) ||
           s.phase < 0 ||
           s.phase >= 1 ||
@@ -4782,7 +5803,8 @@ function load() {
   current = 0;
   try {
     storageBlocked = false;
-    const saved = readBank(key());
+    const saved =
+      readBank(key()) ?? (housing ? extendBank(model, housing.lamps) : null);
     const obj = JSON.parse(saved);
     if (
       saved !== null &&
@@ -4823,7 +5845,14 @@ const toolsList = ["select", ...brushTools, "base"];
 const source = (i) =>
   tool === "base"
     ? profile().settings[i]
-    : (activeLayer().pixels[i] ?? visible(i, profile().active - 1) ?? brush);
+    : (activeLayer().pixels[i] ?? emptyPixel(i));
+function emptyPixel(i) {
+  // A new layer must not clone the lower layer's mask, blend, route or triggers.
+  const base = profile().settings[i];
+  if (profile().active === 0 && profile().background && base.level > 0)
+    return base;
+  return { ...defaults, fx: 9, react: 0, colors: brush.colors };
+}
 const config = () =>
   brushTools.includes(tool) ? brush : source(selected.values().next().value);
 function refresh() {
@@ -4894,12 +5923,16 @@ function edit(changes, record = true) {
   if (record) checkpoint();
   for (const i of selected) {
     const s = { ...source(i), ...changes };
+    if (
+      s.part === "back" &&
+      s.level === 0 &&
+      changes.level === undefined &&
+      (changes.colors || changes.fx != null)
+    )
+      s.level = defaults.level;
 
     if (tool === "base") profile().settings[i] = s;
-    else {
-      activeLayer().enabled = true;
-      activeLayer().pixels[i] = s;
-    }
+    else activeLayer().pixels[i] = s;
     compile(i);
   }
   sync();
@@ -4922,7 +5955,6 @@ function changeTool(id) {
   select(id === "base" ? all : [...selected]);
 }
 function setPaint(i, s) {
-  if (s) activeLayer().enabled = true;
   activeLayer().pixels[i] = s ? structuredClone(s) : null;
   compile(i);
 }
@@ -4996,6 +6028,7 @@ function setupCanvas() {
     profile().active = 0;
     profile().disabled = [];
     profile().master = 100;
+    delete profile().shell;
     profile().settings = all.map(() => structuredClone(defaults));
     profile().background = false;
     delete profile().piece;
@@ -5038,6 +6071,7 @@ function setupCanvas() {
     };
   }
   for (const [label, list] of [
+    ["Из ролика · RGB", reel],
     ["Маршруты", trails],
     ["Сцены", scenes],
     ["Рисунки", pictures],
@@ -5047,7 +6081,7 @@ function setupCanvas() {
     for (const item of list) group.append(new Option(item.name, item.name));
   }
   $("preset").onchange = (e) => {
-    const item = [...scenes, ...pictures, ...trails].find(
+    const item = [...scenes, ...pictures, ...trails, ...reel].find(
       (p) => p.name === e.target.value,
     );
     if (!item) return;
@@ -5056,10 +6090,10 @@ function setupCanvas() {
     const settings = recipe(board, item);
     profile().stack = [emptyLayer(all.length, item.name)];
     profile().active = 0;
-    profile().disabled = [];
+    profile().disabled = profile().disabled.filter((z) => z !== "Клавиши");
     activeLayer().pixels = settings.map((s) => (s.part === "ink" ? s : null));
     profile().settings = settings.map((s) =>
-      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
+      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 0, part: "back" } : s,
     );
     profile().background = true;
     profile().piece = item.name;
@@ -5094,8 +6128,8 @@ function renderBoard() {
   groups = [];
   const made = model === "68",
     width = 17.35,
-    height = made ? 6.75 : housing ? 7.94 : 7.02,
-    offset = made ? 1.38 : housing ? 1.3 : 0.32;
+    height = made ? 6.75 : 7.94,
+    offset = made ? 1.38 : 1.3;
   root.style.aspectRatio = width + "/" + height;
   function position(el, x, y, w, h) {
     Object.assign(el.style, {
@@ -5134,6 +6168,7 @@ function renderBoard() {
       l.h || h,
     );
   });
+  layoutCase(root, position);
   all = leds.map((_, i) => i);
   $("groups").replaceChildren();
   function group(title, list) {
@@ -5285,7 +6320,9 @@ window.onkeydown = (e) => {
     e.repeat ||
     $("menu").open ||
     $("bindings").open ||
-    e.target.matches("input[type=text],input[type=number],textarea")
+    e.target.matches(
+      "input[type=text],input[type=number],input[type=search],textarea",
+    )
   )
     return;
   if (e.code === "Escape") {
@@ -5386,75 +6423,81 @@ $("pause").onclick = () => {
   $("pause").textContent = paused ? "▶" : "Ⅱ";
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
+function motionChange(i) {
+  return { fx: i, only: false, ...(i >= reelStart ? { colors: fullRGB } : {}) };
+}
 function setupEditor() {
-  effects.forEach((name, i) => {
+  motionIds.forEach((i) => {
+    const name = fxName(i);
     const b = add($("effects"), "button");
     let lines = "";
     for (let j = 0; j < 15; j++) {
-      const h = [
-        12 + 9 * Math.sin(j * 0.52),
-        13 + 10 * Math.cos(j * 0.8),
-        18,
-        4 + 20 * Math.abs(Math.sin(j * 0.5)),
-        23 - Math.abs(j - 7) * 2,
-        3 + 20 * (j / 15) ** 3,
-        4 + 19 * frac(Math.sin(j) * 123),
-        10,
-        16,
-        16,
-        4 + 19 * Math.abs(Math.cos(j * 0.65)),
-        j === 7 ? 24 : 5,
-        5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
-        13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
-        4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
-        5 + 18 * Math.abs(Math.sin(j * 2.9)),
-        14 + 10 * Math.cos((j - 7) * 0.9),
-        6 + 18 * frac(Math.sin(j * 6) * 123),
-        7 + 17 * wave(j / 9) ** 5,
-        5 + 19 * wave(j / 6),
-        5 + 19 * wave(j / 5),
-        4 + 20 * Math.abs(Math.sin(j * 0.26)),
-        5 + (j % 5) * 4,
-        4 + 19 * wave(Math.abs(j - 7) / 9),
-        j % 2 ? 7 : 23,
-        6 + 17 * wave(j / 4) ** 2,
-        7 + 16 * wave(j / 11),
-        6 + 16 * frac(Math.sin(j * 45) * 842),
-        5 + 17 * wave(j / 7),
-        7 + 15 * Math.abs(Math.sin(j * 0.66)),
-      ][i];
-      const hue = [
-        168 + j * 8,
-        254 + j * 5,
-        j * 23,
-        200 + j * 6,
-        315 + j * 3,
-        20 + j * 2,
-        234 + j * 4,
-        160 + j * 2,
-        26 + j * 16,
-        178,
-        180 + j * 4,
-        320,
-        350,
-        189 + j * 8,
-        112 + j * 3,
-        15 + j * 2,
-        273 + j * 4,
-        170 + j * 9,
-        205,
-        248 - j * 4,
-        178 + j * 4,
-        24 + j * 2,
-        300 - j * 6,
-        190 + j * 4,
-        96 + j * 3,
-        348 + j * 2,
-        222 - j * 5,
-        54 + j * 5,
-        j * 23,
-        230 + j * 6,
-      ][i];
+      const h =
+        [
+          12 + 9 * Math.sin(j * 0.52),
+          13 + 10 * Math.cos(j * 0.8),
+          18,
+          4 + 20 * Math.abs(Math.sin(j * 0.5)),
+          23 - Math.abs(j - 7) * 2,
+          3 + 20 * (j / 15) ** 3,
+          4 + 19 * frac(Math.sin(j) * 123),
+          10,
+          16,
+          16,
+          4 + 19 * Math.abs(Math.cos(j * 0.65)),
+          j === 7 ? 24 : 5,
+          5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
+          13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
+          4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
+          5 + 18 * Math.abs(Math.sin(j * 2.9)),
+          14 + 10 * Math.cos((j - 7) * 0.9),
+          6 + 18 * frac(Math.sin(j * 6) * 123),
+          7 + 17 * wave(j / 9) ** 5,
+          5 + 19 * wave(j / 6),
+          5 + 19 * wave(j / 5),
+          4 + 20 * Math.abs(Math.sin(j * 0.26)),
+          5 + (j % 5) * 4,
+          4 + 19 * wave(Math.abs(j - 7) / 9),
+          j % 2 ? 7 : 23,
+          6 + 17 * wave(j / 4) ** 2,
+          7 + 16 * wave(j / 11),
+          6 + 16 * frac(Math.sin(j * 45) * 842),
+          5 + 17 * wave(j / 7),
+          7 + 15 * Math.abs(Math.sin(j * 0.66)),
+        ][i] ?? 5 + 18 * wave(((j - 7) * (i - 35)) / 17) ** 1.5;
+      const hue =
+        [
+          168 + j * 8,
+          254 + j * 5,
+          j * 23,
+          200 + j * 6,
+          315 + j * 3,
+          20 + j * 2,
+          234 + j * 4,
+          160 + j * 2,
+          26 + j * 16,
+          178,
+          180 + j * 4,
+          320,
+          350,
+          189 + j * 8,
+          112 + j * 3,
+          15 + j * 2,
+          273 + j * 4,
+          170 + j * 9,
+          205,
+          248 - j * 4,
+          178 + j * 4,
+          24 + j * 2,
+          300 - j * 6,
+          190 + j * 4,
+          96 + j * 3,
+          348 + j * 2,
+          222 - j * 5,
+          54 + j * 5,
+          j * 23,
+          230 + j * 6,
+        ][i] ?? (j * (i === 38 ? 48 : 24) + i * 13) % 360;
       const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
       lines +=
         '<rect x="' +
@@ -5470,7 +6513,7 @@ function setupEditor() {
     b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
     b.onclick = () => {
       if (i === 9) stopIndex = 0;
-      edit({ fx: i, only: false });
+      edit(motionChange(i));
     };
   });
   $("scheme").add(new Option("Своя палитра", ""));
@@ -5564,13 +6607,13 @@ function sync() {
     [...selected].some((i) => source(i).fx !== s.fx);
   $("effectName").textContent = mixed ? "Несколько эффектов" : fxName(s.fx);
   Array.from($("effects").children).forEach((el, i) =>
-    el.classList.toggle("active", !mixed && i === s.fx),
+    el.classList.toggle("active", !mixed && motionIds[i] === s.fx),
   );
 
   syncLive();
   $("react").value = s.fx === 10 || s.fx === 11 ? s.fx - 9 : s.react;
   $("layers").hidden = tool === "base";
-  $("blend").value = s.blend ?? "normal";
+  $("blend").value = activeLayer().blend ?? s.blend ?? "normal";
   $("opacity").value = s.opacity ?? 100;
   $("alpha").value = (s.opacity ?? 100) + "%";
   $("only").checked = !!s.only;
@@ -5660,14 +6703,22 @@ async function disconnect(error) {
   $("status").classList.remove("live");
   $("status").textContent = "Предпросмотр";
   $("connect").textContent = "Подключить USB";
-  $("hive").disabled = $("model").disabled = $("connect").disabled = false;
+  $("mapOpen").disabled =
+    $("hive").disabled =
+    $("model").disabled =
+    $("connect").disabled =
+      false;
   if (error) message(error.message);
 }
 $("connect").onclick = async () => {
   if (link) return disconnect();
   if (!navigator.hid)
     return message("Откройте файл в настольном Chrome или Edge с WebHID.");
-  $("hive").disabled = $("model").disabled = $("connect").disabled = true;
+  $("mapOpen").disabled =
+    $("hive").disabled =
+    $("model").disabled =
+    $("connect").disabled =
+      true;
   try {
     const devices = await navigator.hid.requestDevice({
       filters: [0x3854, 0x306f].map((vendorId) => ({
@@ -5706,7 +6757,7 @@ $("connect").onclick = async () => {
     if (link) await disconnect(e);
     else message(e.message);
   } finally {
-    $("hive").disabled = $("model").disabled = !!link;
+    $("mapOpen").disabled = $("hive").disabled = $("model").disabled = !!link;
     $("connect").disabled = false;
   }
 };
@@ -5738,24 +6789,17 @@ function frame(now) {
     id = probe();
   for (let i = 0; i < leds.length; i++) {
     const cfg = demoBrush?.s || compiled[i];
+    const l = board.lamps[i];
     let rgb = testing
       ? map[i] === id
         ? [200, 200, 200]
         : [0, 0, 0]
-      : profile().disabled.includes(board.lamps[i].zone)
-        ? [0, 0, 0]
-        : renderPixel(cfg, i);
-    if (!testing && profile().master !== 100)
-      rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
+      : outputRGB(l, i, cfg, hits);
+    if (profile().blackout) rgb = [0, 0, 0];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
-    if (preview?.cfg[i] && !testing) {
-      rgb = profile().disabled.includes(board.lamps[i].zone)
-        ? [0, 0, 0]
-        : renderPixel(preview.cfg[i], i, previewHits);
-      if (profile().master !== 100)
-        rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
-    }
+    if (preview?.cfg[i] && !testing && !profile().blackout)
+      rgb = outputRGB(l, i, preview.cfg[i], previewHits);
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
       leds[i].style.setProperty("--rgb", css);
@@ -5768,6 +6812,7 @@ function frame(now) {
       "--rgb",
       leds[k.ids[Math.floor(k.ids.length / 2)]].rgb,
     );
+  renderCasePreview(previewHits);
   updateStrip(now);
   link?.draw(data);
 }
@@ -5777,6 +6822,7 @@ document.addEventListener("click", (e) => {
 setupCanvas();
 setupEditor();
 setupStudio();
+setupConsole();
 setupLive();
 setupRoutes();
 setupBackups();

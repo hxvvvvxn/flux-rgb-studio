@@ -17,13 +17,15 @@ const {
   scenes,
   trails,
   recipe,
+  reel,
+  reelEffects,
   routeEffects,
   effects,
   reactions,
   composite,
 } = vm.runInNewContext(
   src +
-    "\n;({layout,color,prepare,defaults,shellMap,checksum,packets,compatible,pictures,scenes,trails,recipe,effects,routeEffects,reactions,composite})",
+    "\n;({layout,color,prepare,defaults,shellMap,checksum,packets,compatible,pictures,scenes,trails,recipe,effects,reel,reelEffects,routeEffects,reactions,composite})",
 );
 assert.equal(checksum(Buffer.from("123456789")), 0x29b1);
 for (const [model, n] of [
@@ -34,7 +36,11 @@ for (const [model, n] of [
   const { keys, lamps } = layout(model);
   assert.equal(lamps.length, n);
   assert.equal(new Set(keys.map((k) => k.code)).size, model === "68" ? 68 : 79);
-  for (let fx = 0; fx < effects.length + routeEffects.length; fx++)
+  for (
+    let fx = 0;
+    fx < effects.length + routeEffects.length + reelEffects.length;
+    fx++
+  )
     for (let react = 0; react < reactions.length; react++) {
       const cfg = prepare({ ...defaults, fx, react, phase: 0.23, steps: 23 });
       const frame = lamps.map((lamp, i) =>
@@ -134,10 +140,10 @@ assert(
   ),
 );
 console.log(
-  "Layout, 2376 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 3150 effect combinations, RGB reports, Hive and device filters OK",
 );
 
-assert.equal(reactions.length, 22);
+assert.equal(reactions.length, 25);
 assert.deepEqual(
   composite([20, 40, 60], [60, 80, 100], "normal", 50),
   [40, 60, 80],
@@ -163,7 +169,7 @@ for (let react = 1; react < reactions.length; react++) {
     reactions[react],
   );
 }
-console.log("21 reactive modes and 3 blend modes OK");
+console.log("24 reactive modes and 3 blend modes OK");
 const stroke = { ...key, time: 0, ids: [20], up: null };
 for (const trigger of ["press", "hold", "release"]) {
   const s = prepare({ ...defaults, fx: 9, react: 2, trigger, only: true });
@@ -175,3 +181,29 @@ for (const trigger of ["press", "hold", "release"]) {
   assert(at(0.31));
 }
 console.log("Press, hold and release timing OK");
+assert.equal(reel.length, 11);
+for (const id of ["68", "79", "81"]) {
+  const board = layout(id);
+  const seen = new Set();
+  for (const item of reel) {
+    const cfg = recipe(board, item).map(prepare);
+    const origin = board.lamps[20];
+    const draw = (time, events = []) =>
+      cfg.flatMap((s, i) => color(s, board.lamps[i], i, time, events));
+    const initial = draw(0),
+      event = [{ ...origin, ids: [20], time: 0 }];
+    const frame = draw(0.14, event);
+    if (item.react) {
+      assert(initial.every((v) => v === 0));
+      assert(draw(3, event).every((v) => v === 0));
+    }
+    assert.notDeepEqual(initial, frame);
+    seen.add(JSON.stringify(frame));
+  }
+  assert.equal(seen.size, reel.length);
+  for (const fx of [10, 11]) {
+    const cfg = prepare({ ...defaults, fx });
+    assert(color(cfg, board.lamps[0], 0, 0, []).every((v) => v === 0));
+  }
+}
+console.log("Reel: 33 unique-per-layout motion/press tests and true black OK");

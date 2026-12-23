@@ -9,7 +9,9 @@ function notifyUser(text) {
 }
 function copyKeys() {
   clipboard = [...selected].map((i) =>
-    structuredClone(tool === "base" ? profile().settings[i] : visible(i)),
+    structuredClone(
+      tool === "base" ? profile().settings[i] : activeLayer().pixels[i],
+    ),
   );
   $("pasteKeys").disabled = false;
   notifyUser(
@@ -21,7 +23,7 @@ function applyPixels(ids, styles) {
   const groups = new Map();
   ids.forEach((id, j) => {
     const s = styles[j % styles.length];
-    if (s?.fx >= effects.length) {
+    if (isRoute(s?.fx)) {
       if (!groups.has(s.routeId)) groups.set(s.routeId, crypto.randomUUID());
       setPaint(id, { ...s, routeId: groups.get(s.routeId) });
     } else setPaint(id, s);
@@ -68,7 +70,7 @@ function mirrorKeys() {
   }
   const styles = [...selected].map((i) => {
     const s = structuredClone(
-      tool === "base" ? profile().settings[i] : visible(i),
+      tool === "base" ? profile().settings[i] : activeLayer().pixels[i],
     );
     if (s) {
       s.angle = (540 - s.angle) % 360;
@@ -188,9 +190,10 @@ function renderPath(t) {
     if (mixMode) {
       const base = renderPixel(compiled[i], i);
       rgb = cfg ? composite(base, rgb, cfg.blend, cfg.opacity ?? 100) : base;
-      rgb = profile().disabled.includes(board.lamps[i].zone)
-        ? [0, 0, 0]
-        : rgb.map((v) => Math.round((v * profile().master) / 100));
+      rgb =
+        profile().blackout || profile().disabled.includes(board.lamps[i].zone)
+          ? [0, 0, 0]
+          : rgb.map((v) => Math.round((v * profile().master) / 100));
     }
     pathNodes[i].style.setProperty("--rgb", "rgb(" + rgb.join(",") + ")");
   }
@@ -235,6 +238,7 @@ function openRoute() {
   centerMode(false);
   const root = $("board").cloneNode(true);
   root.id = "routeBoard";
+  root.querySelectorAll(".caseDot").forEach((dot) => dot.remove());
   root.removeAttribute("data-mode");
   root.className = "solid";
   $("pathCanvas").replaceChildren(root);
@@ -267,13 +271,13 @@ function openRoute() {
   root.onlostpointercapture = () => (pathStroke = null);
   const existing = [...selected]
     .map((i) => activeLayer().pixels[i])
-    .filter((s) => s?.fx >= effects.length);
+    .filter((s) => isRoute(s?.fx));
   const same =
     existing.length && existing.every((s) => s.routeId === existing[0].routeId);
   const previous = same
     ? all.filter((i) => {
         const s = activeLayer().pixels[i];
-        return s?.fx >= effects.length && s.routeId === existing[0].routeId;
+        return isRoute(s?.fx) && s.routeId === existing[0].routeId;
       })
     : [];
   pathOriginal = previous;
@@ -372,13 +376,27 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v2.");
-const readBank = (id) =>
-  localStorage.getItem(bankStorage(id)) ?? localStorage.getItem(id);
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v3.");
+function readBank(id) {
+  const saved = localStorage.getItem(bankStorage(id));
+  if (saved !== null || !bankName.test(id)) return saved;
+  const raw =
+    localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v2.")) ??
+    localStorage.getItem(id);
+  if (raw === null) return null;
+  const data = JSON.parse(raw);
+  for (const p of data.profiles) {
+    if (!pictures.some((pic) => pic.name === p.piece)) continue;
+    for (const s of p.settings)
+      if (s.part === "back" && s.level === 5 && s.fx === 9 && s.react === 0)
+        s.level = 0;
+  }
+  return JSON.stringify(data);
+}
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v2\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[23]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&

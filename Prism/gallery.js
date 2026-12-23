@@ -194,6 +194,30 @@ const scenes = [
   style,
 }));
 
+const fullRGB = ["#ff0000", "#00ff00", "#0000ff"];
+const reel = [
+  ["Синий всплеск", 9, 0, 45, 46, 22, ["#002aff", "#00cfff", "#002aff"]],
+  ["Розовая дымка", 9, 0, 52, 55, 22, ["#ea00b0", "#ff28fe", "#8c00ff"]],
+  ["Вспышка фуксии", 9, 0, 36, 45, 23, ["#ff00dc", "#fa22ff", "#9200ff"]],
+  ["Перелив по рядам", 36, 90, 54, 39],
+  ["Призма по диагонали", 36, 28, 58, 33],
+  ["Цветовые кольца", 37, 0, 49, 32],
+  ["Два солнца", 38, 0, 45, 21],
+  ["Радужный вихрь", 39, 15, 53, 47],
+  ["Кристаллы", 40, 0, 42, 18],
+  ["Шёлковая волна", 41, 20, 45, 44],
+  ["Радужный импульс", 9, 0, 45, 30, 24],
+].map(([name, fx, angle, speed, size, react = 0, colors = fullRGB]) => ({
+  name,
+  fx,
+  angle,
+  speed,
+  size,
+  react,
+  colors,
+  reel: true,
+}));
+
 function artPixels(board, rows) {
   const pixels = new Map();
   // Project each lit dot onto a physical LED. Sampling the other way
@@ -241,7 +265,7 @@ function recipe(board, item) {
         return {
           ...base,
           fx: edge ? 1 : 9,
-          level: edge ? 26 : 5,
+          level: edge ? 26 : 0,
           react: edge ? 1 : 0,
           speed: 30,
           part: edge ? "edge" : "back",
@@ -257,6 +281,8 @@ function recipe(board, item) {
     }
     const { angle, speed, size, react } = item;
     const s = { ...base, angle, speed, size, react };
+    if (item.reel)
+      return { ...s, only: !!react, level: 100, part: edge ? "edge" : "back" };
     if (edge) return { ...s, fx: item.rim, angle: 0, level: 66, part: "edge" };
     const code = codes[i];
     const action = /^Key[WASD]$|^Arrow/.test(code);

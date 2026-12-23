@@ -53,8 +53,26 @@ const routeEffects = [
   "Перелив",
   "Импульс",
 ];
+// IDs 30–35 are reserved for ordered paths in existing profiles.
+const isRoute = (id) =>
+  id >= effects.length && id < effects.length + routeEffects.length;
+const reelEffects = [
+  "Призма RGB",
+  "Круги RGB",
+  "Двойной ток",
+  "Вертушка",
+  "Калейдоскоп",
+  "Шёлк",
+];
+const reelStart = effects.length + routeEffects.length;
+const motionIds = [
+  ...effects.keys(),
+  ...reelEffects.map((_, i) => reelStart + i),
+];
 function fxName(i) {
-  return effects[i] ?? routeEffects[i - effects.length];
+  return (
+    effects[i] ?? routeEffects[i - effects.length] ?? reelEffects[i - reelStart]
+  );
 }
 const reactions = [
   "Без реакции",
@@ -79,6 +97,9 @@ const reactions = [
   "Лепестки",
   "Шлейф",
   "Разлом",
+  "Всплеск",
+  "Заливка",
+  "Хрома",
 ];
 const defaults = {
   fx: 0,
@@ -236,6 +257,11 @@ function prepare(s) {
     ),
   };
 }
+// Interpolate through all six saturated RGB sectors, including the wrap at red.
+function spectrum(phase) {
+  const h = frac(phase) * 6;
+  return [0, 4, 2].map((n) => 255 * clamp(Math.abs(((h + n) % 6) - 3) - 1));
+}
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
@@ -249,6 +275,41 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 36: // plane wave
+    case 37: // concentric rings
+    case 38: // two separated emitters
+    case 39: // polar spiral
+    case 40: // drifting mosaic
+    case 41: {
+      // folded waves
+      const r = dist * k,
+        a = Math.atan2(v, u) / (2 * Math.PI);
+      if (s.fx === 37) f = r - t;
+      if (s.fx === 38) f = Math.hypot(Math.abs(u) - 4 * k, v) - t;
+      if (s.fx === 39) f = a + r * 0.62 - t;
+      if (s.fx === 40)
+        f =
+          0.16 * Math.sin(u * 18 + t * 5) +
+          0.14 * Math.cos(v * 17 - t * 4) +
+          0.11 * Math.sin((u + v) * 24 + t * 2) +
+          0.62 -
+          t * 0.18;
+      if (s.fx === 41)
+        f =
+          u +
+          0.24 * Math.sin(v * 6 + t * 3) +
+          0.14 * Math.cos(u * 5 - t * 4) -
+          t;
+      // The three editable swatches are anchors at red, green and blue.
+      const weights = spectrum(f);
+      rgb = [0, 1, 2].map((c) =>
+        Math.min(
+          255,
+          s.rgb.reduce((sum, stop, i) => sum + (stop[c] * weights[i]) / 255, 0),
+        ),
+      );
+      break;
+    }
     case 30:
     case 31:
     case 32:
@@ -265,28 +326,26 @@ function color(s, l, id, seconds, hits) {
       const tail = (d) => Math.pow(clamp(1 - d / width), 1.7);
       f = position - phase * 0.22;
       if (s.fx === 30) {
-        g = 0.02 + 0.98 * tail(lag);
+        g = tail(lag);
         f = (lag / width) * 0.7;
       }
       if (s.fx === 31) {
         const h = wave(phase + 0.25) * (1 - 1 / (s.steps || 64));
-        g = 0.025 + 0.975 * tail(Math.abs(position - h));
+        g = tail(Math.abs(position - h));
         f = h * 0.66;
       }
       if (s.fx === 32) {
         const left = tail(lag),
           right = tail(frac(phase + position));
-        g = 0.025 + 0.975 * Math.max(left, right);
+        g = Math.max(left, right);
         f = left > right ? 0.04 : 0.67;
       }
       if (s.fx === 33) {
         g =
-          0.04 +
-          0.96 *
-            wave(
-              lag * Math.min(4, Math.max(1, Math.floor((s.steps || 64) / 3))),
-            ) **
-              (2 + width * 6);
+          wave(
+            lag * Math.min(4, Math.max(1, Math.floor((s.steps || 64) / 3))),
+          ) **
+          (2 + width * 6);
         f = Math.floor(position * 8) / 8 - phase;
       }
       if (s.fx === 34) {
@@ -295,7 +354,7 @@ function color(s, l, id, seconds, hits) {
       }
       if (s.fx === 35) {
         const pulse = frac(phase - Math.abs(position - 0.5) * 1.8);
-        g = 0.03 + 0.97 * tail(pulse);
+        g = tail(pulse);
         f = pulse;
       }
       break;
@@ -321,19 +380,19 @@ function color(s, l, id, seconds, hits) {
       break;
     case 4:
       f = t * 0.5;
-      g = 0.04 + 0.96 * wave(t);
+      g = wave(t);
       break;
     case 5:
-      g = 0.04 + 0.96 * Math.pow(frac(f), 5);
+      g = Math.pow(frac(f), 5);
       f = t;
       break;
     case 6:
       f = seed + t * 0.2;
-      g = 0.055 + 0.945 * wave(seed + t * (0.4 + seed)) ** (3 + s.size * 0.2);
+      g = wave(seed + t * (0.4 + seed)) ** (3 + s.size * 0.2);
       break;
     case 7:
       f = frac(v - t * 1.6 + Math.sin(Math.floor(u * 12) * 78) * 123);
-      g = 0.035 + 0.965 * (1 - f) ** 5;
+      g = (1 - f) ** 5;
       break;
     case 8:
       f = u;
@@ -420,7 +479,7 @@ function color(s, l, id, seconds, hits) {
     }
     case 21: {
       const d = Math.hypot(u - Math.sin(t * 4) * 0.36, v);
-      g = 0.04 + 0.96 * Math.exp(-Math.abs(d - 0.25) * 16);
+      g = Math.exp(-Math.abs(d - 0.25) * 16);
       f = d + t * 0.3;
       break;
     }
@@ -459,7 +518,7 @@ function color(s, l, id, seconds, hits) {
     }
     case 27: {
       const sparkle = wave(seed * 7 + (0.35 + seed) * t);
-      g = 0.035 + 0.965 * sparkle ** (16 + s.size * 0.35);
+      g = sparkle ** (16 + s.size * 0.35);
       f = seed;
       break;
     }
@@ -474,7 +533,7 @@ function color(s, l, id, seconds, hits) {
     }
     case 10:
     case 11:
-      g = 0.025;
+      g = 0;
       f = 0;
       break;
   }
@@ -613,6 +672,20 @@ function color(s, l, id, seconds, hits) {
           clamp(1 + age * 15 - Math.abs(dx)) *
           fade;
         tint = mix(s.rgb[1], [255, 255, 255], wave(dx * 0.32 - age * 3));
+      }
+      if (mode === 22) {
+        const radius = (0.8 + s.size / 23) * (0.5 + clamp(age * 4));
+        a = clamp(1 - age / 0.85) ** 1.6 * Math.exp(-((d / radius) ** 2));
+        tint = mix(s.rgb[0], s.rgb[1], clamp(1 - d / radius));
+      }
+      if (mode === 23) {
+        // Fast full-board flash followed by a short plateau and a clean fade.
+        a = clamp(1.1 + age * 18 - d * 0.08) * clamp((0.93 - age) * 2.1);
+        tint = s.rgb[0];
+      }
+      if (mode === 24) {
+        a = clamp(1 - age / 1.35) * Math.exp(-((d - age * 11) ** 2) * k * 6);
+        tint = spectrum(d * k - age * 1.25);
       }
       if (a > 0.005) {
         const fallback =

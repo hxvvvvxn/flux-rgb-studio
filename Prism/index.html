@@ -14,7 +14,7 @@
           height="34"
           viewBox="0 0 36 34"
           fill="none"
-          stroke="#ffcf59"
+          stroke="#ff925f"
           stroke-width="3.5"
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
@@ -33,6 +33,15 @@
         <button id="files" title="Импорт и экспорт">•••</button>
 
         <div class="divider"></div>
+        <button
+          id="lighting"
+          role="switch"
+          aria-label="Подсветка"
+          title="Отключить все доступные LED без потери настроек"
+        >
+          <svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg
+          ><span></span>
+        </button>
         <span id="status">Предпросмотр</span>
         <button id="connect" class="primary">Подключить USB</button>
       </div>
@@ -45,6 +54,14 @@
           Назначить
         </button>
         <div class="push"></div>
+        <button id="catalogOpen" aria-expanded="false">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="2" />
+            <rect x="14" y="3" width="7" height="7" rx="2" />
+            <rect x="3" y="14" width="7" height="7" rx="2" />
+            <rect x="14" y="14" width="7" height="7" rx="2" /></svg
+          >Коллекция
+        </button>
         <button id="play" aria-pressed="false">
           <svg viewBox="0 0 24 24">
             <path
@@ -58,6 +75,23 @@
           >Фокус
         </button>
       </div>
+      <section id="catalog" hidden>
+        <div class="line">
+          <div id="categories" class="line"></div>
+          <div class="push"></div>
+          <input
+            id="query"
+            type="search"
+            aria-label="Найти пресет"
+            placeholder="Найти пресет"
+          /><button id="catalogClose" aria-label="Закрыть коллекцию">×</button>
+        </div>
+        <div id="choices"></div>
+        <small
+          >Наведите для примерки. Нажатие заменит полотно в профиле · Ctrl+Z
+          отменяет.</small
+        >
+      </section>
       <div class="work">
         <aside>
           <div class="line">
@@ -93,6 +127,23 @@
               </svg></button
             ><button id="deleteLayer" title="Удалить слой">−</button>
           </div>
+          <div id="layerLevel">
+            <label for="layerOpacity">Весь слой</label
+            ><output id="layerVal"></output
+            ><input
+              type="range"
+              min="0"
+              max="100"
+              id="layerOpacity"
+              aria-label="Непрозрачность слоя"
+            />
+            <select id="layerBlend" aria-label="Наложение всего слоя">
+              <option value="">По настройкам LED</option>
+              <option value="normal">Обычное</option>
+              <option value="screen">Свечение</option>
+              <option value="add">Сложение</option>
+            </select>
+          </div>
           <div class="railBottom">
             <div class="line">
               <h3>Зоны</h3>
@@ -100,6 +151,9 @@
               <small id="count"></small>
             </div>
             <div id="zones"></div>
+            <button id="caseOpen" aria-expanded="false">
+              <span>Корпус</span><small></small> <span>›</span>
+            </button>
             <div class="master">
               <label for="master">Общая яркость</label
               ><output id="masterVal"></output>
@@ -176,6 +230,34 @@
             <button id="restart">Сброс</button>
           </div>
           <div class="canvas"><div id="board" class="solid"></div></div>
+          <div id="casePanel" hidden>
+            <div class="line">
+              <h2>Подсветка корпуса</h2>
+              <small id="caseStatus"></small>
+              <div class="push"></div>
+              <button
+                id="matchSides"
+                title="Скопировать настройки левой стороны направо"
+              >
+                Слева → вправо</button
+              ><button id="caseReset">По слоям</button
+              ><button id="caseClose" aria-label="Закрыть корпус">×</button>
+            </div>
+            <div id="caseRows"></div>
+            <div id="caseHelp">
+              <p>
+                Для управления корпусом по USB откройте клавиатуру в настольном
+                Hive и закройте Hive. Нажмите «Карта Hive» и выберите JSON своей
+                клавиатуры в этой папке.
+              </p>
+              <div class="line">
+                <code id="cachePath"
+                  >%APPDATA%\MelGeek\mghive\default\lampInfoCache</code
+                ><button id="copyPath">Копировать путь</button
+                ><button id="mapOpen">Карта Hive</button>
+              </div>
+            </div>
+          </div>
 
           <div class="line strip">
             <div id="groups" class="line"></div>
@@ -184,6 +266,12 @@
           </div>
           <div class="line paintbar">
             <span id="brushDot"></span><span id="target"></span>
+            <button
+              id="darken"
+              title="Чёрная заливка выделения на активном слое"
+            >
+              Погасить
+            </button>
             <button id="fill">Залить</button>
             <div class="line" id="clipboard">
               <button
@@ -264,8 +352,8 @@
           <div class="line">
             <div id="fxTabs" class="line">
               <button class="active" id="motionTab">
-                Эффекты <small>30</small></button
-              ><button id="reactionTab">Отклик <small>21</small></button>
+                Эффекты <small>36</small></button
+              ><button id="reactionTab">Отклик <small>24</small></button>
             </div>
             <div class="push"></div>
             <span id="effectName"></span>
@@ -318,7 +406,7 @@
           <div id="sliders"></div>
           <div id="directions" class="line"></div>
           <div class="line" id="layers">
-            <label for="blend">Наложение</label
+            <label for="blend">Выделение</label
             ><select id="blend">
               <option value="normal">Обычное</option>
               <option value="screen">Свечение</option>
@@ -327,7 +415,7 @@
             <div class="push"></div>
             <input
               id="opacity"
-              aria-label="Непрозрачность"
+              aria-label="Непрозрачность выделения"
               type="range"
               min="0"
               max="100"
@@ -356,7 +444,7 @@
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.6 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.7 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -449,6 +537,7 @@
     <script src="studio.js"></script>
     <script src="live.js"></script>
     <script src="workspace.js"></script>
+    <script src="console.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

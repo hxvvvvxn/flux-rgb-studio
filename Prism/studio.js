@@ -12,7 +12,7 @@ function upgrade(p, n) {
       p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
       p.settings = p.settings.map((s) =>
         s?.part === "ink"
-          ? { ...s, fx: 9, react: 0, level: 5, part: "back" }
+          ? { ...s, fx: 9, react: 0, level: 0, part: "back" }
           : s,
       );
       p.background = true;
@@ -24,6 +24,8 @@ function upgrade(p, n) {
     p.active = 0;
   }
   if (
+    (p.blackout !== undefined && typeof p.blackout !== "boolean") ||
+    !validCase(p.shell) ||
     !Array.isArray(p.stack) ||
     !p.stack.length ||
     p.stack.length > limitLayers ||
@@ -43,6 +45,9 @@ function upgrade(p, n) {
         typeof l.name === "string" &&
         l.name.length <= 40 &&
         typeof l.enabled === "boolean" &&
+        (l.blend === undefined ||
+          ["normal", "screen", "add"].includes(l.blend)) &&
+        (l.opacity === undefined || percent(l.opacity)) &&
         Array.isArray(l.pixels) &&
         l.pixels.length === n,
     )
@@ -57,7 +62,13 @@ function visible(i, top = profile().stack.length - 1) {
   const p = profile();
   for (let j = top; j >= 0; j--) {
     const layer = p.stack[j];
-    if (layer.enabled && layer.pixels[i]) return layer.pixels[i];
+    if (
+      layer.enabled &&
+      layer.opacity !== 0 &&
+      layer.pixels[i]?.opacity !== 0 &&
+      layer.pixels[i]
+    )
+      return layer.pixels[i];
   }
   return p.background ? p.settings[i] : null;
 }
@@ -72,11 +83,14 @@ function composeAt(i, override = null, onBase = false) {
   for (const layer of p.stack) {
     const editing = override && !onBase && layer === p.stack[p.active];
     const s = editing ? override : layer.pixels[i];
-    if ((!layer.enabled && !editing) || !s) continue;
+    if (!layer.enabled || !s || layer.opacity === 0 || s.opacity === 0)
+      continue;
     const next = prepare(s);
+    next.blend = layer.blend ?? s.blend;
+    next.opacity = ((layer.opacity ?? 100) * (s.opacity ?? 100)) / 100;
     if (
       cfg &&
-      ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
+      (next.opacity < 100 || next.blend === "screen" || next.blend === "add")
     )
       next.under = cfg;
     cfg = next;
@@ -190,6 +204,7 @@ function setupStudio() {
   initPicker();
 }
 function renderRail() {
+  renderConsole();
   const p = profile();
   $("master").value = p.master;
   $("masterVal").value = p.master + "%";
@@ -216,6 +231,7 @@ function renderRail() {
     stack.replaceChildren();
     p.stack.forEach((layer, i) => {
       const r = add(stack, "div", "", "layerRow");
+      r.classList.toggle("muted", !layer.enabled);
       r.classList.toggle("picked", tool !== "base" && p.active === i);
       const b = add(r, "button", "", "layerName");
       const sw = add(b, "i");

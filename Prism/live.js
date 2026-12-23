@@ -215,9 +215,7 @@ function tryMode(b, id, isReaction) {
       const cfg = [];
       for (const i of mask) {
         const s = brushTools.includes(tool) ? brush : source(i);
-        const change = isReaction
-          ? reactChange(s, id)
-          : { fx: id, only: false };
+        const change = isReaction ? reactChange(s, id) : motionChange(id);
         cfg[i] = brushTools.includes(tool)
           ? prepare({ ...s, ...change })
           : composeAt(i, { ...s, ...change }, tool === "base");
@@ -237,7 +235,7 @@ function tryMode(b, id, isReaction) {
         example: isReaction || id === 10 || id === 11,
       };
       $("tryName").textContent =
-        "Проба · " + (isReaction ? reactions[id] : effects[id]);
+        "Проба · " + (isReaction ? reactions[id] : fxName(id));
       $("audition").classList.add("trying");
     }, 170);
   };
@@ -353,7 +351,7 @@ function setupLive() {
   $("decay").onchange = () => (adjusting = false);
   for (let i = 0; i < 32; i++) add($("trace"), "i");
   for (const [i, b] of [...$("effects").children].entries())
-    tryMode(b, i, false);
+    tryMode(b, motionIds[i], false);
   for (let i = 1; i < reactions.length; i++) {
     const btn = add($("reactGrid"), "button");
     const icon = add(btn, "div", "", "spark");
