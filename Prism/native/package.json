@@ -1,0 +1,7 @@
+{
+  "name": "prism-rgb-studio",
+  "productName": "PRISM RGB Studio",
+  "version": "0.9.0",
+  "main": "main.cjs",
+  "private": true
+}

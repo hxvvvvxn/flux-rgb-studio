@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 0.8</title>
+    <title>PRISM Studio · 0.9</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="desktop.css" />
+    <link rel="stylesheet" href="pro.css" />
   </head>
   <body>
     <header>
@@ -33,6 +34,15 @@
           <option value="81">Centauri80 · 3 LED пробела</option>
         </select>
         <div class="push"></div>
+        <button id="studioOpen" title="Студия · синхронизация, темы и игры">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11" />
+            <circle cx="11" cy="6" r="2" />
+            <circle cx="17" cy="12" r="2" />
+            <circle cx="8" cy="18" r="2" /></svg
+          ><span>Студия</span>
+        </button>
+        <button id="stopLive" hidden>Стоп</button>
         <button
           id="find"
           title="Поиск действий, эффектов и пресетов · Ctrl + K"
@@ -106,7 +116,12 @@
             ><button id="background" title="Показать или скрыть фон"></button>
           </div>
           <div id="layerActions" class="line layerOps">
-            <button id="raise" title="Выше">↑</button
+            <button
+              id="layerOptions"
+              title="Свойства слоя · маска, соло, блокировка, группа"
+            >
+              •••</button
+            ><button id="raise" title="Выше">↑</button
             ><button id="lower" title="Ниже">↓</button
             ><button id="rename" title="Переименовать">Имя</button
             ><button id="copyLayer" title="Дублировать">
@@ -181,6 +196,27 @@
                 <button id="select" title="Выделить клавиши">
                   <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
                   >Выбор
+                </button>
+                <button id="box" title="Выделить рамкой" aria-label="Рамка">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="16"
+                      stroke-dasharray="4 2"
+                    />
+                  </svg>
+                </button>
+                <button
+                  id="reflect"
+                  title="Зеркальная кисть и ластик"
+                  aria-label="Зеркальная кисть"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 2v20M3 18l6-12v12zM21 18 15 6v12z" />
+                  </svg>
                 </button>
                 <button id="brush" title="Рисовать цветом или эффектом">
                   <svg viewBox="0 0 24 24">
@@ -344,8 +380,9 @@
                 </button>
 
                 <button class="active" id="motionTab">
-                  Эффекты <small>36</small></button
-                ><button id="reactionTab">Отклик <small>24</small></button>
+                  Эффекты <small>40</small></button
+                ><button id="reactionTab">Отклик <small>27</small></button
+                ><button id="timeOpen">Таймлайн</button>
               </div>
               <div class="push"></div>
               <label
@@ -375,6 +412,43 @@
               <small
                 >Наведите для примерки. Нажатие заменит полотно в профиле ·
                 Ctrl+Z отменяет.</small
+              >
+            </section>
+            <section id="timeline" hidden>
+              <div class="line">
+                <button class="primary" id="capture">＋ Кадр</button
+                ><button id="replaceFrame">Обновить</button>
+                <button id="clipPlay">Пуск</button
+                ><button id="clipStop">Стоп</button>
+                <label><input type="checkbox" id="fadeFrames" />Плавно</label>
+                <div class="push"></div>
+                <button id="gifOpen">Импорт GIF</button
+                ><input id="gif" type="file" accept="image/gif" hidden />
+              </div>
+              <div id="frames"></div>
+              <div class="line">
+                <button id="earlier" title="Раньше">←</button
+                ><button id="later" title="Позже">→</button>
+                <button id="cloneFrame">Копия</button
+                ><button id="delFrame">Удалить</button>
+                <label
+                  >Длина
+                  <input
+                    id="duration"
+                    aria-label="Длительность кадра"
+                    type="number"
+                    value="500"
+                    min="32"
+                    max="30000"
+                  />
+                  мс</label
+                >
+                <div class="push"></div>
+                <small id="clipInfo"></small>
+              </div>
+              <small
+                >«Кадр» запоминает цвета слоёв. Выберите кадр для просмотра.
+                «Стоп» вернёт свет слоёв.</small
               >
             </section>
             <div id="effects"></div>
@@ -525,7 +599,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 0.8</small>
+        ><small>PRISM · 0.9</small>
       </div>
     </main>
     <dialog id="naming">
@@ -653,6 +727,99 @@
       <p id="info"></p>
       <form method="dialog"><button>Закрыть</button></form>
     </dialog>
+    <div id="marquee" hidden></div>
+    <dialog id="layerDialog" class="pro">
+      <div class="line">
+        <h2 id="layerTitle"></h2>
+        <div class="push"></div>
+        <button data-close>Готово</button>
+      </div>
+      <div class="line">
+        <button id="lock">Блокировка</button><button id="solo">Соло</button
+        ><button id="revLayer">Реверс</button>
+      </div>
+      <label
+        >Скорость слоя
+        <input type="range" min="0" max="200" step="5" id="rate" /><output
+          id="rateVal"
+        ></output
+      ></label>
+      <label
+        >Поворот
+        <input type="range" min="0" max="360" step="15" id="rotation" /><output
+          id="rotationVal"
+        ></output
+      ></label>
+      <h3 id="maskTitle">Маска</h3>
+      <div class="line">
+        <button id="mask">Только выделенные</button
+        ><button id="unmask">Снять маску</button>
+      </div>
+      <small>Маска скрывает часть слоя и сохраняет все мазки.</small>
+      <h3>Группа</h3>
+      <div class="line">
+        <input
+          type="text"
+          list="groupsList"
+          id="groupName"
+          placeholder="Имя группы"
+          maxlength="24"
+        /><datalist id="groupsList"></datalist
+        ><button id="joinGroup">Применить</button
+        ><button id="toggleGroup">Скрыть</button>
+      </div>
+      <small
+        >Задайте слоям одно имя группы. Очистите поле, чтобы выйти из
+        неё.</small
+      >
+    </dialog>
+    <dialog id="studioDialog" class="pro">
+      <div class="line">
+        <h2>Студия</h2>
+        <div class="push"></div>
+        <button id="tray" hidden>В трей</button
+        ><button data-close>Готово</button>
+      </div>
+      <div class="line" id="themes">
+        <button data-theme="graphite">Graphite</button
+        ><button data-theme="ivory">Ivory</button
+        ><button data-theme="titanium">Titanium</button>
+      </div>
+      <h3>Синхронизация RGB</h3>
+      <div class="line">
+        <button id="audioInput">Музыка</button
+        ><button id="screenInput">Ambilight</button
+        ><button id="endLive">Остановить</button>
+      </div>
+      <small id="liveInfo" role="status"
+        >Анализ на этом ПК без записи. Для музыки разрешите передачу системного
+        звука.</small
+      >
+      <label
+        ><input type="checkbox" id="syncCase" />Включать зоны корпуса в
+        синхронизацию и таймлайн</label
+      >
+      <div id="gamePanel" hidden>
+        <h3>Профили приложений</h3>
+        <label
+          ><input type="checkbox" id="autoGames" />Переключать профиль по имени
+          активного EXE</label
+        >
+        <div class="line">
+          <input
+            id="gameName"
+            type="text"
+            maxlength="96"
+            placeholder="Например, cs2.exe"
+          /><button id="bindGame">Привязать к профилю</button>
+        </div>
+        <div id="rules"></div>
+        <small id="gameInfo"
+          >Правила привязаны к текущей раскладке. При выходе из игры вернётся
+          исходный профиль.</small
+        >
+      </div>
+    </dialog>
     <script src="engine.js"></script>
     <script src="gallery.js"></script>
     <script src="hid.js"></script>
@@ -661,6 +828,7 @@
     <script src="workspace.js"></script>
     <script src="console.js"></script>
     <script src="desktop.js"></script>
+    <script src="pro.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

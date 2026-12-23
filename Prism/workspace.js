@@ -19,6 +19,7 @@ function copyKeys() {
   );
 }
 function applyPixels(ids, styles) {
+  if (locked()) return;
   checkpoint();
   const groups = new Map();
   ids.forEach((id, j) => {
@@ -37,7 +38,7 @@ function pasteKeys() {
   applyPixels([...selected], clipboard);
   notifyUser("Вставлено LED · " + selected.size);
 }
-function mirrorKeys() {
+function mirrorMap() {
   const rows = new Map();
   for (const i of all) {
     const l = board.lamps[i];
@@ -68,6 +69,10 @@ function mirrorKeys() {
       ids.forEach((i, j) => (mirror[i] = ids[ids.length - 1 - j]));
     }
   }
+  return mirror;
+}
+function mirrorKeys() {
+  const mirror = mirrorMap();
   const styles = [...selected].map((i) => {
     const s = structuredClone(
       tool === "base" ? profile().settings[i] : activeLayer().pixels[i],
@@ -304,6 +309,8 @@ function openRoute() {
   pathFrame = requestAnimationFrame(renderPath);
 }
 function commitRoute(newLayer) {
+  if (!newLayer && locked()) return;
+  soloLayer = null;
   if (route.length < 2 || (newLayer && profile().stack.length >= limitLayers))
     return;
   checkpoint();
@@ -376,10 +383,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v4.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v5.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v4 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v4."));
+  if (v4 !== null) return v4;
   const v3 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v3."));
   if (v3 !== null) return v3;
   const raw =
@@ -398,7 +407,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v[234]\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[2345]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&

@@ -51,6 +51,7 @@ function extendBank(id, extra) {
       p.map.push(i);
       p.settings.push(structuredClone(settings?.[i] ?? p.settings[0]));
       for (const layer of p.stack) layer.pixels.push(null);
+      for (const f of p.clip?.frames || []) f.rgb += "000000";
     }
   }
   return JSON.stringify(bank);
@@ -101,10 +102,13 @@ function outputRGB(l, i, cfg, events) {
   const zone = caseStyles[caseZones.indexOf(l.zone)];
   if (zone?.mode === "off") return [0, 0, 0];
   const separate = zone && zone.mode !== "layers";
-  const rgb = separate
-    ? color(zone, l, i, clock, events)
-    : renderPixel(cfg, i, events);
-  const scale = (p.master * (zone && !separate ? zone.level : 100)) / 10000;
+  const external =
+    board.lamps[i] === l && (!separate || p.syncCase) && sequenceRGB?.[i];
+  const rgb =
+    external ||
+    (separate ? color(zone, l, i, clock, events) : renderPixel(cfg, i, events));
+  const scale =
+    (p.master * (zone && (!separate || external) ? zone.level : 100)) / 10000;
   return scale === 1 ? rgb : rgb.map((v) => Math.round(v * scale));
 }
 function renderCasePreview(previewHits) {
@@ -254,6 +258,8 @@ function setupCatalog() {
     ["Рисунки", pictures],
     ["Маршруты", trails],
   ];
+  const stock = categories.flatMap((c) => c[1]);
+  categories.push(["★", []], ["Недавние", []]);
   let category = 0;
   function show(on) {
     endPreview();
@@ -263,14 +269,24 @@ function setupCatalog() {
   }
   function draw() {
     endPreview();
+    const favorites = readNames("stars");
+    for (const [idx, names] of [
+      [4, favorites],
+      [5, readNames("history")],
+    ]) {
+      const list = names
+        .map((n) => stock.find((item) => item.name === n))
+        .filter(Boolean);
+      categories[idx][1] = list;
+      $("categories").children[idx].textContent =
+        categories[idx][0] + " · " + list.length;
+    }
     const q = $("query").value.trim().toLowerCase();
     [...$("categories").children].forEach((btn, i) =>
       btn.classList.toggle("active", !q && category === i),
     );
     const list = q
-      ? categories
-          .flatMap((c) => c[1])
-          .filter((item) => item.name.toLowerCase().includes(q))
+      ? stock.filter((item) => item.name.toLowerCase().includes(q))
       : categories[category][1];
     const root = $("choices");
     root.replaceChildren();
@@ -279,6 +295,27 @@ function setupCatalog() {
       const btn = add(root, "button");
       const strip = add(btn, "i");
       catalogShape(btn, item);
+      const star = add(
+        btn,
+        "b",
+        favorites.includes(item.name) ? "★" : "☆",
+        "star",
+      );
+      star.title = "Избранное";
+      star.tabIndex = 0;
+      star.setAttribute("role", "button");
+      star.setAttribute("aria-label", "Избранное · " + item.name);
+      star.onclick = (e) => {
+        e.stopPropagation();
+        toggleStar(item.name);
+        draw();
+      };
+      star.onkeydown = (e) => {
+        if (["Enter", " "].includes(e.key)) {
+          e.preventDefault();
+          star.click();
+        }
+      };
       strip.style.background =
         "linear-gradient(100deg," +
         (item.fx >= reelStart

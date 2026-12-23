@@ -63,6 +63,10 @@ const reelEffects = [
   "Вертушка",
   "Калейдоскоп",
   "Шёлк",
+  "Чёрная дыра",
+  "Жидкий RGB",
+  "Гроза",
+  "Кибердождь",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -100,6 +104,9 @@ const reactions = [
   "Всплеск",
   "Заливка",
   "Хрома",
+  "Гравитация",
+  "Ударная волна",
+  "Тепловая карта",
 ];
 const defaults = {
   fx: 0,
@@ -275,6 +282,52 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 42: {
+      const r = dist * k,
+        a = Math.atan2(v, u) / Math.PI;
+      f = a + Math.log(0.05 + r) * 0.67 + t;
+      g =
+        clamp((r - 0.075) * 19) *
+        (0.15 + 0.85 * wave(f * 2) ** 2) *
+        Math.exp(-Math.abs(r - 0.18) * 3.2);
+      break;
+    }
+    case 43: {
+      const bend = Math.sin(v * 9 + t * 3) + Math.cos(u * 6 - t * 2);
+      f =
+        0.5 +
+        0.24 * Math.cos(8 * u + bend + 2 * t) +
+        0.26 * Math.sin(10 * v - bend + t * 3);
+      g = 0.65 + 0.35 * wave(bend + f);
+      break;
+    }
+    case 44: {
+      const tick = Math.floor(t * 2),
+        phase = frac(t * 2);
+      const bolt =
+        u -
+        (frac(Math.sin(tick * 19 + 3) * 443) - 0.5) * 12 * k -
+        0.055 * Math.sin(26 * v + tick);
+      const flash =
+        Math.exp(-phase * 15) + 0.7 * Math.exp(-Math.abs(phase - 0.26) * 40);
+      f = v + 0.05 * t;
+      rgb = mix(
+        s.rgb[0],
+        mix(s.rgb[1], s.rgb[2], Math.exp(-Math.abs(bolt) * 18)),
+        clamp(flash * (0.24 + 2 * Math.exp(-Math.abs(bolt) * 12))),
+      );
+      g = 0.62 + 0.38 * wave(u + t * 0.25);
+      break;
+    }
+    case 45: {
+      const col = Math.floor((u / k + 0.2) * 1.05),
+        delay = frac(Math.sin(col * 51) * 435);
+      const trail = frac(t * (1 + delay) - v * 1.65 + delay);
+      f = delay * 0.5 + trail;
+      rgb = mix(palette(s.rgb, f), s.rgb[2], clamp(1 - trail * 17));
+      g = Math.exp(-trail * 5.6);
+      break;
+    }
     case 36: // plane wave
     case 37: // concentric rings
     case 38: // two separated emitters
@@ -686,6 +739,30 @@ function color(s, l, id, seconds, hits) {
       if (mode === 24) {
         a = clamp(1 - age / 1.35) * Math.exp(-((d - age * 11) ** 2) * k * 6);
         tint = spectrum(d * k - age * 1.25);
+      }
+      if (mode === 25) {
+        const r = Math.max(0, 6 - age * 7);
+        a =
+          clamp(
+            Math.exp(-((d - r) ** 2) * 1.4) *
+              (0.4 + 0.6 * wave(angle / Math.PI + age)) +
+              Math.exp(-d * 4 - age * 3),
+          ) * fade;
+        tint = palette(s.rgb, age + angle / (2 * Math.PI));
+      }
+      if (mode === 26) {
+        const front = d - age * 13;
+        a =
+          clamp(
+            Math.exp(-front * front * 1.7) +
+              0.5 * Math.exp(-((front + 2) ** 2) * 2),
+          ) * fade;
+        tint = mix(s.rgb[0], s.rgb[2], clamp(0.65 + front * 0.5));
+      }
+      if (mode === 27 && h.ids.includes(id)) {
+        heat += Math.exp(-age * 0.6);
+        a = clamp(heat);
+        tint = mix([30, 140, 255], [255, 50, 12], clamp((heat - 0.75) / 2.25));
       }
       if (a > 0.005) {
         const fallback =

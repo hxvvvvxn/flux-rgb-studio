@@ -225,7 +225,7 @@ let tool = "select",
   redoStack = [];
 let demoBrush = null;
 const brushTools = ["brush", "erase", "sample", "muteKeys"];
-const toolsList = ["select", ...brushTools, "base"];
+const toolsList = ["select", "box", ...brushTools, "base"];
 const source = (i) =>
   tool === "base"
     ? profile().settings[i]
@@ -255,6 +255,10 @@ function refresh() {
   store();
 }
 function switchProfile(i) {
+  soloLayer = null;
+  clipIndex = 0;
+  scrub = false;
+  clipStart = clock;
   testMode(false);
   centerMode(false);
   current = i;
@@ -296,6 +300,8 @@ function restore(from, to) {
   if (!from.length) return;
   to.push(snapshot());
   const entry = from.pop();
+  soloLayer = null;
+  scrub = false;
   profiles[current] = entry.state;
   tool = entry.tool;
   selected = new Set(entry.ids);
@@ -311,6 +317,7 @@ function edit(changes, record = true) {
     sync();
     return;
   }
+  if (tool !== "base" && locked()) return;
   if (record) checkpoint();
   if (tool !== "base") ensureLayer();
   for (const i of selected) {
@@ -335,6 +342,10 @@ function changeTool(id) {
   if (testing) $("cal").click();
   if (playMode) testMode(false);
   centerMode(false);
+  if (id === "base" && solo()) {
+    soloLayer = null;
+    all.forEach(compile);
+  }
   if (id === "base" && !profile().background) {
     checkpoint();
     profile().background = true;
@@ -352,6 +363,7 @@ function setPaint(i, s) {
   compile(i);
 }
 function paintSelection(s, painting = false) {
+  if (locked()) return;
   checkpoint();
   for (const i of selected) {
     if (painting && mutedKeys.has(i)) setMuted(i, false);
@@ -396,6 +408,7 @@ function syncCanvas() {
   $("hint").textContent = playMode
     ? "Нажимайте клавиши на клавиатуре или на макете. Esc — выход из теста."
     : {
+        box: "Потяните рамку по клавишам · Shift добавляет · Alt убирает",
         select:
           "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
         brush:
@@ -418,11 +431,13 @@ function setupCanvas() {
     refresh();
   };
   $("clear").onclick = () => {
+    if (locked(true)) return;
     if (playMode) testMode(false);
     centerMode(false);
     if (paused) $("pause").click();
     if (testing) $("cal").click();
     checkpoint();
+    resetSequence();
     profile().stack = [];
     profile().active = -1;
     $("ontoLayer").checked = false;
@@ -486,8 +501,14 @@ function setupCanvas() {
       (p) => p.name === e.target.value,
     );
     if (!item) return;
+    if (locked(true)) {
+      e.target.value = "";
+      return;
+    }
     if (testing) $("cal").click();
     checkpoint();
+    resetSequence();
+    rememberPreset(item.name);
     const settings = recipe(board, item);
     profile().stack = [emptyLayer(all.length, item.name)];
     profile().active = 0;
@@ -662,8 +683,11 @@ function point(x, y) {
   if (drag.mode === "brush" || drag.mode === "erase") {
     if (!drag.changed) checkpoint();
     drag.changed = true;
-    if (drag.mode === "brush" && mutedKeys.has(i)) setMuted(i, false);
-    setPaint(i, drag.mode === "brush" ? brush : null);
+
+    for (const id of new Set([i, drag.mirror?.[i] ?? i])) {
+      if (drag.mode === "brush" && mutedKeys.has(id)) setMuted(id, false);
+      setPaint(id, drag.mode === "brush" ? brush : null);
+    }
     return;
   }
   if (drag.remove) drag.set.delete(i);
@@ -677,6 +701,7 @@ function movePointer(e) {
     return;
   }
   if (e.pointerId !== drag.pointer) return;
+  if (drag.mode === "box" && !testing) return boxDrag(e);
   const dx = e.clientX - drag.x,
     dy = e.clientY - drag.y;
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / drag.pitch));
@@ -694,7 +719,14 @@ $("board").onpointerdown = (e) => {
   demoBrush = null;
   e.preventDefault();
   if (tool === "base" && !testing) changeTool("select");
+  if (
+    !testing &&
+    (e.button === 2 || ["brush", "erase"].includes(tool)) &&
+    locked()
+  )
+    return;
   drag = {
+    mirror: $("reflect").classList.contains("active") ? mirrorMap() : null,
     mode: e.button === 2 ? "erase" : tool,
     pointer: e.pointerId,
     x: e.clientX,
@@ -712,6 +744,7 @@ function endStroke(e) {
   if (!drag || (e.pointerId !== undefined && drag.pointer !== e.pointerId))
     return;
   if (e.type === "pointerup") movePointer(e);
+  $("marquee").hidden = true;
   if (drag?.changed) {
     sync();
     store();
@@ -721,6 +754,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
+  if ($("studioDialog").open || $("layerDialog").open) return;
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
@@ -837,7 +871,11 @@ $("pause").onclick = () => {
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
 function motionChange(i) {
-  return { fx: i, only: false, ...(i >= reelStart ? { colors: fullRGB } : {}) };
+  return {
+    fx: i,
+    only: false,
+    ...(i >= reelStart ? { colors: fxPalette(i) } : {}),
+  };
 }
 function setupEditor() {
   motionIds.forEach((i) => {
@@ -936,6 +974,7 @@ function sync() {
   syncCanvas();
   renderRail();
   syncDesktop();
+  syncPro();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -1093,11 +1132,12 @@ navigator.hid?.addEventListener("disconnect", (e) => {
   if (link?.device === e.device) disconnect(Error("Клавиатура отключена"));
 });
 window.addEventListener("pagehide", () => disconnect());
-function frame(now) {
-  requestAnimationFrame(frame);
+function frame(now, timer = false) {
+  if (!timer) requestAnimationFrame(frame);
   if (now - last < 32) return;
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
+  updateSequence(now);
   hits = hits.filter((h) => h.up == null || clock - h.up < 9);
   const previewHits = preview?.example
     ? [
@@ -1158,6 +1198,7 @@ setupLive();
 setupRoutes();
 setupBackups();
 setupDesktop();
+setupPro();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

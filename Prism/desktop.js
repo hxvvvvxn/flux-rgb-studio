@@ -34,6 +34,7 @@ function newBlank() {
   p.active = -1;
   p.background = false;
   p.map = profile().map.slice();
+  stopSource();
   if (testing) $("cal").click();
   if (paused) $("pause").click();
   profiles.push(p);
@@ -99,7 +100,8 @@ function tintRange(el) {
 
 function reorderLayer(from, to) {
   const p = profile();
-  if (from === to || !p.stack[from] || !p.stack[to]) return;
+  if (p.stack[from]?.locked || from === to || !p.stack[from] || !p.stack[to])
+    return;
   checkpoint();
   const chosen = activeLayer();
   p.stack.splice(to, 0, p.stack.splice(from, 1)[0]);
@@ -196,7 +198,7 @@ function effectTile(b, id, name, reaction) {
   b.title = name + " · Alt + клик — отдельный слой";
   const colors =
     id >= 36
-      ? fullRGB
+      ? fxPalette(id)
       : swatchThemes[(id * 5 + (reaction ? 3 : 0)) % swatchThemes.length];
   const cfg = prepare({
     ...defaults,
@@ -210,7 +212,7 @@ function effectTile(b, id, name, reaction) {
   const ctx = canvas.getContext("2d");
   function render(t) {
     ctx.clearRect(0, 0, 156, 52);
-    const hits = [{ time: 0, up: 0.22, x: 8, y: 2.5, ids: [25, 26] }];
+    const hits = [{ time: 0, up: 0.22, x: 8, y: 2.5, ids: [38, 39] }];
     for (let x = 0; x < 26; x++) {
       let rgb = [0, 0, 0];
       for (let y = 0; y < 3; y++) {
@@ -254,30 +256,42 @@ function catalogShape(btn, item) {
   canvas.height = 84;
   canvas.setAttribute("aria-hidden", "true");
   const c = canvas.getContext("2d"),
-    settings = recipe(board, item);
+    settings = recipe(board, item).map(prepare);
   const origin = board.lamps[board.keys.find((k) => k.code === "KeyG").ids[0]];
-  for (const k of board.keys) {
-    const i = k.ids[0],
-      s = settings[i];
-    const rgb = color(
-      prepare(s),
-      board.lamps[i],
-      i,
-      item.react && item.reel ? 0.15 : 0.76,
-      [{ time: 0, up: 0.22, x: origin.x, y: origin.y, ids: [i] }],
-    );
-    c.fillStyle =
-      Math.max(...rgb) < 12 ? "#36383c" : "rgb(" + rgb.join(",") + ")";
-    c.beginPath();
-    c.roundRect(
-      2 + k.x * 14.5,
-      4 + k.y * (model === "68" ? 15 : 12),
-      k.w * 14.5 - 2,
-      model === "68" ? 12 : 10,
-      2,
-    );
-    c.fill();
+  function draw(time) {
+    for (const k of board.keys) {
+      const i = k.ids[0],
+        s = settings[i];
+      const rgb = color(s, board.lamps[i], i, time, [
+        { time: 0, up: 0.22, x: origin.x, y: origin.y, ids: [i] },
+      ]);
+      c.fillStyle =
+        Math.max(...rgb) < 12 ? "#36383c" : "rgb(" + rgb.join(",") + ")";
+      c.beginPath();
+      c.roundRect(
+        2 + k.x * 14.5,
+        4 + k.y * (model === "68" ? 15 : 12),
+        k.w * 14.5 - 2,
+        model === "68" ? 12 : 10,
+        2,
+      );
+      c.fill();
+    }
   }
+  draw(item.react && item.reel ? 0.15 : 0.76);
+  btn.addEventListener("pointerenter", () => {
+    const start = performance.now();
+    let last = -100;
+    function tick(now) {
+      if (!btn.isConnected || !btn.matches(":hover") || paused) return;
+      if (now - last > 65) {
+        draw(((now - start) % 2200) / 1000);
+        last = now;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
 }
 function dressBoard(root, position) {
   root.classList.toggle("centauri", model !== "68");

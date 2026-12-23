@@ -517,7 +517,7 @@ input[type="range"] {
 #board[data-mode="sample"] .led {
   cursor: copy;
 }
-#board:not([data-mode="select"]) .led.chosen:not(:hover) {
+#board:not([data-mode="select"],[data-mode="box"]) .led.chosen:not(:hover) {
   outline: 0;
 }
 #board .led:hover {

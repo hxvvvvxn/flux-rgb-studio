@@ -46,6 +46,8 @@ function upgrade(p, n) {
   }
   if (
     (p.blackout !== undefined && typeof p.blackout !== "boolean") ||
+    (p.syncCase !== undefined && typeof p.syncCase !== "boolean") ||
+    !validClip(p.clip, n) ||
     !validCase(p.shell) ||
     !Array.isArray(p.stack) ||
     (p.offKeys !== undefined &&
@@ -70,6 +72,7 @@ function upgrade(p, n) {
         typeof l.name === "string" &&
         l.name.length <= 40 &&
         typeof l.enabled === "boolean" &&
+        validLayer(l, n) &&
         (l.blend === undefined || blendModes.includes(l.blend)) &&
         (l.opacity === undefined || percent(l.opacity)) &&
         Array.isArray(l.pixels) &&
@@ -87,29 +90,35 @@ function visible(i, top = profile().stack.length - 1) {
   for (let j = top; j >= 0; j--) {
     const layer = p.stack[j];
     if (
-      layer.enabled &&
+      showsLayer(layer, i) &&
       layer.opacity !== 0 &&
       layer.pixels[i]?.opacity !== 0 &&
       layer.pixels[i]
     )
       return layer.pixels[i];
   }
-  return p.background ? p.settings[i] : null;
+  return p.background && !solo() ? p.settings[i] : null;
 }
 function compile(i) {
   compiled[i] = composeAt(i);
 }
 function composeAt(i, override = null, onBase = false) {
   const p = profile();
-  let cfg = p.background
-    ? prepare(onBase && override ? override : p.settings[i])
-    : null;
+  let cfg =
+    p.background && !solo()
+      ? prepare(onBase && override ? override : p.settings[i])
+      : null;
   for (const layer of p.stack) {
     const editing = override && !onBase && layer === p.stack[p.active];
     const s = editing ? override : layer.pixels[i];
-    if (!layer.enabled || !s || layer.opacity === 0 || s.opacity === 0)
+    if (!showsLayer(layer, i) || !s || layer.opacity === 0 || s.opacity === 0)
       continue;
-    const next = prepare(s);
+    const next = prepare({
+      ...s,
+      speed: (s.speed * (layer.rate ?? 100)) / 100,
+      angle: s.angle + (layer.rotation ?? 0),
+      reverse: !!s.reverse !== !!layer.rev,
+    });
     next.blend = layer.blend ?? s.blend;
     next.opacity = ((layer.opacity ?? 100) * (s.opacity ?? 100)) / 100;
     if (cfg && (next.opacity < 100 || (next.blend && next.blend !== "normal")))
@@ -136,6 +145,7 @@ function renderPixel(cfg, i, events = hits) {
     : rgb;
 }
 function activate(index) {
+  soloLayer = null;
   profile().active = index;
   tool = "select";
   const own = all.filter((i) => activeLayer().pixels[i]);
@@ -146,6 +156,7 @@ function stackAction(action) {
   const p = profile(),
     i = p.active,
     src = activeLayer();
+  if (!["new", "copy"].includes(action) && locked()) return;
   if ((action === "new" || action === "copy") && p.stack.length >= limitLayers)
     return;
   if (action !== "new" && !p.stack.length) return;
@@ -171,6 +182,7 @@ function stackAction(action) {
     case "copy":
       p.stack.splice(i + 1, 0, {
         ...structuredClone(src),
+        locked: false,
         name: (src.name + " · копия").slice(0, 40),
       });
       activate(i + 1);
@@ -251,6 +263,10 @@ function renderRail() {
     ...p.stack.map((l) => [
       l.name,
       l.enabled,
+      l.group,
+      l.locked,
+      !!l.mask,
+      l === solo(),
       l.pixels.filter(Boolean).length,
       l.pixels.find(Boolean)?.colors,
     ]),
@@ -273,8 +289,17 @@ function renderRail() {
           ) +
           ")"
         : "#272932";
-      add(b, "span", layer.name);
-      b.title = layer.name;
+      add(
+        b,
+        "span",
+        (layer === solo() ? "S · " : "") +
+          (layer.locked ? "◇ " : "") +
+          (layer.mask ? "◩ " : "") +
+          layer.name,
+      );
+      b.title = [layer.group, layer.name, layer.locked ? "Заблокирован" : ""]
+        .filter(Boolean)
+        .join(" · ");
       add(b, "small", layer.pixels.filter(Boolean).length);
       b.onclick = () => activate(i);
       const eye = add(r, "button", "", "eye");

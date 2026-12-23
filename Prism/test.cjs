@@ -140,10 +140,10 @@ assert(
   ),
 );
 console.log(
-  "Layout, 3150 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 3864 effect combinations, RGB reports, Hive and device filters OK",
 );
 
-assert.equal(reactions.length, 25);
+assert.equal(reactions.length, 28);
 assert.deepEqual(
   composite([20, 40, 60], [60, 80, 100], "normal", 50),
   [40, 60, 80],
@@ -169,7 +169,7 @@ for (let react = 1; react < reactions.length; react++) {
     reactions[react],
   );
 }
-console.log("24 reactive modes and 3 blend modes OK");
+console.log("27 reactive modes and 3 blend modes OK");
 const stroke = { ...key, time: 0, ids: [20], up: null };
 for (const trigger of ["press", "hold", "release"]) {
   const s = prepare({ ...defaults, fx: 9, react: 2, trigger, only: true });
