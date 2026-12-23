@@ -5,7 +5,28 @@ const emptyLayer = (n, name) => ({
   enabled: true,
   pixels: Array(n).fill(null),
 });
-const activeLayer = () => profile().stack[profile().active];
+// Empty stacks have no active index. The read-only placeholder is never saved.
+const vacant = Object.freeze({
+  name: "",
+  enabled: true,
+  pixels: Object.freeze([]),
+});
+const activeLayer = () => profile().stack[profile().active] ?? vacant;
+function ensureLayer(name = "Слой 1") {
+  const p = profile();
+  if (!p.stack.length) {
+    p.stack.push(emptyLayer(all.length, name));
+    p.active = 0;
+  }
+  return activeLayer();
+}
+function nextLayerName() {
+  const names = profile().stack.map((l) => l.name);
+  let n = 1;
+  while (names.includes("Слой " + n)) n++;
+  return "Слой " + n;
+}
+
 function upgrade(p, n) {
   if (p.stack === undefined) {
     if (p.paint === undefined) {
@@ -27,10 +48,14 @@ function upgrade(p, n) {
     (p.blackout !== undefined && typeof p.blackout !== "boolean") ||
     !validCase(p.shell) ||
     !Array.isArray(p.stack) ||
-    !p.stack.length ||
+    (p.offKeys !== undefined &&
+      (!Array.isArray(p.offKeys) ||
+        p.offKeys.length > n ||
+        new Set(p.offKeys).size !== p.offKeys.length ||
+        !p.offKeys.every((id) => Number.isInteger(id) && id >= 0 && id < n))) ||
     p.stack.length > limitLayers ||
     !Number.isInteger(p.active) ||
-    !p.stack[p.active] ||
+    (p.stack.length ? !p.stack[p.active] : p.active !== -1) ||
     typeof p.background !== "boolean" ||
     !Number.isInteger(p.master) ||
     p.master < 0 ||
@@ -45,8 +70,7 @@ function upgrade(p, n) {
         typeof l.name === "string" &&
         l.name.length <= 40 &&
         typeof l.enabled === "boolean" &&
-        (l.blend === undefined ||
-          ["normal", "screen", "add"].includes(l.blend)) &&
+        (l.blend === undefined || blendModes.includes(l.blend)) &&
         (l.opacity === undefined || percent(l.opacity)) &&
         Array.isArray(l.pixels) &&
         l.pixels.length === n,
@@ -88,12 +112,14 @@ function composeAt(i, override = null, onBase = false) {
     const next = prepare(s);
     next.blend = layer.blend ?? s.blend;
     next.opacity = ((layer.opacity ?? 100) * (s.opacity ?? 100)) / 100;
-    if (
-      cfg &&
-      (next.opacity < 100 || next.blend === "screen" || next.blend === "add")
-    )
+    if (cfg && (next.opacity < 100 || (next.blend && next.blend !== "normal")))
       next.under = cfg;
     cfg = next;
+  }
+  if (!p.stack.length && override && !onBase) {
+    const next = prepare(override);
+    next.under = cfg;
+    return next;
   }
   return cfg;
 }
@@ -104,7 +130,7 @@ function renderPixel(cfg, i, events = hits) {
     ? composite(
         renderPixel(cfg.under, i, events),
         rgb,
-        cfg.blend,
+        cfg.under ? cfg.blend : "normal",
         cfg.opacity ?? 100,
       )
     : rgb;
@@ -122,21 +148,24 @@ function stackAction(action) {
     src = activeLayer();
   if ((action === "new" || action === "copy") && p.stack.length >= limitLayers)
     return;
-  if (action === "delete" && p.stack.length === 1) return;
+  if (action !== "new" && !p.stack.length) return;
   if (
     (action === "raise" && i === p.stack.length - 1) ||
     (action === "lower" && i === 0)
   )
     return;
-  let name;
   if (action === "rename") {
-    name = prompt("Название слоя", src.name)?.trim().slice(0, 40);
-    if (!name) return;
+    return askName("Название слоя", src.name, 40, (value) => {
+      checkpoint();
+      src.name = value;
+      refresh();
+    });
   }
   checkpoint();
   switch (action) {
     case "new":
-      p.stack.push(emptyLayer(all.length, "Слой " + (p.stack.length + 1)));
+      p.stack.push(emptyLayer(all.length, nextLayerName()));
+      $("ontoLayer").checked = false;
       activate(p.stack.length - 1);
       break;
     case "copy":
@@ -146,13 +175,9 @@ function stackAction(action) {
       });
       activate(i + 1);
       break;
-    case "rename":
-      src.name = name;
-      refresh();
-      break;
     case "delete":
       p.stack.splice(i, 1);
-      activate(Math.max(0, i - 1));
+      activate(p.stack.length ? Math.max(0, i - 1) : -1);
       break;
     default: {
       const dest = i + (action === "raise" ? 1 : -1);
@@ -211,8 +236,14 @@ function renderRail() {
   $("newLayer").disabled = $("copyLayer").disabled =
     p.stack.length >= limitLayers;
   $("raise").disabled = p.active === p.stack.length - 1;
-  $("lower").disabled = p.active === 0;
-  $("deleteLayer").disabled = p.stack.length === 1;
+  $("lower").disabled = p.active <= 0;
+  $("copyLayer").disabled ||= !p.stack.length;
+  $("deleteLayer").disabled = $("rename").disabled = !p.stack.length;
+  $("emptyStack").hidden = !!p.stack.length;
+  $("layerCount").textContent = p.stack.length + " / " + limitLayers;
+  $("layerLevel").hidden ||= !p.stack.length;
+  $("stack").hidden = !p.stack.length;
+  $("layerActions").hidden = !p.stack.length;
   const stack = $("stack");
   const sig = JSON.stringify([
     p.active,
@@ -258,6 +289,7 @@ function renderRail() {
         activeToggle(i);
         refresh();
       };
+      bindLayerRow(r, b, i);
       stack.prepend(r);
     });
     if (reveal) {

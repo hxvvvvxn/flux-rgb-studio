@@ -116,8 +116,7 @@ function validate(p, n = board.lamps.length) {
           s.center.length !== 2 ||
           !s.center.every((v) => Number.isFinite(v) && Math.abs(v) < 32))) ||
       (s.reverse !== undefined && typeof s.reverse !== "boolean") ||
-      (s.blend !== undefined &&
-        !["normal", "screen", "add"].includes(s.blend)) ||
+      (s.blend !== undefined && !blendModes.includes(s.blend)) ||
       (s.opacity !== undefined &&
         (!Number.isInteger(s.opacity) || s.opacity < 0 || s.opacity > 100)) ||
       (s.power !== undefined &&
@@ -150,7 +149,7 @@ function store() {
       bankStorage(key()),
       JSON.stringify({ profiles, current, slots }),
     );
-    $("storage").textContent = "Автосохранение на устройстве";
+    $("storage").textContent = "Сохранено локально";
     localStorage.setItem("prism.model", model);
   } catch {
     $("storage").textContent = "Нет доступа к памяти · сохраните JSON";
@@ -225,7 +224,7 @@ let tool = "select",
   },
   redoStack = [];
 let demoBrush = null;
-const brushTools = ["brush", "erase", "sample"];
+const brushTools = ["brush", "erase", "sample", "muteKeys"];
 const toolsList = ["select", ...brushTools, "base"];
 const source = (i) =>
   tool === "base"
@@ -234,7 +233,13 @@ const source = (i) =>
 function emptyPixel(i) {
   // A new layer must not clone the lower layer's mask, blend, route or triggers.
   const base = profile().settings[i];
-  if (profile().active === 0 && profile().background && base.level > 0)
+  if (
+    profile().active === 0 &&
+    profile().background &&
+    base.level > 0 &&
+    !base.only &&
+    !isRoute(base.fx)
+  )
     return base;
   return { ...defaults, fx: 9, react: 0, colors: brush.colors };
 }
@@ -269,6 +274,7 @@ function switchProfile(i) {
     }),
   );
   $("profile").value = i;
+  $("ontoLayer").checked = false;
   showSlots();
   selected = new Set(all);
   refresh();
@@ -306,6 +312,7 @@ function edit(changes, record = true) {
     return;
   }
   if (record) checkpoint();
+  if (tool !== "base") ensureLayer();
   for (const i of selected) {
     const s = { ...source(i), ...changes };
     if (
@@ -340,12 +347,16 @@ function changeTool(id) {
   select(id === "base" ? all : [...selected]);
 }
 function setPaint(i, s) {
-  activeLayer().pixels[i] = s ? structuredClone(s) : null;
+  if (!s && !profile().stack.length) return;
+  ensureLayer().pixels[i] = s ? structuredClone(s) : null;
   compile(i);
 }
-function paintSelection(s) {
+function paintSelection(s, painting = false) {
   checkpoint();
-  for (const i of selected) setPaint(i, s);
+  for (const i of selected) {
+    if (painting && mutedKeys.has(i)) setMuted(i, false);
+    setPaint(i, s);
+  }
   tool = "select";
   select([...selected]);
   store();
@@ -389,7 +400,10 @@ function syncCanvas() {
           "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
         brush:
           "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
-        erase: "Ведите по клавишам, чтобы вернуть фон. Без фона они погаснут.",
+        erase:
+          "Стирает мазок только на текущем слое. Под ним видны остальные слои.",
+        muteKeys:
+          "Проведите по клавишам, чтобы отключить их на всех слоях. Повторный клик вернёт свет.",
         sample:
           "Нажмите на клавишу, чтобы скопировать в кисть цвет, эффект и отклик.",
         base: "Настройки фона действуют под всеми мазками. Нажмите «Кисть», чтобы рисовать поверх.",
@@ -409,8 +423,10 @@ function setupCanvas() {
     if (paused) $("pause").click();
     if (testing) $("cal").click();
     checkpoint();
-    profile().stack = [emptyLayer(all.length, "Слой 1")];
-    profile().active = 0;
+    profile().stack = [];
+    profile().active = -1;
+    $("ontoLayer").checked = false;
+    profile().offKeys = [];
     profile().disabled = [];
     profile().master = 100;
     delete profile().shell;
@@ -421,7 +437,7 @@ function setupCanvas() {
     selected = new Set(all);
     refresh();
   };
-  $("fill").onclick = () => paintSelection(brush);
+  $("fill").onclick = () => paintSelection(brush, true);
   for (const hex of [
     "#ff365e",
     "#ff952f",
@@ -554,6 +570,7 @@ function renderBoard() {
     );
   });
   layoutCase(root, position);
+  dressBoard(root, position);
   all = leds.map((_, i) => i);
   $("groups").replaceChildren();
   function group(title, list) {
@@ -623,6 +640,15 @@ function point(x, y) {
     drag = null;
     return;
   }
+  if (drag.mode === "muteKeys") {
+    if (!drag.changed) {
+      checkpoint();
+      drag.muting = !mutedKeys.has(i);
+      drag.changed = true;
+    }
+    setMuted(i, drag.muting);
+    return;
+  }
   if (drag.mode === "sample") {
     const s = visible(i);
     if (s) {
@@ -636,6 +662,7 @@ function point(x, y) {
   if (drag.mode === "brush" || drag.mode === "erase") {
     if (!drag.changed) checkpoint();
     drag.changed = true;
+    if (drag.mode === "brush" && mutedKeys.has(i)) setMuted(i, false);
     setPaint(i, drag.mode === "brush" ? brush : null);
     return;
   }
@@ -694,6 +721,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
+  if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
       e.preventDefault();
@@ -805,7 +833,7 @@ $("reset").onclick = () => {
 };
 $("pause").onclick = () => {
   paused = !paused;
-  $("pause").textContent = paused ? "▶" : "Ⅱ";
+  showPause();
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
 function motionChange(i) {
@@ -815,90 +843,11 @@ function setupEditor() {
   motionIds.forEach((i) => {
     const name = fxName(i);
     const b = add($("effects"), "button");
-    let lines = "";
-    for (let j = 0; j < 15; j++) {
-      const h =
-        [
-          12 + 9 * Math.sin(j * 0.52),
-          13 + 10 * Math.cos(j * 0.8),
-          18,
-          4 + 20 * Math.abs(Math.sin(j * 0.5)),
-          23 - Math.abs(j - 7) * 2,
-          3 + 20 * (j / 15) ** 3,
-          4 + 19 * frac(Math.sin(j) * 123),
-          10,
-          16,
-          16,
-          4 + 19 * Math.abs(Math.cos(j * 0.65)),
-          j === 7 ? 24 : 5,
-          5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
-          13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
-          4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
-          5 + 18 * Math.abs(Math.sin(j * 2.9)),
-          14 + 10 * Math.cos((j - 7) * 0.9),
-          6 + 18 * frac(Math.sin(j * 6) * 123),
-          7 + 17 * wave(j / 9) ** 5,
-          5 + 19 * wave(j / 6),
-          5 + 19 * wave(j / 5),
-          4 + 20 * Math.abs(Math.sin(j * 0.26)),
-          5 + (j % 5) * 4,
-          4 + 19 * wave(Math.abs(j - 7) / 9),
-          j % 2 ? 7 : 23,
-          6 + 17 * wave(j / 4) ** 2,
-          7 + 16 * wave(j / 11),
-          6 + 16 * frac(Math.sin(j * 45) * 842),
-          5 + 17 * wave(j / 7),
-          7 + 15 * Math.abs(Math.sin(j * 0.66)),
-        ][i] ?? 5 + 18 * wave(((j - 7) * (i - 35)) / 17) ** 1.5;
-      const hue =
-        [
-          168 + j * 8,
-          254 + j * 5,
-          j * 23,
-          200 + j * 6,
-          315 + j * 3,
-          20 + j * 2,
-          234 + j * 4,
-          160 + j * 2,
-          26 + j * 16,
-          178,
-          180 + j * 4,
-          320,
-          350,
-          189 + j * 8,
-          112 + j * 3,
-          15 + j * 2,
-          273 + j * 4,
-          170 + j * 9,
-          205,
-          248 - j * 4,
-          178 + j * 4,
-          24 + j * 2,
-          300 - j * 6,
-          190 + j * 4,
-          96 + j * 3,
-          348 + j * 2,
-          222 - j * 5,
-          54 + j * 5,
-          j * 23,
-          230 + j * 6,
-        ][i] ?? (j * (i === 38 ? 48 : 24) + i * 13) % 360;
-      const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
-      lines +=
-        '<rect x="' +
-        j * 4 +
-        '" y="' +
-        y +
-        '" width="3" height="' +
-        h +
-        '" rx="1.5" fill="hsl(' +
-        hue +
-        ',90%,68%)"/>';
-    }
-    b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
-    b.onclick = () => {
+    effectTile(b, i, name, false);
+    b.onclick = (event) => {
       if (i === 9) stopIndex = 0;
-      edit(motionChange(i));
+      if (wantsLayer(event)) addEffectLayer(i, false);
+      else edit(motionChange(i));
     };
   });
   $("scheme").add(new Option("Своя палитра", ""));
@@ -986,6 +935,7 @@ function sync() {
   endPreview();
   syncCanvas();
   renderRail();
+  syncDesktop();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -1023,17 +973,10 @@ function sync() {
 $("model").onchange = load;
 $("profile").onchange = (e) => switchProfile(+e.target.value);
 $("save").onclick = () => {
-  const name = prompt(
-    "Имя копии текущего профиля",
-    "Профиль " + (profiles.length + 1),
-  )?.trim();
-  if (!name) return;
-  profiles.push({
-    ...structuredClone(profile()),
-    workbench: false,
-    name: name.slice(0, 50),
+  askName("Копия профиля", "Профиль " + (profiles.length + 1), 50, (name) => {
+    profiles.push({ ...structuredClone(profile()), workbench: false, name });
+    switchProfile(profiles.length - 1);
   });
-  switchProfile(profiles.length - 1);
 };
 $("files").onclick = () => {
   $("del").disabled = profiles.length === 1;
@@ -1180,7 +1123,7 @@ function frame(now) {
         ? [200, 200, 200]
         : [0, 0, 0]
       : outputRGB(l, i, cfg, hits);
-    if (profile().blackout) rgb = [0, 0, 0];
+    if (profile().blackout || mutedKeys.has(i)) rgb = [0, 0, 0];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
@@ -1192,13 +1135,16 @@ function frame(now) {
       leds[i].classList.toggle("off", !rgb.some(Boolean));
     }
   }
-  for (const k of board.keys)
-    k.caption.style.setProperty(
-      "--rgb",
-      leds[k.ids[Math.floor(k.ids.length / 2)]].rgb,
-    );
+  for (const k of board.keys) {
+    const col = leds[k.ids[Math.floor(k.ids.length / 2)]].rgb;
+    if (k.caption.rgb !== col) {
+      k.caption.rgb = col;
+      k.caption.style.setProperty("--rgb", col);
+    }
+  }
   renderCasePreview(previewHits);
   updateStrip(now);
+  animateTiles(now);
   link?.draw(data);
 }
 document.addEventListener("click", (e) => {
@@ -1211,6 +1157,7 @@ setupConsole();
 setupLive();
 setupRoutes();
 setupBackups();
+setupDesktop();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

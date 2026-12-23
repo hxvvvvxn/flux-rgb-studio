@@ -3,7 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM — RGB Studio</title>
+    <title>PRISM Studio · 0.8</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
+    />
     <style>* {
   box-sizing: border-box;
 }
@@ -1989,6 +1993,1601 @@ dialog {
   }
 }
 </style>
+    <style>/* A single workbench. The center stays in view while both rails scroll independently. */
+:root {
+  --surface: #191a1d;
+  --soft: #25272b;
+  --line: #303236;
+  --black: #0f1012;
+  --well: #111215;
+  --muted: #a5a8b1;
+  --gold: #ff9367;
+  --mint: #a7dfca;
+  --ceramic: #f1eee6;
+  --pad: clamp(12px, 1vw, 20px);
+  font:
+    13px/1.35 "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+body {
+  background: #101113;
+  color: #ededef;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+* {
+  scrollbar-color: #45474d transparent;
+  scrollbar-width: thin;
+}
+.wrap {
+  width: 100%;
+  margin: 0;
+}
+header {
+  background: #191a1d;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+header .line {
+  padding: 10px 18px;
+  min-height: 60px;
+  gap: 8px;
+}
+header .line > svg {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  box-shadow: none;
+  background: var(--gold);
+  stroke: #1d1714;
+}
+.brand {
+  font-size: 18px;
+  letter-spacing: 2.6px;
+}
+.tag {
+  color: #989ba3;
+  font:
+    500 10px "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.14em;
+}
+.divider {
+  height: 20px;
+  margin: 0 6px;
+  border-color: #393b3e;
+}
+button,
+select {
+  border-radius: 7px;
+  background-color: var(--soft);
+  border-color: #35373c;
+  line-height: 1.28;
+  padding: 7px 10px;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+button:hover,
+select:hover {
+  background: #303237;
+  border-color: #4b4d53;
+}
+select {
+  appearance: none;
+  padding-right: 25px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b3b4ba' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+}
+.primary,
+.primary:hover {
+  background: var(--gold);
+  color: #281c17;
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 7px;
+  padding: 9px 14px;
+}
+.primary:hover {
+  background: #ffb08d;
+}
+#model,
+#profile {
+  border-radius: 7px;
+  background-color: #202124;
+}
+#model {
+  max-width: 221px;
+}
+#profile {
+  max-width: 158px;
+}
+#find {
+  color: #bfc1c8;
+  background: #141518;
+  height: 34px;
+  margin-right: 8px;
+}
+#find kbd {
+  font-size: 10px;
+  margin-left: 12px;
+}
+#lighting,
+#lighting[aria-checked="true"] {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: none;
+  border-color: #474950;
+}
+#lighting span {
+  display: none;
+}
+#lighting[aria-checked="false"] {
+  color: #ff9979;
+  background: #3d241f;
+}
+#status {
+  max-width: 148px;
+  margin: 0 8px;
+}
+#status:before {
+  width: 6px;
+  height: 6px;
+}
+#msg {
+  padding: 6px 16px;
+  margin: 0;
+  font-size: 12px;
+  border-radius: 0;
+  background: #342821;
+  color: #ffc8ad;
+}
+h2 {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+h2 svg {
+  color: #bfc0c6;
+}
+main.wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.work {
+  display: grid;
+  grid-template-columns: clamp(210px, 16vw, 274px) minmax(0, 1fr) clamp(
+      284px,
+      21vw,
+      360px
+    );
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+.work section,
+.work aside,
+.work .panels {
+  border-radius: 0;
+  box-shadow: none;
+  border: 0;
+}
+.work aside,
+.work .panels {
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface);
+  min-width: 0;
+}
+.work aside {
+  padding: var(--pad);
+  border-right: 1px solid var(--line);
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.work aside > * {
+  flex-shrink: 0;
+}
+.deck {
+  padding: 0 0 14px;
+  margin-bottom: 4px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+#pin {
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+#pin:hover {
+  color: var(--gold);
+}
+#quick {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  overflow: visible;
+}
+#quick button,
+#blank {
+  display: flex;
+  justify-content: flex-start;
+  min-height: 33px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  gap: 10px;
+  border: 1px solid transparent;
+  box-shadow: none;
+  background: transparent;
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+}
+#quick button:hover {
+  background: #ffffff09;
+}
+#quick button.active {
+  background: #2b2d32;
+  color: white;
+  box-shadow: none;
+}
+#quick kbd {
+  order: 3;
+  margin-left: auto;
+  border: 0;
+  background: none;
+  font:
+    11px ui-monospace,
+    monospace;
+  color: #94969e;
+}
+#quick button.active kbd {
+  color: #ff9972;
+}
+#quick span {
+  max-width: none;
+  min-width: 0;
+}
+#quick i {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #fff3;
+  border-radius: 50%;
+  flex: none;
+}
+#blank {
+  justify-content: center;
+  border-color: #404249;
+  color: var(--ceramic);
+  padding: 7px;
+}
+#blank:hover,
+#caseOpen:hover {
+  background: #303237;
+}
+#blank svg {
+  color: var(--gold);
+}
+#layerCount {
+  font-size: 11px;
+}
+#newLayer {
+  background: #2a2c31;
+  border-color: #34363c;
+  padding: 5px;
+}
+#emptyStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 1px dashed #46474c;
+  border-radius: 7px;
+  color: var(--muted);
+}
+#firstLayer {
+  background: none;
+  color: var(--gold);
+  border: none;
+  padding: 2px;
+}
+#stack {
+  gap: 4px;
+  max-height: clamp(110px, 21vh, 308px);
+  padding: 1px;
+}
+.layerRow,
+.baseRow {
+  min-height: 36px;
+  border-radius: 6px;
+  background: #1f2024;
+  border: 1px solid #303237;
+}
+.layerRow.picked,
+.baseRow:has(.active#base) {
+  background: #372921;
+  box-shadow: none;
+  border-color: #9a5c3f;
+}
+.layerName {
+  cursor: grab;
+}
+.layerRow.moving {
+  opacity: 0.5;
+}
+.layerRow[data-drop="before"] {
+  border-top: 2px solid var(--gold);
+}
+.layerRow[data-drop="after"] {
+  border-bottom: 2px solid var(--gold);
+}
+.layerName i,
+#base:before {
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+}
+.layerOps button,
+.deviceActions button {
+  background: transparent;
+  border-color: var(--line);
+  color: #c6c7cf;
+  font-size: 12px;
+}
+.layerOps button:hover,
+.deviceActions button:hover {
+  background: var(--soft);
+  color: white;
+}
+#deleteLayer:hover,
+#clear:hover {
+  color: #ff917f;
+  background: #402522;
+}
+.layerOps svg {
+  width: 15px;
+  height: 15px;
+}
+#layerLevel {
+  gap: 6px;
+}
+#layerBlend {
+  background-color: #212226;
+}
+.railBottom {
+  padding-top: 12px;
+}
+#zones {
+  grid-template-columns: 1fr;
+  margin: 5px 0 10px;
+}
+#zones button {
+  font-size: 12px;
+  padding: 3px 1px;
+}
+#zones button i {
+  height: 15px;
+  width: 26px;
+}
+#zones button i:before {
+  width: 9px;
+  height: 9px;
+}
+#zones button[aria-checked="true"] i {
+  background: var(--mint);
+}
+#caseOpen {
+  padding: 7px 8px;
+  background: #232429;
+  font-size: 12px;
+}
+.master {
+  padding-top: 10px;
+}
+.deviceActions button {
+  flex: 1;
+  padding: 6px 3px;
+}
+.desk {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.56fr) minmax(0, 1fr);
+  background: #121315;
+}
+.stage {
+  display: flex;
+  min-height: 0;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #282a30 0,
+    #17181b 60%,
+    #121315 100%
+  );
+  overflow: auto;
+}
+.stage .top,
+.stage .paintbar,
+.stage .strip {
+  background: transparent;
+  padding: 6px var(--pad);
+  gap: 5px;
+  flex-shrink: 0;
+}
+.stage .top {
+  background: #1b1c20;
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+}
+.top button,
+.paintbar button,
+.strip button {
+  background: none;
+  color: #c4c6cf;
+  border-color: transparent;
+  padding: 5px 8px;
+  font-size: 12px;
+  min-height: 29px;
+}
+#tools {
+  gap: 2px;
+  background: #101114;
+  border-radius: 8px;
+  padding: 3px;
+}
+#tools button.active {
+  background: #393a3f;
+  color: #fff;
+  box-shadow: inset 0 1px #ffffff18;
+}
+#tools button.active svg {
+  color: var(--gold);
+}
+#tools #muteKeys.active {
+  background: #49302a;
+  color: #ffb190;
+}
+:is(.paintbar, .strip, .top) button:hover,
+#tools button:not(.active):hover,
+#groups button:not(.active):hover {
+  background: #ffffff0d;
+  color: white;
+}
+#clear,
+#undo,
+#redo,
+#pause,
+#play,
+#focusMode {
+  font-size: 0;
+  gap: 0;
+}
+#clear {
+  color: #d19a93;
+}
+#undo,
+#redo,
+#pause {
+  min-width: 28px;
+  padding: 5px;
+}
+#play,
+#focusMode {
+  min-width: 30px;
+}
+#pause {
+  margin-left: 3px;
+  color: var(--gold);
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+#tools svg,
+.top svg {
+  width: 16px;
+  height: 16px;
+}
+.bench {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  container-type: size;
+}
+.bench .canvas {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  width: min(94cqw, 226cqh);
+}
+.bench .canvas:has(.centauri) {
+  width: min(94cqw, 198cqh);
+}
+#board {
+  border-radius: 1.5cqw;
+  background: linear-gradient(
+    125deg,
+    #64666c,
+    #33353c 23%,
+    #23252a 54%,
+    #44464d 88%,
+    #74767a
+  );
+  border: 1px solid #8a8b91;
+  box-shadow:
+    0 0.24cqw #4c4e52,
+    0 0.57cqw #1d1e22,
+    0 0.75cqw #090a0d,
+    0 1.7cqw 2.4cqw #0009,
+    inset 0 0.11cqw 0.12cqw #ffffff35;
+}
+#board:before {
+  content: "";
+  position: absolute;
+  inset: 1.2cqw 2.65cqw 1.35cqw;
+  border-radius: 0.85cqw;
+  background: #111216;
+  box-shadow: inset 0 0.18cqw 0.3cqw #050609;
+  pointer-events: none;
+}
+#board .key {
+  background: #090a0e;
+  border-radius: 0.65cqw;
+  box-shadow:
+    0 0.16cqw 0.08cqw #000,
+    0 0 0.12cqw #000;
+}
+#board .key .led:before {
+  border-radius: 0.5cqw;
+  inset: 0.13cqw 0.12cqw 0.35cqw;
+  background: linear-gradient(165deg, #262830f7, #111219db);
+  box-shadow:
+    0 0.16cqw 0.18cqw #04050caa,
+    inset 0 0.08cqw 0.14cqw #fff2;
+}
+#board.solid .key .led:before {
+  background: linear-gradient(168deg, #1516227d, #0c0d1890);
+  inset: 0.13cqw 0.12cqw 0.35cqw;
+  box-shadow:
+    0 0.17cqw 0.14cqw #10122480,
+    inset 0 0.07cqw 0.12cqw #ffffff38;
+}
+#board .key .led.off:before,
+#board.solid .key .led.off:before {
+  background: linear-gradient(165deg, #212227, #15161a);
+  border-top-color: #303136;
+  box-shadow: none;
+}
+#board .key span {
+  font:
+    600 1.32cqw "Segoe UI",
+    sans-serif;
+  transform: translateY(-0.1cqw);
+}
+#board .key.wide span {
+  font:
+    600 1.02cqw "Segoe UI",
+    sans-serif;
+}
+#board .key:not(:has(.led:not(.off))) span {
+  color: #82848e;
+}
+.trim {
+  position: absolute;
+  pointer-events: none;
+}
+.oled {
+  background: #060709;
+  border-radius: 0.6cqw;
+  border: 0.27cqw solid #282930;
+  display: grid;
+  place-items: center;
+}
+.oled svg {
+  width: 45%;
+  color: #e8e4de;
+}
+.dark .oled svg {
+  display: none;
+}
+.dial,
+.switchcap {
+  border-radius: 50%;
+  background: conic-gradient(#bbbcc2, #777981, #eaebf1, #81818a, #bbbdc4);
+  box-shadow:
+    0 0.22cqw 0.28cqw #0009,
+    0 0 0 0.17cqw #1e2026;
+}
+.dial:before {
+  content: "";
+  position: absolute;
+  top: 7%;
+  left: 47%;
+  width: 6%;
+  height: 22%;
+  background: #27272c;
+}
+.switchcap {
+  background: linear-gradient(150deg, #ffb274, #f26528);
+}
+#board[data-mode="muteKeys"] .led {
+  cursor: not-allowed;
+}
+#board .mutedLED:after {
+  content: "";
+  position: absolute;
+  inset: auto 0.25cqw 0.32cqw auto;
+  width: 0.72cqw;
+  height: 0.72cqw;
+  background: linear-gradient(
+    135deg,
+    transparent 40%,
+    #f79674 41% 59%,
+    transparent 60%
+  );
+  border: 0.1cqw solid #f79674;
+  border-radius: 50%;
+}
+#board.dark .mutedLED:after {
+  display: none;
+}
+#board .led.chosen {
+  outline: 0.16cqw solid #fff;
+  outline-offset: -0.08cqw;
+}
+.stage .strip {
+  padding-block: 4px;
+  border: 0;
+}
+#groups {
+  gap: 2px;
+}
+#groups button {
+  font-size: 12px;
+  padding: 4px 7px;
+  min-height: 26px;
+}
+#groups button.active {
+  color: var(--gold);
+  background: #ff91661a;
+  border-color: transparent;
+}
+#selected {
+  font-size: 11px;
+  color: #b1b3be;
+}
+#unmute {
+  color: #ffac8b;
+}
+.stage .paintbar {
+  border-color: var(--line);
+  padding-block: 5px;
+  background: #191a1d;
+}
+.paintbar #fill {
+  background: #37393f;
+  color: var(--ceramic);
+  margin-left: 0;
+}
+#origin:not(.active) {
+  color: var(--muted);
+}
+#target {
+  max-width: 132px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#preset {
+  width: 128px;
+  padding: 5px 7px;
+  background-color: #242529;
+  font-size: 12px;
+}
+#clipboard button {
+  padding: 3px 6px;
+}
+.helper {
+  padding: 0 15px;
+  min-height: 27px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  background: #191a1d;
+  font-size: 11px;
+  color: #a3a5af;
+  gap: 15px;
+  flex-wrap: nowrap;
+}
+#hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#where,
+#storage,
+.helper small {
+  white-space: nowrap;
+}
+.work .panels {
+  border-left: 1px solid var(--line);
+  display: block;
+  padding: 0;
+}
+.inspector {
+  padding: var(--pad) var(--pad) 0;
+}
+#editing {
+  display: block;
+  font:
+    12px "Segoe UI",
+    sans-serif;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#effectName {
+  font:
+    600 21px/1.32 "Segoe UI",
+    sans-serif;
+  display: block;
+  margin: 3px 0;
+  color: #eeeff4;
+  max-width: 100%;
+  letter-spacing: -0.4px;
+}
+.panels section {
+  padding: var(--pad);
+  background: none;
+}
+.panels .params {
+  border-top: 1px solid var(--line);
+}
+#colors {
+  margin: 8px 0 6px;
+}
+#colors label {
+  min-width: 0;
+  border-radius: 5px;
+  padding: 4px;
+}
+#colors input[type="text"] {
+  font-size: 11px;
+  letter-spacing: -0.2px;
+}
+#colors input[type="color"] {
+  width: 17px;
+}
+#channels label {
+  gap: 3px;
+  padding: 5px 7px;
+  min-width: 0;
+}
+#sv {
+  height: clamp(96px, 13vh, 184px);
+  flex: none;
+  min-height: 0;
+  border-radius: 6px;
+}
+#hue {
+  height: 10px;
+  margin: 11px 0;
+}
+#swatches,
+#recent {
+  gap: 5px;
+  display: flex;
+  flex-wrap: nowrap;
+}
+#swatches button,
+#recent button {
+  width: calc((100% - 50px) / 11);
+  border-radius: 5px;
+  max-width: 25px;
+}
+.palette h3 {
+  margin: 10px 0 5px;
+}
+.palette:has(#recent span) h3:last-of-type,
+.palette #recent:has(span) {
+  display: none;
+}
+#gradient {
+  margin-bottom: 10px;
+}
+#sliders {
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+#sliders label {
+  gap: 2px;
+}
+#directions {
+  gap: 3px;
+}
+#directions button {
+  padding: 4px;
+}
+#layers,
+.response,
+.reaction {
+  margin-top: 11px;
+  padding-top: 10px;
+}
+#layers select,
+.reaction select {
+  padding: 5px;
+}
+#reactTools {
+  margin: 10px 0;
+  gap: 10px;
+  grid-template-columns: 1fr;
+}
+#reactTools .line {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr auto;
+}
+#reactTools .line select {
+  grid-column: 2/4;
+}
+#reactTools input {
+  width: 100%;
+}
+#react {
+  min-width: 0;
+  max-width: 45%;
+}
+#casePanel {
+  margin: 0;
+  padding: var(--pad);
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+#caseRows {
+  grid-template-columns: 1fr;
+}
+#casePanel button {
+  font-size: 12px;
+}
+#cachePath {
+  font-size: 11px;
+  max-width: 100%;
+}
+.caseCard {
+  min-width: 0;
+  border-radius: 7px;
+}
+input[type="range"]:not(#hue) {
+  appearance: none;
+  background: linear-gradient(
+      to right,
+      var(--gold) var(--amount, 0%),
+      #3d4047 var(--amount, 0%)
+    )
+    center/100% 4px no-repeat;
+  height: 15px;
+}
+input[type="range"]:not(#hue)::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f4efe6;
+  box-shadow: 0 1px 3px #000b;
+}
+input[type="range"]:not(#hue):hover::-webkit-slider-thumb {
+  background: var(--gold);
+}
+.desk .fx {
+  border-top: 1px solid var(--line);
+  padding: 0 var(--pad) 12px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #191a1d;
+}
+.fx > .line:first-child {
+  min-height: 48px;
+  flex-shrink: 0;
+  gap: 4px;
+}
+#fxTabs {
+  background: none;
+  padding: 0;
+  gap: 16px;
+  border-radius: 0;
+}
+#fxTabs button,
+#fxTabs button.active,
+#fxTabs #catalogOpen {
+  padding: 10px 0;
+  min-height: 43px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+#fxTabs #catalogOpen {
+  order: 3;
+}
+#catalogOpen svg {
+  width: 14px;
+  height: 14px;
+}
+#fxTabs button small,
+#fxTabs button.active small {
+  background: transparent;
+  padding: 0;
+  color: var(--muted);
+}
+.fx:has(#catalog[hidden]) #fxTabs button.active,
+#fxTabs #catalogOpen[aria-expanded="true"] {
+  color: #fff;
+  border-bottom-color: var(--gold);
+}
+.fx:has(#catalog[hidden]) #fxTabs button.active small {
+  color: var(--gold);
+}
+.toLayer {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 6px;
+  cursor: pointer;
+  color: #c5c6cf;
+}
+.toLayer input {
+  width: 15px;
+  height: 15px;
+}
+.fx:has(#catalog:not([hidden])) :is(#effects, #reactGrid, .toLayer, #audition) {
+  display: none;
+}
+#effects,
+#reactGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 5px;
+  margin: 6px 0 0;
+  overflow-y: auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 3px 4px 0;
+  flex: 1;
+  align-content: start;
+}
+:is(#effects, #reactGrid) button {
+  font:
+    500 12px/1.1 "Segoe UI",
+    sans-serif;
+  min-height: 59px;
+  gap: 5px;
+  background: #232529;
+  border: 1px solid #2e3036;
+  border-radius: 7px;
+  box-shadow: none;
+  color: #cccfd7;
+  padding: 7px 3px;
+}
+:is(#effects, #reactGrid) button.active {
+  border-color: #e48c65;
+  color: #ffb293;
+  background: #34261f;
+  box-shadow: inset 0 0 0 1px #ff956124;
+}
+:is(#effects, #reactGrid) button:hover {
+  background: #32343a;
+  border-color: #64666e;
+  color: white;
+}
+:is(#effects, #reactGrid) canvas {
+  height: 23px;
+  width: 69px;
+  max-width: 90%;
+  pointer-events: none;
+}
+#catalog {
+  margin: 0;
+  padding: 4px 0 0;
+  border: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#categories button,
+#query,
+#catalogClose {
+  font-size: 12px;
+  min-height: 29px;
+  padding: 4px 7px;
+}
+#query {
+  width: 135px;
+}
+#choices {
+  max-height: none;
+  min-height: 0;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  padding-top: 2px;
+  gap: 6px;
+}
+#choices button {
+  position: relative;
+  text-align: center;
+  justify-items: center;
+  gap: 4px;
+  background: #222428;
+  border-color: #35373c;
+  min-height: 92px;
+  padding: 7px 6px;
+}
+#choices button:hover,
+#choices button.active {
+  border-color: var(--gold);
+}
+#choices canvas {
+  width: 112px;
+  max-width: 100%;
+}
+#choices button i {
+  display: none;
+}
+#choices span {
+  max-width: 100%;
+  font-size: 12px;
+}
+#choices small {
+  font-size: 10px;
+}
+#searchBox,
+#naming {
+  width: min(490px, 94%);
+  padding: 16px;
+  border-radius: 14px;
+  box-shadow: 0 18px 96px #000b;
+}
+#searchBox::backdrop,
+#naming::backdrop {
+  background: #06070b99;
+  backdrop-filter: blur(4px);
+}
+#searchBox input,
+#naming input {
+  background: #131417;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: text;
+  font-size: 15px;
+  padding: 10px;
+  flex: 1;
+}
+#nameInput {
+  width: 100%;
+  margin: 16px 0;
+}
+#matches {
+  margin: 12px 0;
+  max-height: min(45vh, 365px);
+  overflow: auto;
+}
+#matches button {
+  width: 100%;
+  padding: 10px;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+}
+#matches button.active,
+#matches button:hover {
+  color: var(--gold);
+  background: #342922;
+}
+.focus .work {
+  grid-template-columns: 1fr;
+}
+.focus .desk {
+  grid-template-rows: 1fr;
+}
+.focus .work aside,
+.focus .work .panels,
+.focus .desk .fx,
+.focus .strip,
+.focus .paintbar {
+  display: none;
+}
+.focus .bench .canvas {
+  padding: 0;
+  max-width: 1510px;
+}
+@media (min-width: 1500px) {
+  #effects,
+  #reactGrid {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 7px;
+  }
+  :is(#effects, #reactGrid) button {
+    min-height: clamp(57px, 6.9vh, 81px);
+    font-size: 13px;
+  }
+}
+@media (max-width: 1380px) {
+  .top #routeOpen,
+  .top #tools #muteKeys {
+    font-size: 0;
+    gap: 0;
+  }
+  .top #routeOpen,
+  .top #tools #muteKeys {
+    padding-inline: 7px;
+  }
+  #target {
+    display: none;
+  }
+  #groups button {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  #groups {
+    gap: 0;
+  }
+  .top button,
+  .paintbar button {
+    padding-inline: 5px;
+  }
+  .stage .paintbar {
+    gap: 3px;
+  }
+  #preset {
+    width: 112px;
+  }
+  #status {
+    max-width: 120px;
+  }
+}
+@media (max-width: 1180px) {
+  #status,
+  .tag,
+  #find span,
+  #find kbd,
+  .divider {
+    display: none;
+  }
+  #model {
+    max-width: 186px;
+  }
+  .work {
+    grid-template-columns: 193px minmax(0, 1fr) 273px;
+  }
+  .top #tools button {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 7px;
+  }
+  #groups {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  #groups button {
+    flex: none;
+  }
+  #selected {
+    display: none;
+  }
+  .stage .paintbar,
+  .stage .top {
+    padding-inline: 7px;
+  }
+  #preset {
+    width: 90px;
+  }
+  #origin,
+  #renderMode {
+    font-size: 11px;
+  }
+  #fxTabs {
+    gap: 9px;
+  }
+  .toLayer {
+    font-size: 11px;
+  }
+  #fxTabs button small {
+    display: none;
+  }
+  #choices {
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  }
+  #effects,
+  #reactGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #channels label {
+    font-size: 11px;
+  }
+  #colors input[type="text"] {
+    font-size: 10px;
+  }
+  #count {
+    font-size: 9px;
+  }
+}
+@media (max-height: 810px) and (min-width: 981px) {
+  .work aside {
+    gap: 5px;
+  }
+  #quick button {
+    min-height: 27px;
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .deck {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  .railBottom {
+    padding-top: 6px;
+  }
+  #zones {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 9px;
+  }
+  #zones button {
+    font-size: 11px;
+  }
+  #caseOpen {
+    margin-bottom: 5px;
+  }
+  .layerOps button {
+    min-height: 24px;
+    padding: 3px;
+  }
+  header .line {
+    padding-block: 6px;
+    min-height: 51px;
+  }
+  .stage .top,
+  .stage .paintbar {
+    padding-block: 4px;
+  }
+  .stage .strip {
+    padding-block: 2px;
+  }
+  .desk {
+    grid-template-rows: minmax(0, 1.67fr) minmax(0, 1fr);
+  }
+  .panels section {
+    padding-block: 9px;
+  }
+  #sliders label {
+    grid-template-columns: 64px minmax(0, 1fr) 36px;
+  }
+  #sliders input {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  #sliders {
+    gap: 10px;
+  }
+  .fx > .line:first-child {
+    min-height: 40px;
+  }
+  #fxTabs button,
+  #fxTabs button.active,
+  #fxTabs #catalogOpen {
+    min-height: 37px;
+    padding-block: 6px;
+  }
+  :is(#effects, #reactGrid) button {
+    min-height: 50px;
+    gap: 4px;
+    padding: 5px 2px;
+  }
+  :is(#effects, #reactGrid) canvas {
+    height: 19px;
+    width: 60px;
+  }
+}
+@media (max-width: 980px) {
+  body {
+    height: auto;
+    overflow: auto;
+    display: block;
+  }
+  main.wrap {
+    display: block;
+  }
+  .work {
+    grid-template-columns: 205px minmax(0, 1fr);
+  }
+  .work .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-column: 1/-1;
+    align-items: start;
+    border-top: 1px solid var(--line);
+  }
+  .inspector,
+  #casePanel {
+    grid-column: 1/-1;
+  }
+  #caseRows {
+    grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  }
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  .bench {
+    height: auto;
+    min-height: 0;
+    container-type: normal;
+    flex: none;
+  }
+  .bench .canvas,
+  .bench .canvas:has(.centauri) {
+    width: 95%;
+    padding: 23px 0 28px;
+  }
+  .desk .fx {
+    height: 364px;
+  }
+  .focus .desk .stage {
+    height: calc(100dvh - 60px);
+  }
+  .focus .bench {
+    flex: 1;
+  }
+  #storage,
+  #where {
+    display: none;
+  }
+  .work aside {
+    gap: 6px;
+  }
+  .stage .top,
+  .stage .paintbar {
+    flex-wrap: wrap;
+  }
+  .stage .strip {
+    flex-wrap: wrap;
+  }
+  .deck {
+    gap: 5px;
+  }
+  #quick button {
+    min-height: 26px;
+  }
+  .railBottom {
+    margin-top: 0;
+  }
+}
+@media (max-width: 740px) {
+  header .line {
+    padding: 8px;
+    gap: 4px;
+  }
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk {
+    grid-row: 1;
+  }
+  #effects,
+  #reactGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .work .panels {
+    display: block;
+  }
+  .fx > .line:first-child {
+    flex-wrap: wrap;
+  }
+  #fxTabs button,
+  #fxTabs button.active,
+  #fxTabs #catalogOpen {
+    font-size: 12px;
+  }
+  #brushDot,
+  .paintbar .push {
+    display: none;
+  }
+  #lighting {
+    display: inline-flex;
+  }
+  #query {
+    width: 112px;
+  }
+  #caseRows {
+    grid-template-columns: 1fr;
+  }
+  .work aside {
+    flex-direction: column;
+  }
+  #quick {
+    grid-template-columns: 1fr 1fr;
+    grid-column: 1/-1;
+  }
+  #quick button {
+    gap: 4px;
+  }
+  .helper small {
+    display: none;
+  }
+}
+#useLayer {
+  background: #242529;
+  font-size: 12px;
+  padding: 5px;
+}
+#useLayer:disabled {
+  display: none;
+}
+#muteSelection.active {
+  background: #42302a;
+  color: var(--gold);
+}
+#unmute {
+  font-size: 11px;
+  padding: 3px 6px;
+}
+#layerLevel {
+  margin: 0;
+}
+#layerActions {
+  margin: 1px 0;
+}
+#stack {
+  min-height: 0;
+}
+#fxTabs button {
+  white-space: nowrap;
+}
+@media (min-width: 1240px) and (min-height: 700px) {
+  #effects,
+  #reactGrid {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    padding-bottom: 0;
+  }
+  #reactGrid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  :is(#effects, #reactGrid) button {
+    min-height: 0;
+    gap: 4px;
+    padding-block: 2px;
+  }
+  :is(#effects, #reactGrid) canvas {
+    height: min(2.4vh, 28px);
+    width: min(70px, 85%);
+  }
+}
+@media (min-width: 1240px) and (max-width: 1399px) {
+  #effects button {
+    font-size: 11px;
+  }
+}
+@media (min-width: 981px) and (max-height: 900px) {
+  .work aside {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+  .deck {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  #quick button {
+    min-height: 26px;
+    padding: 4px 7px;
+  }
+  #stack {
+    max-height: 125px;
+  }
+  #zones {
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 9px;
+  }
+  #zones button {
+    font-size: 11px;
+  }
+  #caseOpen {
+    margin-bottom: 5px;
+  }
+  #sliders label {
+    grid-template-columns: 64px minmax(0, 1fr) 36px;
+  }
+  #sliders input {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  #sliders {
+    gap: 9px;
+  }
+}
+@media (min-width: 981px) and (max-height: 810px) {
+  #sv {
+    height: 83px;
+  }
+  #effectName {
+    font-size: 18px;
+  }
+  .inspector {
+    padding-top: 10px;
+  }
+  .palette h3 {
+    display: none;
+  }
+  #swatches,
+  #recent {
+    margin-top: 7px;
+  }
+  #layerBlend {
+    padding: 4px 7px;
+  }
+  .panels section > .line:first-child {
+    min-height: 28px;
+  }
+  #recent button,
+  #swatches button {
+    max-width: 18px;
+  }
+  .response {
+    margin: 6px 0 0;
+    padding-top: 7px;
+  }
+}
+@media (min-width: 981px) and (max-width: 1179px) {
+  .paintbar #darken,
+  .paintbar #fill,
+  .paintbar #origin,
+  .paintbar #renderMode {
+    padding: 4px;
+    font-size: 11px;
+  }
+  #preset {
+    width: 82px;
+  }
+  #clipboard button {
+    padding-inline: 3px;
+  }
+}
+@media (min-width: 1350px) {
+  #lighting span {
+    display: inline;
+  }
+}
+@media (min-height: 700px) and (min-width: 1240px) and (max-width: 1499px) {
+  #effects,
+  #reactGrid {
+    gap: 4px;
+  }
+}
+#board:is([data-mode="brush"], [data-mode="muteKeys"]) .led:hover {
+  outline: 2px solid #fff;
+}
+#searchBox button {
+  font-size: 13px;
+}
+#searchBox small {
+  color: #b4b6bd;
+}
+</style>
   </head>
   <body>
     <header>
@@ -2012,8 +3611,17 @@ dialog {
           <option value="81">Centauri80 · 3 LED пробела</option>
         </select>
         <div class="push"></div>
+        <button
+          id="find"
+          title="Поиск действий, эффектов и пресетов · Ctrl + K"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 6 6" /></svg
+          ><span>Поиск</span><kbd>Ctrl K</kbd>
+        </button>
         <select id="profile" aria-label="Профиль"></select>
-        <button id="save">+ Профиль</button>
+        <button id="save" title="Сохранить копию профиля">Копия</button>
         <button id="files" title="Импорт и экспорт">•••</button>
 
         <div class="divider"></div>
@@ -2032,52 +3640,23 @@ dialog {
     </header>
     <main class="wrap">
       <div id="msg" role="status" hidden></div>
-      <div class="line deck">
-        <div id="quick" class="line" aria-label="Быстрые профили"></div>
-        <button id="pin" title="Привязать текущий профиль к сочетанию клавиш">
-          Назначить
-        </button>
-        <div class="push"></div>
-        <button id="catalogOpen" aria-expanded="false">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="2" />
-            <rect x="14" y="3" width="7" height="7" rx="2" />
-            <rect x="3" y="14" width="7" height="7" rx="2" />
-            <rect x="14" y="14" width="7" height="7" rx="2" /></svg
-          >Коллекция
-        </button>
-        <button id="play" aria-pressed="false">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M3 5h18v14H3zM6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8"
-            /></svg
-          >Тест клавиш
-        </button>
-        <button id="focusMode" aria-pressed="false" title="Режим без панелей">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg
-          >Фокус
-        </button>
-      </div>
-      <section id="catalog" hidden>
-        <div class="line">
-          <div id="categories" class="line"></div>
-          <div class="push"></div>
-          <input
-            id="query"
-            type="search"
-            aria-label="Найти пресет"
-            placeholder="Найти пресет"
-          /><button id="catalogClose" aria-label="Закрыть коллекцию">×</button>
-        </div>
-        <div id="choices"></div>
-        <small
-          >Наведите для примерки. Нажатие заменит полотно в профиле · Ctrl+Z
-          отменяет.</small
-        >
-      </section>
       <div class="work">
         <aside>
+          <div class="line deck">
+            <h2>Профили</h2>
+            <button
+              id="pin"
+              title="Привязать текущий профиль к сочетанию клавиш"
+            >
+              Alt + 1–5
+            </button>
+            <div id="quick" class="line" aria-label="Быстрые профили"></div>
+            <button id="blank" title="Создать профиль без фона и слоёв">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Пустой
+              профиль
+            </button>
+          </div>
+
           <div class="line">
             <h2>
               <svg viewBox="0 0 24 24">
@@ -2086,6 +3665,7 @@ dialog {
                 /></svg
               >Слои
             </h2>
+            <small id="layerCount"></small>
             <div class="push"></div>
             <button
               id="newLayer"
@@ -2095,12 +3675,15 @@ dialog {
               ＋
             </button>
           </div>
+          <div id="emptyStack">
+            <span>Нет слоёв</span><button id="firstLayer">Добавить слой</button>
+          </div>
           <div id="stack"></div>
           <div class="baseRow">
             <button id="base">Фон</button
             ><button id="background" title="Показать или скрыть фон"></button>
           </div>
-          <div class="line layerOps">
+          <div id="layerActions" class="line layerOps">
             <button id="raise" title="Выше">↑</button
             ><button id="lower" title="Ниже">↓</button
             ><button id="rename" title="Переименовать">Имя</button
@@ -2111,6 +3694,16 @@ dialog {
               </svg></button
             ><button id="deleteLayer" title="Удалить слой">−</button>
           </div>
+          <button
+            id="useLayer"
+            title="Взять эффект из выбранных клавиш текущего слоя и дорисовать его кистью"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+              /></svg
+            >Кисть слоя
+          </button>
           <div id="layerLevel">
             <label for="layerOpacity">Весь слой</label
             ><output id="layerVal"></output
@@ -2126,6 +3719,9 @@ dialog {
               <option value="normal">Обычное</option>
               <option value="screen">Свечение</option>
               <option value="add">Сложение</option>
+              <option value="lighten">Светлее</option>
+              <option value="multiply">Умножение</option>
+              <option value="difference">Разность</option>
             </select>
           </div>
           <div class="railBottom">
@@ -2144,76 +3740,226 @@ dialog {
             </div>
             <input id="master" type="range" min="0" max="100" value="100" />
           </div>
-        </aside>
-        <section class="stage">
-          <div class="line top">
-            <div id="tools" class="line" role="group" aria-label="Инструменты">
-              <button id="select" title="Выделить клавиши">
-                <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
-                >Выбор
-              </button>
-              <button id="brush" title="Рисовать цветом или эффектом">
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
-                  /></svg
-                >Кисть
-              </button>
-              <button id="erase" title="Стереть мазки и показать фон">
-                <svg viewBox="0 0 24 24">
-                  <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
-                >Ластик
-              </button>
-              <button
-                id="sample"
-                aria-label="Пипетка"
-                title="Скопировать цвет, эффект и реакцию"
-              >
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10"
-                  />
-                </svg>
-              </button>
-            </div>
-            <button id="routeOpen" title="Рисовать траекторию света">
-              <svg viewBox="0 0 24 24">
-                <circle cx="4" cy="17" r="2" />
-                <circle cx="20" cy="7" r="2" />
-                <path d="M6 17h9a3 3 0 0 0 0-6H9a2 2 0 0 1 0-4h9" /></svg
-              >Маршрут
-            </button>
-            <button id="clear" title="Очистить всё полотно">
-              <svg viewBox="0 0 24 24">
-                <path
-                  d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
-                /></svg
-              >Очистить всё
-            </button>
-            <div class="push"></div>
+          <div class="line deviceActions">
             <button id="hive">Карта Hive</button
             ><input id="cache" type="file" hidden /><button id="cal">
               Калибровка
             </button>
-            <button id="undo" title="Отменить последнее изменение">
-              ↶ Отменить
-            </button>
-            <button id="redo" aria-label="Повторить" title="Повторить">↷</button
-            ><button id="pause" aria-label="Пауза">Ⅱ</button>
           </div>
-          <div id="tune" hidden>
-            Тест LED <input type="number" id="probe" min="0" value="0" />
-            <button id="prev">−</button><button id="next">+</button> Нажмите на
-            схеме тот LED, который светится на клавиатуре.
-            <button id="reset">Сброс карты</button>
-          </div>
-          <div id="playInfo" class="line" hidden>
-            <span>Тест нажатий</span><strong id="keyTotal"></strong
-            ><span id="heldTotal"></span>
-            <div class="push"></div>
-            <button id="restart">Сброс</button>
-          </div>
-          <div class="canvas"><div id="board" class="solid"></div></div>
+        </aside>
+        <div class="desk">
+          <section class="stage">
+            <div class="line top">
+              <div
+                id="tools"
+                class="line"
+                role="group"
+                aria-label="Инструменты"
+              >
+                <button id="select" title="Выделить клавиши">
+                  <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
+                  >Выбор
+                </button>
+                <button id="brush" title="Рисовать цветом или эффектом">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+                    /></svg
+                  >Кисть
+                </button>
+                <button id="erase" title="Стереть мазки и показать фон">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
+                  >Ластик
+                </button>
+                <button
+                  id="sample"
+                  aria-label="Пипетка"
+                  title="Скопировать цвет, эффект и реакцию"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10"
+                    />
+                  </svg>
+                </button>
+                <button
+                  id="muteKeys"
+                  title="Погасить клавиши на всех слоях · повторный клик вернёт свет"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="8" />
+                    <path d="M6 6l12 12" /></svg
+                  >Выкл
+                </button>
+              </div>
+              <button id="routeOpen" title="Рисовать траекторию света">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="4" cy="17" r="2" />
+                  <circle cx="20" cy="7" r="2" />
+                  <path d="M6 17h9a3 3 0 0 0 0-6H9a2 2 0 0 1 0-4h9" /></svg
+                >Маршрут
+              </button>
+              <button id="clear" title="Очистить всё полотно">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
+                  /></svg
+                >Очистить
+              </button>
+              <div class="push"></div>
+              <button id="play" aria-pressed="false">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 5h18v14H3zM6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8"
+                  /></svg
+                >Тест клавиш
+              </button>
+              <button
+                id="focusMode"
+                aria-pressed="false"
+                title="Режим без панелей"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg
+                >Фокус
+              </button>
+              <button id="undo" title="Отменить последнее изменение">
+                ↶ Отменить
+              </button>
+              <button id="redo" aria-label="Повторить" title="Повторить">
+                ↷</button
+              ><button id="pause" aria-label="Пауза">Ⅱ</button>
+            </div>
+            <div id="tune" hidden>
+              Тест LED <input type="number" id="probe" min="0" value="0" />
+              <button id="prev">−</button><button id="next">+</button> Нажмите
+              на схеме тот LED, который светится на клавиатуре.
+              <button id="reset">Сброс карты</button>
+            </div>
+            <div id="playInfo" class="line" hidden>
+              <span>Тест нажатий</span><strong id="keyTotal"></strong
+              ><span id="heldTotal"></span>
+              <div class="push"></div>
+              <button id="restart">Сброс</button>
+            </div>
+            <div class="bench">
+              <div class="canvas"><div id="board" class="solid"></div></div>
+            </div>
+            <div class="line strip">
+              <div id="groups" class="line"></div>
+              <div class="push"></div>
+              <button
+                id="unmute"
+                hidden
+                title="Вернуть свет всем отключённым клавишам"
+              ></button
+              ><span id="selected"></span>
+            </div>
+            <div class="line paintbar">
+              <span id="brushDot"></span><span id="target"></span>
+              <button
+                id="darken"
+                title="Чёрная заливка выделения на активном слое"
+              >
+                Чёрный</button
+              ><button id="muteSelection"></button>
+              <button id="fill">Залить</button>
+              <div class="line" id="clipboard">
+                <button
+                  id="copyKeys"
+                  aria-label="Копировать LED"
+                  title="Копировать подсветку · Ctrl+C"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <rect x="8" y="8" width="13" height="13" rx="2" />
+                    <path d="M6 16H3V3h13v3" />
+                  </svg>
+                </button>
+                <button
+                  id="pasteKeys"
+                  aria-label="Вставить LED"
+                  title="Вставить подсветку · Ctrl+V"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24">
+                    <rect x="8" y="2" width="8" height="5" rx="1" />
+                    <path d="M8 5H4v16h16V5h-4M8 12h8M8 16h6" />
+                  </svg>
+                </button>
+                <button
+                  id="mirrorKeys"
+                  title="Отразить выделение по горизонтали"
+                  aria-label="Зеркало"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 2v20M9 5v14H2zM15 5v14h7z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="push"></div>
+              <button id="origin" title="Укажите центр движения на раскладке">
+                ◎ Центр</button
+              ><button id="centerReset" title="Сбросить центр" hidden>×</button>
+              <button id="renderMode" title="Переключить вид клавиш">
+                Заливка
+              </button>
+              <select id="preset" aria-label="Готовые пресеты">
+                <option value="">Пресеты</option>
+              </select>
+            </div>
+          </section>
+          <section class="fx">
+            <div class="line">
+              <div id="fxTabs" class="line">
+                <button id="catalogOpen" aria-expanded="false">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="2" />
+                    <rect x="14" y="3" width="7" height="7" rx="2" />
+                    <rect x="3" y="14" width="7" height="7" rx="2" />
+                    <rect x="14" y="14" width="7" height="7" rx="2" /></svg
+                  >Коллекция
+                </button>
+
+                <button class="active" id="motionTab">
+                  Эффекты <small>36</small></button
+                ><button id="reactionTab">Отклик <small>24</small></button>
+              </div>
+              <div class="push"></div>
+              <label
+                class="toLayer"
+                title="Каждый эффект — отдельным слоем поверх текущего. Alt + клик действует один раз."
+                ><input type="checkbox" id="ontoLayer" />На новый слой</label
+              >
+            </div>
+            <div id="audition" class="line" hidden>
+              <span>Проба</span><b id="tryName"></b>
+              <div id="trace"></div>
+            </div>
+            <section id="catalog" hidden>
+              <div class="line">
+                <div id="categories" class="line"></div>
+                <div class="push"></div>
+                <input
+                  id="query"
+                  type="search"
+                  aria-label="Найти пресет"
+                  placeholder="Найти пресет"
+                /><button id="catalogClose" aria-label="Закрыть коллекцию">
+                  ×
+                </button>
+              </div>
+              <div id="choices"></div>
+              <small
+                >Наведите для примерки. Нажатие заменит полотно в профиле ·
+                Ctrl+Z отменяет.</small
+              >
+            </section>
+            <div id="effects"></div>
+            <div id="reactGrid" hidden></div>
+          </section>
+        </div>
+        <div class="panels">
           <div id="casePanel" hidden>
             <div class="line">
               <h2>Подсветка корпуса</h2>
@@ -2243,195 +3989,165 @@ dialog {
             </div>
           </div>
 
-          <div class="line strip">
-            <div id="groups" class="line"></div>
-            <div class="push"></div>
-            <span id="selected"></span>
+          <div class="inspector">
+            <small id="editing"></small>
+            <h2 id="effectName"></h2>
           </div>
-          <div class="line paintbar">
-            <span id="brushDot"></span><span id="target"></span>
-            <button
-              id="darken"
-              title="Чёрная заливка выделения на активном слое"
-            >
-              Погасить
-            </button>
-            <button id="fill">Залить</button>
-            <div class="line" id="clipboard">
-              <button
-                id="copyKeys"
-                aria-label="Копировать LED"
-                title="Копировать подсветку · Ctrl+C"
-              >
-                <svg viewBox="0 0 24 24">
-                  <rect x="8" y="8" width="13" height="13" rx="2" />
-                  <path d="M6 16H3V3h13v3" />
-                </svg>
-              </button>
-              <button
-                id="pasteKeys"
-                aria-label="Вставить LED"
-                title="Вставить подсветку · Ctrl+V"
-                disabled
-              >
-                <svg viewBox="0 0 24 24">
-                  <rect x="8" y="2" width="8" height="5" rx="1" />
-                  <path d="M8 5H4v16h16V5h-4M8 12h8M8 16h6" />
-                </svg>
-              </button>
-              <button
-                id="mirrorKeys"
-                title="Отразить выделение по горизонтали"
-                aria-label="Зеркало"
-              >
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 2v20M9 5v14H2zM15 5v14h7z" />
-                </svg>
-              </button>
+          <section class="palette">
+            <div class="line">
+              <h2>Цвет</h2>
+              <div class="push"></div>
+              <select id="scheme" aria-label="Палитра"></select>
             </div>
-            <div class="push"></div>
-            <button id="origin" title="Укажите центр движения на раскладке">
-              ◎ Центр</button
-            ><button id="centerReset" title="Сбросить центр" hidden>×</button>
-            <button id="renderMode" title="Переключить вид клавиш">
-              Заливка
-            </button>
-            <select id="preset" aria-label="Готовые пресеты">
-              <option value="">Пресеты</option>
-            </select>
-          </div>
-        </section>
+            <div id="colors"></div>
+            <div id="gradient"></div>
+            <div id="sv" aria-label="Насыщенность и яркость" tabindex="0">
+              <i></i>
+            </div>
+            <input
+              type="range"
+              id="hue"
+              min="0"
+              max="359"
+              aria-label="Цветовой тон"
+            />
+            <div id="channels"></div>
+            <h3>Быстрые цвета</h3>
+            <div id="swatches" class="line"></div>
+            <h3>Недавние</h3>
+            <div id="recent" class="line"></div>
+          </section>
+          <section class="params">
+            <div class="line">
+              <h2>Параметры</h2>
+              <div class="push"></div>
+              <button id="reverse" title="Развернуть движение">⇄ Реверс</button>
+            </div>
+            <div id="sliders"></div>
+            <div id="directions" class="line"></div>
+            <div class="line" id="layers">
+              <label for="blend">Выделение</label
+              ><select id="blend">
+                <option value="normal">Обычное</option>
+                <option value="screen">Свечение</option>
+                <option value="add">Сложение</option>
+                <option value="lighten">Светлее</option>
+                <option value="multiply">Умножение</option>
+                <option value="difference">Разность</option>
+              </select>
+              <div class="push"></div>
+              <input
+                id="opacity"
+                aria-label="Непрозрачность выделения"
+                type="range"
+                min="0"
+                max="100"
+              /><output id="alpha"></output>
+            </div>
+            <div id="reactTools" hidden>
+              <button
+                id="responseLayer"
+                title="Добавить прозрачный отклик поверх выбранных клавиш"
+              >
+                ＋ Слой отклика
+              </button>
+              <div class="line">
+                <label for="trigger">Запуск</label
+                ><select id="trigger">
+                  <option value="press">При нажатии</option>
+                  <option value="hold">При удержании</option>
+                  <option value="release">При отпускании</option>
+                </select>
+              </div>
+              <div class="line">
+                <label for="decay">Длительность</label
+                ><input
+                  id="decay"
+                  type="range"
+                  min="40"
+                  max="200"
+                  step="5"
+                /><output id="decayVal"></output>
+              </div>
+            </div>
+            <div class="line reaction">
+              При нажатии
+              <div class="push"></div>
+              <select id="react" aria-label="Реакция на нажатие"></select
+              ><button id="demo">Тест</button>
+            </div>
+            <div class="response">
+              <div class="line">
+                <strong>Отклик</strong>
+                <div class="push"></div>
+                <label><input type="checkbox" id="only" /> Только отклик</label>
+              </div>
+              <div class="line">
+                <label for="accent">Цвет</label
+                ><input id="accent" type="color" value="#ffffff" /><button
+                  id="auto"
+                >
+                  Авто
+                </button>
+                <div class="push"></div>
+                <label for="power">Сила</label
+                ><input type="range" min="0" max="100" id="power" /><output
+                  id="strength"
+                ></output>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
       <div class="line helper">
         <span id="hint"></span>
         <div class="push"></div>
-        <span id="where"></span>
+        <span id="where"></span><span id="storage">Автосохранение</span
+        ><small>PRISM · 0.8</small>
       </div>
-      <div class="panels">
-        <section class="palette">
-          <div class="line">
-            <h2>Цвет</h2>
-            <div class="push"></div>
-            <select id="scheme" aria-label="Палитра"></select>
-          </div>
-          <div id="colors"></div>
-          <div id="gradient"></div>
-          <div id="sv" aria-label="Насыщенность и яркость" tabindex="0">
-            <i></i>
-          </div>
-          <input
-            type="range"
-            id="hue"
-            min="0"
-            max="359"
-            aria-label="Цветовой тон"
-          />
-          <div id="channels"></div>
-          <h3>Быстрые цвета</h3>
-          <div id="swatches" class="line"></div>
-          <h3>Недавние</h3>
-          <div id="recent" class="line"></div>
-        </section>
-        <section class="fx">
-          <div class="line">
-            <div id="fxTabs" class="line">
-              <button class="active" id="motionTab">
-                Эффекты <small>36</small></button
-              ><button id="reactionTab">Отклик <small>24</small></button>
-            </div>
-            <div class="push"></div>
-            <span id="effectName"></span>
-          </div>
-          <div id="audition" class="line" hidden>
-            <span>Проба</span><b id="tryName"></b>
-            <div id="trace"></div>
-          </div>
-          <div id="effects"></div>
-          <div id="reactGrid" hidden></div>
-          <div id="reactTools" hidden>
-            <button
-              id="responseLayer"
-              title="Добавить прозрачный отклик поверх выбранных клавиш"
-            >
-              ＋ Слой отклика
-            </button>
-            <div class="line">
-              <label for="trigger">Запуск</label
-              ><select id="trigger">
-                <option value="press">При нажатии</option>
-                <option value="hold">При удержании</option>
-                <option value="release">При отпускании</option>
-              </select>
-            </div>
-            <div class="line">
-              <label for="decay">Длительность</label
-              ><input
-                id="decay"
-                type="range"
-                min="40"
-                max="200"
-                step="5"
-              /><output id="decayVal"></output>
-            </div>
-          </div>
-          <div class="line reaction">
-            При нажатии
-            <div class="push"></div>
-            <select id="react" aria-label="Реакция на нажатие"></select
-            ><button id="demo">Тест</button>
-          </div>
-        </section>
-        <section class="params">
-          <div class="line">
-            <h2>Параметры</h2>
-            <div class="push"></div>
-            <button id="reverse" title="Развернуть движение">⇄ Реверс</button>
-          </div>
-          <div id="sliders"></div>
-          <div id="directions" class="line"></div>
-          <div class="line" id="layers">
-            <label for="blend">Выделение</label
-            ><select id="blend">
-              <option value="normal">Обычное</option>
-              <option value="screen">Свечение</option>
-              <option value="add">Сложение</option>
-            </select>
-            <div class="push"></div>
-            <input
-              id="opacity"
-              aria-label="Непрозрачность выделения"
-              type="range"
-              min="0"
-              max="100"
-            /><output id="alpha"></output>
-          </div>
-          <div class="response">
-            <div class="line">
-              <strong>Отклик</strong>
-              <div class="push"></div>
-              <label><input type="checkbox" id="only" /> Только отклик</label>
-            </div>
-            <div class="line">
-              <label for="accent">Цвет</label
-              ><input id="accent" type="color" value="#ffffff" /><button
-                id="auto"
-              >
-                Авто
-              </button>
-              <div class="push"></div>
-              <label for="power">Сила</label
-              ><input type="range" min="0" max="100" id="power" /><output
-                id="strength"
-              ></output>
-            </div>
-          </div>
-        </section>
-      </div>
-      <footer>
-        PRISM &nbsp; / &nbsp; 0.7 &nbsp; · &nbsp; Неофициальный редактор MelGeek
-        <span id="storage">Автосохранение на устройстве</span>
-      </footer>
     </main>
+    <dialog id="naming">
+      <form>
+        <h2 id="nameTitle"></h2>
+        <input
+          type="text"
+          id="nameInput"
+          required
+          autocomplete="off"
+          aria-labelledby="nameTitle"
+        />
+        <div class="line">
+          <div class="push"></div>
+          <button type="button" id="nameCancel">Отмена</button
+          ><button class="primary" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="searchBox" aria-label="Поиск">
+      <div class="line">
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="10" cy="10" r="6.5" />
+          <path d="m15 15 6 6" /></svg
+        ><input
+          id="lookup"
+          type="search"
+          placeholder="Эффект, пресет, слой или действие"
+          autocomplete="off"
+        /><button id="searchEnd">Esc</button>
+      </div>
+      <div id="matches"></div>
+      <small
+        >↑ ↓ выбор &nbsp; · &nbsp; Enter применить &nbsp; · &nbsp; Alt + Enter
+        на новый слой</small
+      >
+    </dialog>
     <dialog id="bindings">
       <h2>Быстрые профили</h2>
       <p>
@@ -3220,15 +4936,35 @@ function color(s, l, id, seconds, hits) {
     }
   return rgb.map((c) => Math.round((c * s.level) / 100));
 }
+const blendModes = [
+  "normal",
+  "screen",
+  "add",
+  "lighten",
+  "multiply",
+  "difference",
+];
 function composite(bottom, top, mode, opacity) {
   return top.map((v, i) => {
     const b = bottom[i];
-    const merged =
-      mode === "add"
-        ? Math.min(255, b + v)
-        : mode === "screen"
-          ? 255 - ((255 - b) * (255 - v)) / 255
-          : v;
+    let merged = v;
+    switch (mode) {
+      case "add":
+        merged = Math.min(255, b + v);
+        break;
+      case "screen":
+        merged = 255 - ((255 - b) * (255 - v)) / 255;
+        break;
+      case "lighten":
+        merged = Math.max(b, v);
+        break;
+      case "multiply":
+        merged = (b * v) / 255;
+        break;
+      case "difference":
+        merged = Math.abs(b - v);
+        break;
+    }
     return Math.round(b + ((merged - b) * opacity) / 100);
   });
 }
@@ -3826,7 +5562,28 @@ const emptyLayer = (n, name) => ({
   enabled: true,
   pixels: Array(n).fill(null),
 });
-const activeLayer = () => profile().stack[profile().active];
+// Empty stacks have no active index. The read-only placeholder is never saved.
+const vacant = Object.freeze({
+  name: "",
+  enabled: true,
+  pixels: Object.freeze([]),
+});
+const activeLayer = () => profile().stack[profile().active] ?? vacant;
+function ensureLayer(name = "Слой 1") {
+  const p = profile();
+  if (!p.stack.length) {
+    p.stack.push(emptyLayer(all.length, name));
+    p.active = 0;
+  }
+  return activeLayer();
+}
+function nextLayerName() {
+  const names = profile().stack.map((l) => l.name);
+  let n = 1;
+  while (names.includes("Слой " + n)) n++;
+  return "Слой " + n;
+}
+
 function upgrade(p, n) {
   if (p.stack === undefined) {
     if (p.paint === undefined) {
@@ -3848,10 +5605,14 @@ function upgrade(p, n) {
     (p.blackout !== undefined && typeof p.blackout !== "boolean") ||
     !validCase(p.shell) ||
     !Array.isArray(p.stack) ||
-    !p.stack.length ||
+    (p.offKeys !== undefined &&
+      (!Array.isArray(p.offKeys) ||
+        p.offKeys.length > n ||
+        new Set(p.offKeys).size !== p.offKeys.length ||
+        !p.offKeys.every((id) => Number.isInteger(id) && id >= 0 && id < n))) ||
     p.stack.length > limitLayers ||
     !Number.isInteger(p.active) ||
-    !p.stack[p.active] ||
+    (p.stack.length ? !p.stack[p.active] : p.active !== -1) ||
     typeof p.background !== "boolean" ||
     !Number.isInteger(p.master) ||
     p.master < 0 ||
@@ -3866,8 +5627,7 @@ function upgrade(p, n) {
         typeof l.name === "string" &&
         l.name.length <= 40 &&
         typeof l.enabled === "boolean" &&
-        (l.blend === undefined ||
-          ["normal", "screen", "add"].includes(l.blend)) &&
+        (l.blend === undefined || blendModes.includes(l.blend)) &&
         (l.opacity === undefined || percent(l.opacity)) &&
         Array.isArray(l.pixels) &&
         l.pixels.length === n,
@@ -3909,12 +5669,14 @@ function composeAt(i, override = null, onBase = false) {
     const next = prepare(s);
     next.blend = layer.blend ?? s.blend;
     next.opacity = ((layer.opacity ?? 100) * (s.opacity ?? 100)) / 100;
-    if (
-      cfg &&
-      (next.opacity < 100 || next.blend === "screen" || next.blend === "add")
-    )
+    if (cfg && (next.opacity < 100 || (next.blend && next.blend !== "normal")))
       next.under = cfg;
     cfg = next;
+  }
+  if (!p.stack.length && override && !onBase) {
+    const next = prepare(override);
+    next.under = cfg;
+    return next;
   }
   return cfg;
 }
@@ -3925,7 +5687,7 @@ function renderPixel(cfg, i, events = hits) {
     ? composite(
         renderPixel(cfg.under, i, events),
         rgb,
-        cfg.blend,
+        cfg.under ? cfg.blend : "normal",
         cfg.opacity ?? 100,
       )
     : rgb;
@@ -3943,21 +5705,24 @@ function stackAction(action) {
     src = activeLayer();
   if ((action === "new" || action === "copy") && p.stack.length >= limitLayers)
     return;
-  if (action === "delete" && p.stack.length === 1) return;
+  if (action !== "new" && !p.stack.length) return;
   if (
     (action === "raise" && i === p.stack.length - 1) ||
     (action === "lower" && i === 0)
   )
     return;
-  let name;
   if (action === "rename") {
-    name = prompt("Название слоя", src.name)?.trim().slice(0, 40);
-    if (!name) return;
+    return askName("Название слоя", src.name, 40, (value) => {
+      checkpoint();
+      src.name = value;
+      refresh();
+    });
   }
   checkpoint();
   switch (action) {
     case "new":
-      p.stack.push(emptyLayer(all.length, "Слой " + (p.stack.length + 1)));
+      p.stack.push(emptyLayer(all.length, nextLayerName()));
+      $("ontoLayer").checked = false;
       activate(p.stack.length - 1);
       break;
     case "copy":
@@ -3967,13 +5732,9 @@ function stackAction(action) {
       });
       activate(i + 1);
       break;
-    case "rename":
-      src.name = name;
-      refresh();
-      break;
     case "delete":
       p.stack.splice(i, 1);
-      activate(Math.max(0, i - 1));
+      activate(p.stack.length ? Math.max(0, i - 1) : -1);
       break;
     default: {
       const dest = i + (action === "raise" ? 1 : -1);
@@ -4032,8 +5793,14 @@ function renderRail() {
   $("newLayer").disabled = $("copyLayer").disabled =
     p.stack.length >= limitLayers;
   $("raise").disabled = p.active === p.stack.length - 1;
-  $("lower").disabled = p.active === 0;
-  $("deleteLayer").disabled = p.stack.length === 1;
+  $("lower").disabled = p.active <= 0;
+  $("copyLayer").disabled ||= !p.stack.length;
+  $("deleteLayer").disabled = $("rename").disabled = !p.stack.length;
+  $("emptyStack").hidden = !!p.stack.length;
+  $("layerCount").textContent = p.stack.length + " / " + limitLayers;
+  $("layerLevel").hidden ||= !p.stack.length;
+  $("stack").hidden = !p.stack.length;
+  $("layerActions").hidden = !p.stack.length;
   const stack = $("stack");
   const sig = JSON.stringify([
     p.active,
@@ -4079,6 +5846,7 @@ function renderRail() {
         activeToggle(i);
         refresh();
       };
+      bindLayerRow(r, b, i);
       stack.prepend(r);
     });
     if (reveal) {
@@ -4525,9 +6293,11 @@ function tryMode(b, id, isReaction) {
       for (const i of mask) {
         const s = brushTools.includes(tool) ? brush : source(i);
         const change = isReaction ? reactChange(s, id) : motionChange(id);
-        cfg[i] = brushTools.includes(tool)
-          ? prepare({ ...s, ...change })
-          : composeAt(i, { ...s, ...change }, tool === "base");
+        cfg[i] = $("ontoLayer").checked
+          ? previewLayer(id, isReaction, i)
+          : brushTools.includes(tool)
+            ? prepare({ ...s, ...change })
+            : composeAt(i, { ...s, ...change }, tool === "base");
       }
       const origin =
         mask.length === all.length
@@ -4572,7 +6342,7 @@ function tab(value) {
   $("reactionTab").classList.toggle("active", value);
   $("reactGrid").hidden = $("reactTools").hidden = !value;
   $("effects").hidden = value;
-  syncLive();
+  sync();
 }
 function syncLive() {
   const s = config();
@@ -4620,14 +6390,13 @@ function setupLive() {
     $("bindings").close();
   };
   $("renameProfile").onclick = () => {
-    const name = prompt("Имя профиля", profile().name)?.trim().slice(0, 50);
-    if (name) {
+    askName("Имя профиля", profile().name, 50, (name) => {
       profile().name = name;
       for (const s of [...historyStack, ...redoStack]) s.state.name = name;
       $("profile").options[current].textContent = name;
       showSlots();
       store();
-    }
+    });
   };
   $("focusMode").onclick = () =>
     toggleFocus(!document.body.classList.contains("focus"));
@@ -4663,19 +6432,14 @@ function setupLive() {
     tryMode(b, motionIds[i], false);
   for (let i = 1; i < reactions.length; i++) {
     const btn = add($("reactGrid"), "button");
-    const icon = add(btn, "div", "", "spark");
-    icon.style.setProperty("--tone", (153 + 27 * i) % 360);
-    for (let j = 0; j < 9; j++) {
-      const v = add(icon, "i");
-      v.style.height =
-        3 + 16 * wave((j - 4) * (0.05 + (i % 6) * 0.046) + i * 0.12) + "px";
-      v.style.animationDelay = -j * 0.075 + "s";
-    }
-    add(btn, "span", reactions[i]);
+    effectTile(btn, i, reactions[i], true);
     tryMode(btn, i, true);
-    btn.onclick = () => {
-      edit(reactChange(config(), i));
-      $("demo").click();
+    btn.onclick = (event) => {
+      if (wantsLayer(event)) addEffectLayer(i, true);
+      else {
+        edit(reactChange(config(), i));
+        $("demo").click();
+      }
     };
   }
   window.addEventListener("keyup", (e) => release(e.code));
@@ -5065,10 +6829,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v3.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v4.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v3 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v3."));
+  if (v3 !== null) return v3;
   const raw =
     localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v2.")) ??
     localStorage.getItem(id);
@@ -5085,7 +6851,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v[23]\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[234]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -5323,7 +7089,12 @@ function layoutCase(root, position) {
 }
 function outputRGB(l, i, cfg, events) {
   const p = profile();
-  if (p.blackout || p.master === 0 || p.disabled.includes(l.zone))
+  if (
+    p.blackout ||
+    p.master === 0 ||
+    p.disabled.includes(l.zone) ||
+    (board.lamps[i] === l && mutedKeys.has(i))
+  )
     return [0, 0, 0];
   const zone = caseStyles[caseZones.indexOf(l.zone)];
   if (zone?.mode === "off") return [0, 0, 0];
@@ -5399,7 +7170,10 @@ function setupCase() {
   function open(on) {
     $("casePanel").hidden = !on;
     $("caseOpen").setAttribute("aria-expanded", on);
-    if (on) renderCase();
+    if (on) {
+      renderCase();
+      document.querySelector(".panels").scrollTop = 0;
+    }
   }
   $("caseOpen").onclick = () => open($("casePanel").hidden);
   $("caseClose").onclick = () => open(false);
@@ -5502,6 +7276,7 @@ function setupCatalog() {
     for (const item of list) {
       const btn = add(root, "button");
       const strip = add(btn, "i");
+      catalogShape(btn, item);
       strip.style.background =
         "linear-gradient(100deg," +
         (item.fx >= reelStart
@@ -5611,6 +7386,510 @@ function renderConsole() {
     $("hint").textContent =
       "Слой скрыт. Чтобы увидеть правки, нажмите на глаз рядом с его названием.";
   renderCase();
+}
+</script>
+    <script>"use strict";
+
+const mutedKeys = new Set();
+function setMuted(i, value) {
+  if (value) mutedKeys.add(i);
+  else mutedKeys.delete(i);
+  profile().offKeys = [...mutedKeys];
+  leds[i].classList.toggle("mutedLED", value);
+}
+function askName(label, initial, max, save) {
+  const dialog = $("naming"),
+    input = $("nameInput");
+  $("nameTitle").textContent = label;
+  input.value = initial;
+  input.maxLength = max;
+  dialog.querySelector("form").onsubmit = (e) => {
+    e.preventDefault();
+    const name = input.value.trim().slice(0, max);
+    if (!name) return input.focus();
+    dialog.close();
+    save(name);
+  };
+  $("nameCancel").onclick = () => dialog.close();
+  dialog.showModal();
+  input.select();
+}
+function newBlank() {
+  const p = fresh();
+  p.name = "Чистый лист";
+  let n = 1;
+  while (profiles.some((other) => other.name === p.name))
+    p.name = "Чистый лист " + ++n;
+  p.stack = [];
+  p.active = -1;
+  p.background = false;
+  p.map = profile().map.slice();
+  if (testing) $("cal").click();
+  if (paused) $("pause").click();
+  profiles.push(p);
+  switchProfile(profiles.length - 1);
+  if (!$("catalog").hidden) $("catalogClose").click();
+  tab(false);
+  $("ontoLayer").checked = false;
+  notifyUser("Чистый лист · выберите эффект или начните рисовать кистью");
+}
+function syncDesktop() {
+  const p = profile();
+  $("lighting").title = p.blackout
+    ? "Включить подсветку"
+    : "Выключить всю подсветку";
+  mutedKeys.clear();
+  for (const id of p.offKeys || []) mutedKeys.add(id);
+  leds.forEach((el, i) => el.classList.toggle("mutedLED", mutedKeys.has(i)));
+  $("unmute").hidden = !mutedKeys.size;
+  $("muteSelection").classList.toggle(
+    "active",
+    [...selected].every((i) => mutedKeys.has(i)),
+  );
+  $("muteSelection").title = $("muteSelection").classList.contains("active")
+    ? "Включить выделенные LED"
+    : "Выключить выделенные LED на всех слоях";
+  $("useLayer").disabled = !activeLayer().pixels.some(
+    (s) => s && !isRoute(s.fx),
+  );
+  $("useLayer").hidden = !profile().stack.length;
+
+  $("unmute").textContent = "Вкл. все · " + mutedKeys.size;
+  $("editing").textContent =
+    tool === "base"
+      ? "Фон"
+      : tool === "brush"
+        ? "Кисть"
+        : tool === "muteKeys"
+          ? "Выключение LED"
+          : (activeLayer().name || "Новый слой") +
+            "  /  " +
+            selected.size +
+            " LED";
+  if (
+    !playMode &&
+    !p.blackout &&
+    !p.background &&
+    !p.stack.length &&
+    tool === "select"
+  )
+    $("hint").textContent =
+      "Выберите эффект для выделения или включите кисть для рисования.";
+  for (const el of document.querySelectorAll("input[type=range]:not(#hue)"))
+    tintRange(el);
+}
+function tintRange(el) {
+  const min = +el.min || 0,
+    max = +el.max || 100;
+  el.style.setProperty(
+    "--amount",
+    (100 * (el.value - min)) / (max - min) + "%",
+  );
+}
+
+function reorderLayer(from, to) {
+  const p = profile();
+  if (from === to || !p.stack[from] || !p.stack[to]) return;
+  checkpoint();
+  const chosen = activeLayer();
+  p.stack.splice(to, 0, p.stack.splice(from, 1)[0]);
+  p.active = p.stack.indexOf(chosen);
+  refresh();
+}
+let draggedLayer = null;
+function bindLayerRow(row, button, index) {
+  row.draggable = true;
+  button.ondblclick = () => stackAction("rename");
+  row.ondragstart = (e) => {
+    draggedLayer = index;
+    e.dataTransfer.setData("text/plain", String(index));
+    e.dataTransfer.effectAllowed = "move";
+    row.classList.add("moving");
+  };
+  row.ondragover = (e) => {
+    if (draggedLayer === null || draggedLayer === index) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    row.dataset.drop = draggedLayer < index ? "before" : "after";
+  };
+  row.ondragleave = (e) => {
+    if (!row.contains(e.relatedTarget)) delete row.dataset.drop;
+  };
+  row.ondrop = (e) => {
+    e.preventDefault();
+    delete row.dataset.drop;
+    if (draggedLayer !== null) reorderLayer(draggedLayer, index);
+    draggedLayer = null;
+  };
+  row.ondragend = () => {
+    row.classList.remove("moving");
+    for (const r of $("stack").children) delete r.dataset.drop;
+    draggedLayer = null;
+  };
+}
+function wantsLayer(e) {
+  return e.altKey || $("ontoLayer").checked;
+}
+function layerStyle(s, id, reaction) {
+  const response = reaction || id === 10 || id === 11;
+  return {
+    ...defaults,
+    colors: s.colors.some((c) => c !== "#000000") ? s.colors : defaults.colors,
+    speed: s.speed || defaults.speed,
+    angle: s.angle,
+    size: s.size,
+    level: s.level || 90,
+    ...(reaction
+      ? {
+          fx: 9,
+          react: id,
+          only: true,
+          trigger: s.trigger,
+          decay: s.decay,
+          power: s.power || 100,
+          accent: s.accent,
+        }
+      : { ...motionChange(id), react: 0 }),
+    blend: response || id !== 9 ? "screen" : "normal",
+    opacity: 100,
+  };
+}
+function previewLayer(id, reaction, i) {
+  const base = prepare(layerStyle(config(), id, reaction));
+  base.under = compiled[i];
+  return base;
+}
+function addEffectLayer(id, reaction) {
+  if (profile().stack.length >= limitLayers)
+    return notifyUser(
+      "Уже 8 слоёв. Удалите один или примените эффект к текущему.",
+    );
+  const layer = emptyLayer(all.length, reaction ? reactions[id] : fxName(id));
+  const style = layerStyle(config(), id, reaction);
+  for (const i of selected) layer.pixels[i] = structuredClone(style);
+  checkpoint();
+  profile().stack.push(layer);
+  activate(profile().stack.length - 1);
+  if (reaction || [10, 11].includes(id)) $("demo").click();
+}
+
+// Swatches sample the same color function as the LEDs. Only the hovered tile animates.
+const swatchThemes = Object.values(presets);
+let hoveredTile = null,
+  swatchTime = 0;
+function effectTile(b, id, name, reaction) {
+  const canvas = add(b, "canvas");
+  canvas.width = 156;
+  canvas.height = 52;
+  canvas.setAttribute("aria-hidden", "true");
+  add(b, "span", name);
+  b.title = name + " · Alt + клик — отдельный слой";
+  const colors =
+    id >= 36
+      ? fullRGB
+      : swatchThemes[(id * 5 + (reaction ? 3 : 0)) % swatchThemes.length];
+  const cfg = prepare({
+    ...defaults,
+    colors,
+    level: 100,
+    fx: reaction ? 9 : id,
+    react: reaction ? id : 0,
+    only: reaction,
+    accent: reaction && [1, 2, 3, 4, 7, 8].includes(id) ? colors[0] : null,
+  });
+  const ctx = canvas.getContext("2d");
+  function render(t) {
+    ctx.clearRect(0, 0, 156, 52);
+    const hits = [{ time: 0, up: 0.22, x: 8, y: 2.5, ids: [25, 26] }];
+    for (let x = 0; x < 26; x++) {
+      let rgb = [0, 0, 0];
+      for (let y = 0; y < 3; y++) {
+        const c = color(
+          cfg,
+          { x: 0.5 + x * 0.6, y: 1.5 + y },
+          y * 26 + x,
+          t,
+          hits,
+        );
+        rgb = rgb.map((v, k) => Math.max(v, c[k]));
+      }
+      const intensity = Math.max(...rgb) / 255;
+      const h =
+        5 + intensity * (26 + 13 * wave((x / 26) * ((id % 4) + 1) + t * 0.6));
+      ctx.fillStyle =
+        intensity < 0.04 ? "#4a4b51" : "rgb(" + rgb.join(",") + ")";
+      ctx.beginPath();
+      ctx.roundRect(1 + x * 6, (52 - h) / 2, 4, h, 2);
+      ctx.fill();
+    }
+  }
+  const initial = reaction || id === 10 || id === 11 ? 0.16 : 0.53 + id * 0.14;
+  render(initial);
+  b.addEventListener("pointerenter", () => {
+    hoveredTile = { render, start: performance.now() };
+  });
+  b.addEventListener("pointerleave", () => {
+    if (hoveredTile?.render === render) hoveredTile = null;
+    render(initial);
+  });
+}
+function animateTiles(now) {
+  if (!hoveredTile || paused || now - swatchTime < 64) return;
+  swatchTime = now;
+  hoveredTile.render(((now - hoveredTile.start) / 1000) % 1.65);
+}
+function catalogShape(btn, item) {
+  const canvas = add(btn, "canvas");
+  canvas.width = 236;
+  canvas.height = 84;
+  canvas.setAttribute("aria-hidden", "true");
+  const c = canvas.getContext("2d"),
+    settings = recipe(board, item);
+  const origin = board.lamps[board.keys.find((k) => k.code === "KeyG").ids[0]];
+  for (const k of board.keys) {
+    const i = k.ids[0],
+      s = settings[i];
+    const rgb = color(
+      prepare(s),
+      board.lamps[i],
+      i,
+      item.react && item.reel ? 0.15 : 0.76,
+      [{ time: 0, up: 0.22, x: origin.x, y: origin.y, ids: [i] }],
+    );
+    c.fillStyle =
+      Math.max(...rgb) < 12 ? "#36383c" : "rgb(" + rgb.join(",") + ")";
+    c.beginPath();
+    c.roundRect(
+      2 + k.x * 14.5,
+      4 + k.y * (model === "68" ? 15 : 12),
+      k.w * 14.5 - 2,
+      model === "68" ? 12 : 10,
+      2,
+    );
+    c.fill();
+  }
+}
+function dressBoard(root, position) {
+  root.classList.toggle("centauri", model !== "68");
+  if (model === "68") return;
+  for (const [cls, x, y, w, h] of [
+    ["oled", 15.05, 1.31, 1.91, 1.92],
+    ["dial", 15.97, 3.37, 0.91, 0.91],
+    ["switchcap", 16.05, 4.43, 0.75, 0.75],
+  ]) {
+    const el = add(root, "div", "", "trim " + cls);
+    position(el, x, y, w, h);
+    if (cls === "oled")
+      el.innerHTML =
+        '<svg viewBox="0 0 36 34" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>';
+  }
+}
+function iconButton(id, path, title) {
+  const b = $(id);
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + path + '"/></svg>';
+  if (title) b.title = title;
+  b.setAttribute("aria-label", b.title);
+}
+function showPause() {
+  iconButton(
+    "pause",
+    paused ? "M7 4v16l13-8Z" : "M8 5v14m8-14v14",
+    paused ? "Продолжить" : "Пауза",
+  );
+}
+function searchActions() {
+  const commands = [];
+  function addAction(type, name, run) {
+    commands.push({ type, name, run });
+  }
+  for (const [id, title] of Object.entries({
+    blank: "Пустой профиль",
+    newLayer: "Добавить слой",
+    brush: "Кисть",
+    erase: "Ластик",
+    muteKeys: "Выключить клавиши",
+    lighting: "Включить / выключить подсветку",
+    caseOpen: "Корпус",
+    routeOpen: "Маршрут",
+    play: "Тест клавиш",
+    focusMode: "Фокус",
+    files: "Импорт и экспорт",
+    save: "Копия профиля",
+    clear: "Очистить всё",
+  })) {
+    if (!$(id).disabled) addAction("Действие", title, () => $(id).click());
+  }
+  for (const [i, l] of profile().stack.entries())
+    addAction("Слой", l.name, () => activate(i));
+  for (const [i, p] of profiles.entries())
+    addAction("Профиль", p.name, () => switchProfile(i));
+  for (const [i, id] of motionIds.entries())
+    addAction("Эффект", fxName(id), (e) => {
+      $("motionTab").click();
+      $("effects").children[i].onclick(e);
+    });
+  reactions.slice(1).forEach((name, i) =>
+    addAction("Отклик", name, (e) => {
+      $("reactionTab").click();
+      $("reactGrid").children[i].onclick(e);
+    }),
+  );
+  for (const item of [...reel, ...scenes, ...pictures, ...trails])
+    addAction("Пресет", item.name, () => {
+      $("catalogClose").click();
+      $("preset").value = item.name;
+      $("preset").dispatchEvent(new Event("change"));
+    });
+  return commands;
+}
+function openSearch() {
+  if (drag || document.querySelector("dialog[open]")) return;
+  const commands = searchActions(),
+    box = $("searchBox"),
+    input = $("lookup"),
+    list = $("matches");
+  let index;
+  const move = (n) => {
+    if (!list.children.length) return;
+    index = (n + list.children.length) % list.children.length;
+    [...list.children].forEach((el, i) =>
+      el.classList.toggle("active", index === i),
+    );
+    list.children[index].scrollIntoView({ block: "nearest" });
+  };
+  function render() {
+    const q = input.value.toLowerCase().trim().replaceAll("ё", "е");
+    list.replaceChildren();
+    index = 0;
+    const match = commands.filter((c) =>
+      (c.name + " " + c.type).toLowerCase().replaceAll("ё", "е").includes(q),
+    );
+    match.sort(
+      (a, b) =>
+        Number(b.name.toLowerCase().startsWith(q)) -
+        Number(a.name.toLowerCase().startsWith(q)),
+    );
+    for (const cmd of match) {
+      const b = add(list, "button", cmd.name);
+      add(b, "small", cmd.type);
+      b.onclick = (e) => {
+        box.close();
+        cmd.run(e);
+      };
+    }
+    if (!match.length) list.textContent = "Ничего не найдено";
+    move(0);
+  }
+  input.oninput = render;
+  input.value = "";
+  input.onkeydown = (e) => {
+    if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === "Enter") list.children[index]?.onclick(e);
+      else move(index + (e.key === "ArrowDown" ? 1 : -1));
+    }
+  };
+  box.showModal();
+  render();
+  input.focus();
+}
+function deskShortcut(e) {
+  if ($("searchBox").open || $("naming").open) return true;
+  if (
+    drag ||
+    document.querySelector("dialog[open]") ||
+    e.target.matches(
+      "input[type=text],input[type=search],input[type=number],textarea",
+    )
+  )
+    return false;
+  if (e.key === "Escape" && !$("catalog").hidden) {
+    $("catalogClose").click();
+    return true;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
+    e.preventDefault();
+    openSearch();
+    return true;
+  }
+  if (playMode || testing || e.repeat) return false;
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === "KeyN") {
+    e.preventDefault();
+    $("newLayer").click();
+    return true;
+  }
+  return false;
+}
+function paintLikeLayer() {
+  const layer = activeLayer();
+  const src =
+    [...selected]
+      .map((i) => layer.pixels[i])
+      .find((s) => s && !isRoute(s.fx)) ||
+    layer.pixels.find((s) => s && !isRoute(s.fx));
+  if (!src) return;
+  brush = structuredClone(src);
+  delete brush.part;
+  $("ontoLayer").checked = false;
+  changeTool("brush");
+  notifyUser("В кисти · " + fxName(brush.fx) + " · ПКМ стирает мазок");
+}
+function setupDesktop() {
+  $("useLayer").onclick = paintLikeLayer;
+  $("muteSelection").onclick = () => {
+    checkpoint();
+    const off = ![...selected].every((i) => mutedKeys.has(i));
+    for (const id of selected) setMuted(id, off);
+    refresh();
+  };
+
+  $("blank").onclick = newBlank;
+  $("firstLayer").onclick = () => $("newLayer").click();
+  $("ontoLayer").onchange = () => {
+    if ($("ontoLayer").checked && tool !== "select") changeTool("select");
+    endPreview();
+  };
+  $("unmute").onclick = () => {
+    checkpoint();
+    profile().offKeys = [];
+    refresh();
+  };
+  $("find").onclick = openSearch;
+  $("searchEnd").onclick = () => $("searchBox").close();
+  for (const id of ["motionTab", "reactionTab"])
+    $(id).addEventListener("click", () => $("catalogClose").click());
+  iconButton(
+    "muteSelection",
+    "M12 2v10M6 5a9 9 0 1 0 12 0",
+    "Выключить выделенные LED на всех слоях",
+  );
+  iconButton(
+    "undo",
+    "M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2",
+    "Отменить · Ctrl + Z",
+  );
+  iconButton(
+    "redo",
+    "m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2",
+    "Повторить · Ctrl + Y",
+  );
+  iconButton("raise", "m5 15 7-7 7 7");
+  iconButton("lower", "m5 9 7 7 7-7");
+  iconButton("rename", "m16 4 4 4m-6-2 4-4 4 4L8 20l-6 2 2-6Z");
+  iconButton("deleteLayer", "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7");
+  iconButton("newLayer", "M5 12h14M12 5v14", "Добавить слой");
+  showPause();
+  document.addEventListener("input", (e) => {
+    if (e.target.type === "range") tintRange(e.target);
+  });
+  for (const [id, caption] of [
+    ["play", "Тест клавиш"],
+    ["focusMode", "Фокус"],
+    ["routeOpen", "Маршрут"],
+    ["clear", "Очистить"],
+    ["muteKeys", "Выключить клавиши"],
+  ])
+    $(id).ariaLabel = caption;
 }
 </script>
     <script>"use strict";
@@ -5731,8 +8010,7 @@ function validate(p, n = board.lamps.length) {
           s.center.length !== 2 ||
           !s.center.every((v) => Number.isFinite(v) && Math.abs(v) < 32))) ||
       (s.reverse !== undefined && typeof s.reverse !== "boolean") ||
-      (s.blend !== undefined &&
-        !["normal", "screen", "add"].includes(s.blend)) ||
+      (s.blend !== undefined && !blendModes.includes(s.blend)) ||
       (s.opacity !== undefined &&
         (!Number.isInteger(s.opacity) || s.opacity < 0 || s.opacity > 100)) ||
       (s.power !== undefined &&
@@ -5765,7 +8043,7 @@ function store() {
       bankStorage(key()),
       JSON.stringify({ profiles, current, slots }),
     );
-    $("storage").textContent = "Автосохранение на устройстве";
+    $("storage").textContent = "Сохранено локально";
     localStorage.setItem("prism.model", model);
   } catch {
     $("storage").textContent = "Нет доступа к памяти · сохраните JSON";
@@ -5840,7 +8118,7 @@ let tool = "select",
   },
   redoStack = [];
 let demoBrush = null;
-const brushTools = ["brush", "erase", "sample"];
+const brushTools = ["brush", "erase", "sample", "muteKeys"];
 const toolsList = ["select", ...brushTools, "base"];
 const source = (i) =>
   tool === "base"
@@ -5849,7 +8127,13 @@ const source = (i) =>
 function emptyPixel(i) {
   // A new layer must not clone the lower layer's mask, blend, route or triggers.
   const base = profile().settings[i];
-  if (profile().active === 0 && profile().background && base.level > 0)
+  if (
+    profile().active === 0 &&
+    profile().background &&
+    base.level > 0 &&
+    !base.only &&
+    !isRoute(base.fx)
+  )
     return base;
   return { ...defaults, fx: 9, react: 0, colors: brush.colors };
 }
@@ -5884,6 +8168,7 @@ function switchProfile(i) {
     }),
   );
   $("profile").value = i;
+  $("ontoLayer").checked = false;
   showSlots();
   selected = new Set(all);
   refresh();
@@ -5921,6 +8206,7 @@ function edit(changes, record = true) {
     return;
   }
   if (record) checkpoint();
+  if (tool !== "base") ensureLayer();
   for (const i of selected) {
     const s = { ...source(i), ...changes };
     if (
@@ -5955,12 +8241,16 @@ function changeTool(id) {
   select(id === "base" ? all : [...selected]);
 }
 function setPaint(i, s) {
-  activeLayer().pixels[i] = s ? structuredClone(s) : null;
+  if (!s && !profile().stack.length) return;
+  ensureLayer().pixels[i] = s ? structuredClone(s) : null;
   compile(i);
 }
-function paintSelection(s) {
+function paintSelection(s, painting = false) {
   checkpoint();
-  for (const i of selected) setPaint(i, s);
+  for (const i of selected) {
+    if (painting && mutedKeys.has(i)) setMuted(i, false);
+    setPaint(i, s);
+  }
   tool = "select";
   select([...selected]);
   store();
@@ -6004,7 +8294,10 @@ function syncCanvas() {
           "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
         brush:
           "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
-        erase: "Ведите по клавишам, чтобы вернуть фон. Без фона они погаснут.",
+        erase:
+          "Стирает мазок только на текущем слое. Под ним видны остальные слои.",
+        muteKeys:
+          "Проведите по клавишам, чтобы отключить их на всех слоях. Повторный клик вернёт свет.",
         sample:
           "Нажмите на клавишу, чтобы скопировать в кисть цвет, эффект и отклик.",
         base: "Настройки фона действуют под всеми мазками. Нажмите «Кисть», чтобы рисовать поверх.",
@@ -6024,8 +8317,10 @@ function setupCanvas() {
     if (paused) $("pause").click();
     if (testing) $("cal").click();
     checkpoint();
-    profile().stack = [emptyLayer(all.length, "Слой 1")];
-    profile().active = 0;
+    profile().stack = [];
+    profile().active = -1;
+    $("ontoLayer").checked = false;
+    profile().offKeys = [];
     profile().disabled = [];
     profile().master = 100;
     delete profile().shell;
@@ -6036,7 +8331,7 @@ function setupCanvas() {
     selected = new Set(all);
     refresh();
   };
-  $("fill").onclick = () => paintSelection(brush);
+  $("fill").onclick = () => paintSelection(brush, true);
   for (const hex of [
     "#ff365e",
     "#ff952f",
@@ -6169,6 +8464,7 @@ function renderBoard() {
     );
   });
   layoutCase(root, position);
+  dressBoard(root, position);
   all = leds.map((_, i) => i);
   $("groups").replaceChildren();
   function group(title, list) {
@@ -6238,6 +8534,15 @@ function point(x, y) {
     drag = null;
     return;
   }
+  if (drag.mode === "muteKeys") {
+    if (!drag.changed) {
+      checkpoint();
+      drag.muting = !mutedKeys.has(i);
+      drag.changed = true;
+    }
+    setMuted(i, drag.muting);
+    return;
+  }
   if (drag.mode === "sample") {
     const s = visible(i);
     if (s) {
@@ -6251,6 +8556,7 @@ function point(x, y) {
   if (drag.mode === "brush" || drag.mode === "erase") {
     if (!drag.changed) checkpoint();
     drag.changed = true;
+    if (drag.mode === "brush" && mutedKeys.has(i)) setMuted(i, false);
     setPaint(i, drag.mode === "brush" ? brush : null);
     return;
   }
@@ -6309,6 +8615,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
+  if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
       e.preventDefault();
@@ -6420,7 +8727,7 @@ $("reset").onclick = () => {
 };
 $("pause").onclick = () => {
   paused = !paused;
-  $("pause").textContent = paused ? "▶" : "Ⅱ";
+  showPause();
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
 function motionChange(i) {
@@ -6430,90 +8737,11 @@ function setupEditor() {
   motionIds.forEach((i) => {
     const name = fxName(i);
     const b = add($("effects"), "button");
-    let lines = "";
-    for (let j = 0; j < 15; j++) {
-      const h =
-        [
-          12 + 9 * Math.sin(j * 0.52),
-          13 + 10 * Math.cos(j * 0.8),
-          18,
-          4 + 20 * Math.abs(Math.sin(j * 0.5)),
-          23 - Math.abs(j - 7) * 2,
-          3 + 20 * (j / 15) ** 3,
-          4 + 19 * frac(Math.sin(j) * 123),
-          10,
-          16,
-          16,
-          4 + 19 * Math.abs(Math.cos(j * 0.65)),
-          j === 7 ? 24 : 5,
-          5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
-          13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
-          4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
-          5 + 18 * Math.abs(Math.sin(j * 2.9)),
-          14 + 10 * Math.cos((j - 7) * 0.9),
-          6 + 18 * frac(Math.sin(j * 6) * 123),
-          7 + 17 * wave(j / 9) ** 5,
-          5 + 19 * wave(j / 6),
-          5 + 19 * wave(j / 5),
-          4 + 20 * Math.abs(Math.sin(j * 0.26)),
-          5 + (j % 5) * 4,
-          4 + 19 * wave(Math.abs(j - 7) / 9),
-          j % 2 ? 7 : 23,
-          6 + 17 * wave(j / 4) ** 2,
-          7 + 16 * wave(j / 11),
-          6 + 16 * frac(Math.sin(j * 45) * 842),
-          5 + 17 * wave(j / 7),
-          7 + 15 * Math.abs(Math.sin(j * 0.66)),
-        ][i] ?? 5 + 18 * wave(((j - 7) * (i - 35)) / 17) ** 1.5;
-      const hue =
-        [
-          168 + j * 8,
-          254 + j * 5,
-          j * 23,
-          200 + j * 6,
-          315 + j * 3,
-          20 + j * 2,
-          234 + j * 4,
-          160 + j * 2,
-          26 + j * 16,
-          178,
-          180 + j * 4,
-          320,
-          350,
-          189 + j * 8,
-          112 + j * 3,
-          15 + j * 2,
-          273 + j * 4,
-          170 + j * 9,
-          205,
-          248 - j * 4,
-          178 + j * 4,
-          24 + j * 2,
-          300 - j * 6,
-          190 + j * 4,
-          96 + j * 3,
-          348 + j * 2,
-          222 - j * 5,
-          54 + j * 5,
-          j * 23,
-          230 + j * 6,
-        ][i] ?? (j * (i === 38 ? 48 : 24) + i * 13) % 360;
-      const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
-      lines +=
-        '<rect x="' +
-        j * 4 +
-        '" y="' +
-        y +
-        '" width="3" height="' +
-        h +
-        '" rx="1.5" fill="hsl(' +
-        hue +
-        ',90%,68%)"/>';
-    }
-    b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
-    b.onclick = () => {
+    effectTile(b, i, name, false);
+    b.onclick = (event) => {
       if (i === 9) stopIndex = 0;
-      edit(motionChange(i));
+      if (wantsLayer(event)) addEffectLayer(i, false);
+      else edit(motionChange(i));
     };
   });
   $("scheme").add(new Option("Своя палитра", ""));
@@ -6601,6 +8829,7 @@ function sync() {
   endPreview();
   syncCanvas();
   renderRail();
+  syncDesktop();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -6638,17 +8867,10 @@ function sync() {
 $("model").onchange = load;
 $("profile").onchange = (e) => switchProfile(+e.target.value);
 $("save").onclick = () => {
-  const name = prompt(
-    "Имя копии текущего профиля",
-    "Профиль " + (profiles.length + 1),
-  )?.trim();
-  if (!name) return;
-  profiles.push({
-    ...structuredClone(profile()),
-    workbench: false,
-    name: name.slice(0, 50),
+  askName("Копия профиля", "Профиль " + (profiles.length + 1), 50, (name) => {
+    profiles.push({ ...structuredClone(profile()), workbench: false, name });
+    switchProfile(profiles.length - 1);
   });
-  switchProfile(profiles.length - 1);
 };
 $("files").onclick = () => {
   $("del").disabled = profiles.length === 1;
@@ -6795,7 +9017,7 @@ function frame(now) {
         ? [200, 200, 200]
         : [0, 0, 0]
       : outputRGB(l, i, cfg, hits);
-    if (profile().blackout) rgb = [0, 0, 0];
+    if (profile().blackout || mutedKeys.has(i)) rgb = [0, 0, 0];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
@@ -6807,13 +9029,16 @@ function frame(now) {
       leds[i].classList.toggle("off", !rgb.some(Boolean));
     }
   }
-  for (const k of board.keys)
-    k.caption.style.setProperty(
-      "--rgb",
-      leds[k.ids[Math.floor(k.ids.length / 2)]].rgb,
-    );
+  for (const k of board.keys) {
+    const col = leds[k.ids[Math.floor(k.ids.length / 2)]].rgb;
+    if (k.caption.rgb !== col) {
+      k.caption.rgb = col;
+      k.caption.style.setProperty("--rgb", col);
+    }
+  }
   renderCasePreview(previewHits);
   updateStrip(now);
+  animateTiles(now);
   link?.draw(data);
 }
 document.addEventListener("click", (e) => {
@@ -6826,6 +9051,7 @@ setupConsole();
 setupLive();
 setupRoutes();
 setupBackups();
+setupDesktop();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

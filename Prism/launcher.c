@@ -44,7 +44,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR cmd, int show) 
     DWORD size = ARRAYSIZE(url);
     if (FAILED(UrlCreateFromPathW(file, url, &size, 0)))
         return fail(L"Не удалось открыть локальный путь.");
-    swprintf(args, ARRAYSIZE(args), L"--app=\"%ls\"", url);
+    swprintf(args, ARRAYSIZE(args), L"--start-maximized --app=\"%ls\"", url);
     const int dirs[] = {CSIDL_PROGRAM_FILESX86, CSIDL_PROGRAM_FILES, CSIDL_LOCAL_APPDATA};
     const wchar_t *browsers[] = {L"Microsoft\\Edge\\Application\\msedge.exe",
                                  L"Google\\Chrome\\Application\\chrome.exe"};

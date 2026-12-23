@@ -91,7 +91,12 @@ function layoutCase(root, position) {
 }
 function outputRGB(l, i, cfg, events) {
   const p = profile();
-  if (p.blackout || p.master === 0 || p.disabled.includes(l.zone))
+  if (
+    p.blackout ||
+    p.master === 0 ||
+    p.disabled.includes(l.zone) ||
+    (board.lamps[i] === l && mutedKeys.has(i))
+  )
     return [0, 0, 0];
   const zone = caseStyles[caseZones.indexOf(l.zone)];
   if (zone?.mode === "off") return [0, 0, 0];
@@ -167,7 +172,10 @@ function setupCase() {
   function open(on) {
     $("casePanel").hidden = !on;
     $("caseOpen").setAttribute("aria-expanded", on);
-    if (on) renderCase();
+    if (on) {
+      renderCase();
+      document.querySelector(".panels").scrollTop = 0;
+    }
   }
   $("caseOpen").onclick = () => open($("casePanel").hidden);
   $("caseClose").onclick = () => open(false);
@@ -270,6 +278,7 @@ function setupCatalog() {
     for (const item of list) {
       const btn = add(root, "button");
       const strip = add(btn, "i");
+      catalogShape(btn, item);
       strip.style.background =
         "linear-gradient(100deg," +
         (item.fx >= reelStart

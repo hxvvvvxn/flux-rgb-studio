@@ -703,15 +703,35 @@ function color(s, l, id, seconds, hits) {
     }
   return rgb.map((c) => Math.round((c * s.level) / 100));
 }
+const blendModes = [
+  "normal",
+  "screen",
+  "add",
+  "lighten",
+  "multiply",
+  "difference",
+];
 function composite(bottom, top, mode, opacity) {
   return top.map((v, i) => {
     const b = bottom[i];
-    const merged =
-      mode === "add"
-        ? Math.min(255, b + v)
-        : mode === "screen"
-          ? 255 - ((255 - b) * (255 - v)) / 255
-          : v;
+    let merged = v;
+    switch (mode) {
+      case "add":
+        merged = Math.min(255, b + v);
+        break;
+      case "screen":
+        merged = 255 - ((255 - b) * (255 - v)) / 255;
+        break;
+      case "lighten":
+        merged = Math.max(b, v);
+        break;
+      case "multiply":
+        merged = (b * v) / 255;
+        break;
+      case "difference":
+        merged = Math.abs(b - v);
+        break;
+    }
     return Math.round(b + ((merged - b) * opacity) / 100);
   });
 }

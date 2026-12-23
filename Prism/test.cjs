@@ -207,3 +207,16 @@ for (const id of ["68", "79", "81"]) {
   }
 }
 console.log("Reel: 33 unique-per-layout motion/press tests and true black OK");
+assert.deepEqual(
+  composite([20, 60, 200], [90, 30, 55], "difference", 100),
+  [70, 30, 145],
+);
+assert.deepEqual(
+  composite([20, 60, 200], [90, 30, 55], "lighten", 100),
+  [90, 60, 200],
+);
+assert.deepEqual(
+  composite([20, 60, 200], [255, 0, 128], "multiply", 100),
+  [20, 0, 100],
+);
+console.log("Lighten, multiply and difference OK");

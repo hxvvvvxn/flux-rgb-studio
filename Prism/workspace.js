@@ -376,10 +376,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v3.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v4.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v3 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v3."));
+  if (v3 !== null) return v3;
   const raw =
     localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v2.")) ??
     localStorage.getItem(id);
@@ -396,7 +398,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v[23]\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[234]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&

@@ -216,9 +216,11 @@ function tryMode(b, id, isReaction) {
       for (const i of mask) {
         const s = brushTools.includes(tool) ? brush : source(i);
         const change = isReaction ? reactChange(s, id) : motionChange(id);
-        cfg[i] = brushTools.includes(tool)
-          ? prepare({ ...s, ...change })
-          : composeAt(i, { ...s, ...change }, tool === "base");
+        cfg[i] = $("ontoLayer").checked
+          ? previewLayer(id, isReaction, i)
+          : brushTools.includes(tool)
+            ? prepare({ ...s, ...change })
+            : composeAt(i, { ...s, ...change }, tool === "base");
       }
       const origin =
         mask.length === all.length
@@ -263,7 +265,7 @@ function tab(value) {
   $("reactionTab").classList.toggle("active", value);
   $("reactGrid").hidden = $("reactTools").hidden = !value;
   $("effects").hidden = value;
-  syncLive();
+  sync();
 }
 function syncLive() {
   const s = config();
@@ -311,14 +313,13 @@ function setupLive() {
     $("bindings").close();
   };
   $("renameProfile").onclick = () => {
-    const name = prompt("Имя профиля", profile().name)?.trim().slice(0, 50);
-    if (name) {
+    askName("Имя профиля", profile().name, 50, (name) => {
       profile().name = name;
       for (const s of [...historyStack, ...redoStack]) s.state.name = name;
       $("profile").options[current].textContent = name;
       showSlots();
       store();
-    }
+    });
   };
   $("focusMode").onclick = () =>
     toggleFocus(!document.body.classList.contains("focus"));
@@ -354,19 +355,14 @@ function setupLive() {
     tryMode(b, motionIds[i], false);
   for (let i = 1; i < reactions.length; i++) {
     const btn = add($("reactGrid"), "button");
-    const icon = add(btn, "div", "", "spark");
-    icon.style.setProperty("--tone", (153 + 27 * i) % 360);
-    for (let j = 0; j < 9; j++) {
-      const v = add(icon, "i");
-      v.style.height =
-        3 + 16 * wave((j - 4) * (0.05 + (i % 6) * 0.046) + i * 0.12) + "px";
-      v.style.animationDelay = -j * 0.075 + "s";
-    }
-    add(btn, "span", reactions[i]);
+    effectTile(btn, i, reactions[i], true);
     tryMode(btn, i, true);
-    btn.onclick = () => {
-      edit(reactChange(config(), i));
-      $("demo").click();
+    btn.onclick = (event) => {
+      if (wantsLayer(event)) addEffectLayer(i, true);
+      else {
+        edit(reactChange(config(), i));
+        $("demo").click();
+      }
     };
   }
   window.addEventListener("keyup", (e) => release(e.code));

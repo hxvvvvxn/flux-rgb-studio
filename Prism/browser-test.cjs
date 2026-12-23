@@ -425,14 +425,14 @@ const assert = require("node:assert/strict");
     assert(
       await p.evaluate(
         () =>
-          profile().stack.length === 2 &&
+          profile().stack.length === 1 &&
           activeLayer()
             .pixels.filter(Boolean)
             .every((s) => s.fx === 31 && s.reverse),
       ),
     );
     await p.click("#undo");
-    assert.equal(await p.locator("#stack .layerRow").count(), 1);
+    assert.equal(await p.locator("#stack .layerRow").count(), 0);
     await p.click("#redo");
     await p.reload();
     const before = await p.evaluate(() => JSON.stringify(profile()));
@@ -769,6 +769,148 @@ const assert = require("node:assert/strict");
           localStorage.getItem(oldId) === data
         );
       }),
+    );
+    await p.setViewportSize({ width: 1366, height: 768 });
+    await p.selectOption("#model", "68");
+    await p.click("#blank");
+    await p.reload();
+    const black = () =>
+      p.waitForFunction(() => leds.every((el) => el.rgb === "rgb(0,0,0)"));
+    const liveLed = (id) => p.locator('#board .led[data-id="' + id + '"]');
+    await black();
+    assert(
+      await p.evaluate(
+        () =>
+          profile().active === -1 &&
+          !profile().stack.length &&
+          !profile().background,
+      ),
+    );
+    await p.click("#brush");
+    await p.locator("#swatches button").first().click();
+    await liveLed(4).click();
+    await p.waitForFunction(
+      () => leds[4].rgb !== "rgb(0,0,0)" && leds[5].rgb === "rgb(0,0,0)",
+    );
+    assert.equal(await p.locator(".layerRow").count(), 1);
+    await p.click("#deleteLayer");
+    await black();
+    assert.equal(await p.locator(".layerRow").count(), 0);
+    await p.click("#undo");
+    assert.equal(await p.locator(".layerRow").count(), 1);
+    await p.click("#redo");
+    await p.click("#firstLayer");
+    await p.getByText("WASD", { exact: true }).click();
+    await p.locator("#effects button").nth(13).click();
+    await p.click("#useLayer");
+    await liveLed(5).click();
+    assert(
+      await p.evaluate(
+        () =>
+          activeLayer().pixels.filter(Boolean).length === 5 &&
+          activeLayer().pixels[5].fx === 13,
+      ),
+    );
+    await liveLed(5).click({ button: "right" });
+    await p.getByText("WASD", { exact: true }).click();
+    await p.check("#ontoLayer");
+    await p.locator("#effects button").nth(1).click();
+    assert(
+      await p.evaluate(
+        () =>
+          profile().stack.length === 2 &&
+          activeLayer().name === "Волна" &&
+          activeLayer().pixels.filter(Boolean).length === 4 &&
+          profile()
+            .stack[0].pixels.filter(Boolean)
+            .every((s) => s.fx === 13),
+      ),
+    );
+    await p.selectOption("#layerBlend", "difference");
+    await p.locator(".layerRow").first().dragTo(p.locator(".layerRow").last());
+    assert(
+      await p.evaluate(
+        () => profile().active === 0 && profile().stack[0].name === "Волна",
+      ),
+    );
+    await p.click("#undo");
+    assert(
+      await p.evaluate(
+        () => profile().active === 1 && profile().stack[1].name === "Волна",
+      ),
+    );
+    await p.click("#rename");
+    await p.fill("#nameInput", "Пульсация");
+    await p.keyboard.press("Enter");
+    assert(await p.evaluate(() => activeLayer().name === "Пульсация"));
+    await p.uncheck("#ontoLayer");
+    await p.click("#muteSelection");
+    await black();
+    await p.locator("#effects button").last().hover();
+    await p.waitForFunction(() => !!preview);
+    await black();
+    await p.reload();
+    assert(
+      await p.evaluate(
+        () => mutedKeys.size === 4 && activeLayer().blend === "difference",
+      ),
+    );
+    await p.click("#unmute");
+    await p.click("#clear");
+    await p.click("#select");
+    await p.locator("#swatches button").first().click();
+    await p.click("#muteKeys");
+    await liveLed(1).click();
+    await p.waitForFunction(
+      () => leds[1].rgb === "rgb(0,0,0)" && leds[2].rgb !== "rgb(0,0,0)",
+    );
+    await p.click("#connect");
+    await p.waitForFunction(() => reports.some((r) => r[1] === 134 && r[8]));
+    const emitted = await p.evaluate(() => reports.find((r) => r[1] === 134));
+    assert.deepEqual(emitted.slice(16, 19), [0, 0, 0]);
+    assert(emitted[19] > 0);
+    await p.click("#connect");
+    await liveLed(1).click();
+    assert(await p.evaluate(() => mutedKeys.size === 0));
+    await p.click("#select");
+    await p.keyboard.press("Control+k");
+    await p.fill("#lookup", "Комета");
+    await p.keyboard.press("Alt+Enter");
+    assert(
+      await p.evaluate(
+        () => activeLayer().name === "Комета" && profile().stack.length === 2,
+      ),
+    );
+    await p.click("#lighting");
+    await black();
+    await p.reload();
+    await black();
+    await p.click("#lighting");
+    await p.waitForFunction(() => leds.some((el) => el.rgb !== "rgb(0,0,0)"));
+    for (const [width, height] of [
+      [1280, 720],
+      [1366, 768],
+      [1536, 864],
+      [1920, 1080],
+    ]) {
+      await p.setViewportSize({ width, height });
+      const bad = await p.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            "body,.desk,.stage,.top,.strip,.paintbar,.helper,#effects,#effects button",
+          ),
+        ]
+          .filter(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 1 ||
+              el.scrollHeight > el.clientHeight + 1,
+          )
+          .map((el) => el.id || el.className || el.textContent),
+      );
+      assert.deepEqual(bad, [], width + "px " + JSON.stringify(bad));
+    }
+    console.log(
+      "Blank canvas, last-layer deletion, lamp isolation, layer brush, drag and drop, search, power and desktop sizes OK",
     );
     assert.deepEqual(errors, []);
   } finally {

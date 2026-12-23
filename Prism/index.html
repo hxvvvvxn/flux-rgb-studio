@@ -3,8 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM — RGB Studio</title>
+    <title>PRISM Studio · 0.8</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="desktop.css" />
   </head>
   <body>
     <header>
@@ -28,8 +33,17 @@
           <option value="81">Centauri80 · 3 LED пробела</option>
         </select>
         <div class="push"></div>
+        <button
+          id="find"
+          title="Поиск действий, эффектов и пресетов · Ctrl + K"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 6 6" /></svg
+          ><span>Поиск</span><kbd>Ctrl K</kbd>
+        </button>
         <select id="profile" aria-label="Профиль"></select>
-        <button id="save">+ Профиль</button>
+        <button id="save" title="Сохранить копию профиля">Копия</button>
         <button id="files" title="Импорт и экспорт">•••</button>
 
         <div class="divider"></div>
@@ -48,52 +62,23 @@
     </header>
     <main class="wrap">
       <div id="msg" role="status" hidden></div>
-      <div class="line deck">
-        <div id="quick" class="line" aria-label="Быстрые профили"></div>
-        <button id="pin" title="Привязать текущий профиль к сочетанию клавиш">
-          Назначить
-        </button>
-        <div class="push"></div>
-        <button id="catalogOpen" aria-expanded="false">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="2" />
-            <rect x="14" y="3" width="7" height="7" rx="2" />
-            <rect x="3" y="14" width="7" height="7" rx="2" />
-            <rect x="14" y="14" width="7" height="7" rx="2" /></svg
-          >Коллекция
-        </button>
-        <button id="play" aria-pressed="false">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M3 5h18v14H3zM6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8"
-            /></svg
-          >Тест клавиш
-        </button>
-        <button id="focusMode" aria-pressed="false" title="Режим без панелей">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg
-          >Фокус
-        </button>
-      </div>
-      <section id="catalog" hidden>
-        <div class="line">
-          <div id="categories" class="line"></div>
-          <div class="push"></div>
-          <input
-            id="query"
-            type="search"
-            aria-label="Найти пресет"
-            placeholder="Найти пресет"
-          /><button id="catalogClose" aria-label="Закрыть коллекцию">×</button>
-        </div>
-        <div id="choices"></div>
-        <small
-          >Наведите для примерки. Нажатие заменит полотно в профиле · Ctrl+Z
-          отменяет.</small
-        >
-      </section>
       <div class="work">
         <aside>
+          <div class="line deck">
+            <h2>Профили</h2>
+            <button
+              id="pin"
+              title="Привязать текущий профиль к сочетанию клавиш"
+            >
+              Alt + 1–5
+            </button>
+            <div id="quick" class="line" aria-label="Быстрые профили"></div>
+            <button id="blank" title="Создать профиль без фона и слоёв">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Пустой
+              профиль
+            </button>
+          </div>
+
           <div class="line">
             <h2>
               <svg viewBox="0 0 24 24">
@@ -102,6 +87,7 @@
                 /></svg
               >Слои
             </h2>
+            <small id="layerCount"></small>
             <div class="push"></div>
             <button
               id="newLayer"
@@ -111,12 +97,15 @@
               ＋
             </button>
           </div>
+          <div id="emptyStack">
+            <span>Нет слоёв</span><button id="firstLayer">Добавить слой</button>
+          </div>
           <div id="stack"></div>
           <div class="baseRow">
             <button id="base">Фон</button
             ><button id="background" title="Показать или скрыть фон"></button>
           </div>
-          <div class="line layerOps">
+          <div id="layerActions" class="line layerOps">
             <button id="raise" title="Выше">↑</button
             ><button id="lower" title="Ниже">↓</button
             ><button id="rename" title="Переименовать">Имя</button
@@ -127,6 +116,16 @@
               </svg></button
             ><button id="deleteLayer" title="Удалить слой">−</button>
           </div>
+          <button
+            id="useLayer"
+            title="Взять эффект из выбранных клавиш текущего слоя и дорисовать его кистью"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+              /></svg
+            >Кисть слоя
+          </button>
           <div id="layerLevel">
             <label for="layerOpacity">Весь слой</label
             ><output id="layerVal"></output
@@ -142,6 +141,9 @@
               <option value="normal">Обычное</option>
               <option value="screen">Свечение</option>
               <option value="add">Сложение</option>
+              <option value="lighten">Светлее</option>
+              <option value="multiply">Умножение</option>
+              <option value="difference">Разность</option>
             </select>
           </div>
           <div class="railBottom">
@@ -160,76 +162,226 @@
             </div>
             <input id="master" type="range" min="0" max="100" value="100" />
           </div>
-        </aside>
-        <section class="stage">
-          <div class="line top">
-            <div id="tools" class="line" role="group" aria-label="Инструменты">
-              <button id="select" title="Выделить клавиши">
-                <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
-                >Выбор
-              </button>
-              <button id="brush" title="Рисовать цветом или эффектом">
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
-                  /></svg
-                >Кисть
-              </button>
-              <button id="erase" title="Стереть мазки и показать фон">
-                <svg viewBox="0 0 24 24">
-                  <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
-                >Ластик
-              </button>
-              <button
-                id="sample"
-                aria-label="Пипетка"
-                title="Скопировать цвет, эффект и реакцию"
-              >
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10"
-                  />
-                </svg>
-              </button>
-            </div>
-            <button id="routeOpen" title="Рисовать траекторию света">
-              <svg viewBox="0 0 24 24">
-                <circle cx="4" cy="17" r="2" />
-                <circle cx="20" cy="7" r="2" />
-                <path d="M6 17h9a3 3 0 0 0 0-6H9a2 2 0 0 1 0-4h9" /></svg
-              >Маршрут
-            </button>
-            <button id="clear" title="Очистить всё полотно">
-              <svg viewBox="0 0 24 24">
-                <path
-                  d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
-                /></svg
-              >Очистить всё
-            </button>
-            <div class="push"></div>
+          <div class="line deviceActions">
             <button id="hive">Карта Hive</button
             ><input id="cache" type="file" hidden /><button id="cal">
               Калибровка
             </button>
-            <button id="undo" title="Отменить последнее изменение">
-              ↶ Отменить
-            </button>
-            <button id="redo" aria-label="Повторить" title="Повторить">↷</button
-            ><button id="pause" aria-label="Пауза">Ⅱ</button>
           </div>
-          <div id="tune" hidden>
-            Тест LED <input type="number" id="probe" min="0" value="0" />
-            <button id="prev">−</button><button id="next">+</button> Нажмите на
-            схеме тот LED, который светится на клавиатуре.
-            <button id="reset">Сброс карты</button>
-          </div>
-          <div id="playInfo" class="line" hidden>
-            <span>Тест нажатий</span><strong id="keyTotal"></strong
-            ><span id="heldTotal"></span>
-            <div class="push"></div>
-            <button id="restart">Сброс</button>
-          </div>
-          <div class="canvas"><div id="board" class="solid"></div></div>
+        </aside>
+        <div class="desk">
+          <section class="stage">
+            <div class="line top">
+              <div
+                id="tools"
+                class="line"
+                role="group"
+                aria-label="Инструменты"
+              >
+                <button id="select" title="Выделить клавиши">
+                  <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
+                  >Выбор
+                </button>
+                <button id="brush" title="Рисовать цветом или эффектом">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+                    /></svg
+                  >Кисть
+                </button>
+                <button id="erase" title="Стереть мазки и показать фон">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
+                  >Ластик
+                </button>
+                <button
+                  id="sample"
+                  aria-label="Пипетка"
+                  title="Скопировать цвет, эффект и реакцию"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10"
+                    />
+                  </svg>
+                </button>
+                <button
+                  id="muteKeys"
+                  title="Погасить клавиши на всех слоях · повторный клик вернёт свет"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="8" />
+                    <path d="M6 6l12 12" /></svg
+                  >Выкл
+                </button>
+              </div>
+              <button id="routeOpen" title="Рисовать траекторию света">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="4" cy="17" r="2" />
+                  <circle cx="20" cy="7" r="2" />
+                  <path d="M6 17h9a3 3 0 0 0 0-6H9a2 2 0 0 1 0-4h9" /></svg
+                >Маршрут
+              </button>
+              <button id="clear" title="Очистить всё полотно">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
+                  /></svg
+                >Очистить
+              </button>
+              <div class="push"></div>
+              <button id="play" aria-pressed="false">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 5h18v14H3zM6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8"
+                  /></svg
+                >Тест клавиш
+              </button>
+              <button
+                id="focusMode"
+                aria-pressed="false"
+                title="Режим без панелей"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg
+                >Фокус
+              </button>
+              <button id="undo" title="Отменить последнее изменение">
+                ↶ Отменить
+              </button>
+              <button id="redo" aria-label="Повторить" title="Повторить">
+                ↷</button
+              ><button id="pause" aria-label="Пауза">Ⅱ</button>
+            </div>
+            <div id="tune" hidden>
+              Тест LED <input type="number" id="probe" min="0" value="0" />
+              <button id="prev">−</button><button id="next">+</button> Нажмите
+              на схеме тот LED, который светится на клавиатуре.
+              <button id="reset">Сброс карты</button>
+            </div>
+            <div id="playInfo" class="line" hidden>
+              <span>Тест нажатий</span><strong id="keyTotal"></strong
+              ><span id="heldTotal"></span>
+              <div class="push"></div>
+              <button id="restart">Сброс</button>
+            </div>
+            <div class="bench">
+              <div class="canvas"><div id="board" class="solid"></div></div>
+            </div>
+            <div class="line strip">
+              <div id="groups" class="line"></div>
+              <div class="push"></div>
+              <button
+                id="unmute"
+                hidden
+                title="Вернуть свет всем отключённым клавишам"
+              ></button
+              ><span id="selected"></span>
+            </div>
+            <div class="line paintbar">
+              <span id="brushDot"></span><span id="target"></span>
+              <button
+                id="darken"
+                title="Чёрная заливка выделения на активном слое"
+              >
+                Чёрный</button
+              ><button id="muteSelection"></button>
+              <button id="fill">Залить</button>
+              <div class="line" id="clipboard">
+                <button
+                  id="copyKeys"
+                  aria-label="Копировать LED"
+                  title="Копировать подсветку · Ctrl+C"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <rect x="8" y="8" width="13" height="13" rx="2" />
+                    <path d="M6 16H3V3h13v3" />
+                  </svg>
+                </button>
+                <button
+                  id="pasteKeys"
+                  aria-label="Вставить LED"
+                  title="Вставить подсветку · Ctrl+V"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24">
+                    <rect x="8" y="2" width="8" height="5" rx="1" />
+                    <path d="M8 5H4v16h16V5h-4M8 12h8M8 16h6" />
+                  </svg>
+                </button>
+                <button
+                  id="mirrorKeys"
+                  title="Отразить выделение по горизонтали"
+                  aria-label="Зеркало"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 2v20M9 5v14H2zM15 5v14h7z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="push"></div>
+              <button id="origin" title="Укажите центр движения на раскладке">
+                ◎ Центр</button
+              ><button id="centerReset" title="Сбросить центр" hidden>×</button>
+              <button id="renderMode" title="Переключить вид клавиш">
+                Заливка
+              </button>
+              <select id="preset" aria-label="Готовые пресеты">
+                <option value="">Пресеты</option>
+              </select>
+            </div>
+          </section>
+          <section class="fx">
+            <div class="line">
+              <div id="fxTabs" class="line">
+                <button id="catalogOpen" aria-expanded="false">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="2" />
+                    <rect x="14" y="3" width="7" height="7" rx="2" />
+                    <rect x="3" y="14" width="7" height="7" rx="2" />
+                    <rect x="14" y="14" width="7" height="7" rx="2" /></svg
+                  >Коллекция
+                </button>
+
+                <button class="active" id="motionTab">
+                  Эффекты <small>36</small></button
+                ><button id="reactionTab">Отклик <small>24</small></button>
+              </div>
+              <div class="push"></div>
+              <label
+                class="toLayer"
+                title="Каждый эффект — отдельным слоем поверх текущего. Alt + клик действует один раз."
+                ><input type="checkbox" id="ontoLayer" />На новый слой</label
+              >
+            </div>
+            <div id="audition" class="line" hidden>
+              <span>Проба</span><b id="tryName"></b>
+              <div id="trace"></div>
+            </div>
+            <section id="catalog" hidden>
+              <div class="line">
+                <div id="categories" class="line"></div>
+                <div class="push"></div>
+                <input
+                  id="query"
+                  type="search"
+                  aria-label="Найти пресет"
+                  placeholder="Найти пресет"
+                /><button id="catalogClose" aria-label="Закрыть коллекцию">
+                  ×
+                </button>
+              </div>
+              <div id="choices"></div>
+              <small
+                >Наведите для примерки. Нажатие заменит полотно в профиле ·
+                Ctrl+Z отменяет.</small
+              >
+            </section>
+            <div id="effects"></div>
+            <div id="reactGrid" hidden></div>
+          </section>
+        </div>
+        <div class="panels">
           <div id="casePanel" hidden>
             <div class="line">
               <h2>Подсветка корпуса</h2>
@@ -259,195 +411,165 @@
             </div>
           </div>
 
-          <div class="line strip">
-            <div id="groups" class="line"></div>
-            <div class="push"></div>
-            <span id="selected"></span>
+          <div class="inspector">
+            <small id="editing"></small>
+            <h2 id="effectName"></h2>
           </div>
-          <div class="line paintbar">
-            <span id="brushDot"></span><span id="target"></span>
-            <button
-              id="darken"
-              title="Чёрная заливка выделения на активном слое"
-            >
-              Погасить
-            </button>
-            <button id="fill">Залить</button>
-            <div class="line" id="clipboard">
-              <button
-                id="copyKeys"
-                aria-label="Копировать LED"
-                title="Копировать подсветку · Ctrl+C"
-              >
-                <svg viewBox="0 0 24 24">
-                  <rect x="8" y="8" width="13" height="13" rx="2" />
-                  <path d="M6 16H3V3h13v3" />
-                </svg>
-              </button>
-              <button
-                id="pasteKeys"
-                aria-label="Вставить LED"
-                title="Вставить подсветку · Ctrl+V"
-                disabled
-              >
-                <svg viewBox="0 0 24 24">
-                  <rect x="8" y="2" width="8" height="5" rx="1" />
-                  <path d="M8 5H4v16h16V5h-4M8 12h8M8 16h6" />
-                </svg>
-              </button>
-              <button
-                id="mirrorKeys"
-                title="Отразить выделение по горизонтали"
-                aria-label="Зеркало"
-              >
-                <svg viewBox="0 0 24 24">
-                  <path d="M12 2v20M9 5v14H2zM15 5v14h7z" />
-                </svg>
-              </button>
+          <section class="palette">
+            <div class="line">
+              <h2>Цвет</h2>
+              <div class="push"></div>
+              <select id="scheme" aria-label="Палитра"></select>
             </div>
-            <div class="push"></div>
-            <button id="origin" title="Укажите центр движения на раскладке">
-              ◎ Центр</button
-            ><button id="centerReset" title="Сбросить центр" hidden>×</button>
-            <button id="renderMode" title="Переключить вид клавиш">
-              Заливка
-            </button>
-            <select id="preset" aria-label="Готовые пресеты">
-              <option value="">Пресеты</option>
-            </select>
-          </div>
-        </section>
+            <div id="colors"></div>
+            <div id="gradient"></div>
+            <div id="sv" aria-label="Насыщенность и яркость" tabindex="0">
+              <i></i>
+            </div>
+            <input
+              type="range"
+              id="hue"
+              min="0"
+              max="359"
+              aria-label="Цветовой тон"
+            />
+            <div id="channels"></div>
+            <h3>Быстрые цвета</h3>
+            <div id="swatches" class="line"></div>
+            <h3>Недавние</h3>
+            <div id="recent" class="line"></div>
+          </section>
+          <section class="params">
+            <div class="line">
+              <h2>Параметры</h2>
+              <div class="push"></div>
+              <button id="reverse" title="Развернуть движение">⇄ Реверс</button>
+            </div>
+            <div id="sliders"></div>
+            <div id="directions" class="line"></div>
+            <div class="line" id="layers">
+              <label for="blend">Выделение</label
+              ><select id="blend">
+                <option value="normal">Обычное</option>
+                <option value="screen">Свечение</option>
+                <option value="add">Сложение</option>
+                <option value="lighten">Светлее</option>
+                <option value="multiply">Умножение</option>
+                <option value="difference">Разность</option>
+              </select>
+              <div class="push"></div>
+              <input
+                id="opacity"
+                aria-label="Непрозрачность выделения"
+                type="range"
+                min="0"
+                max="100"
+              /><output id="alpha"></output>
+            </div>
+            <div id="reactTools" hidden>
+              <button
+                id="responseLayer"
+                title="Добавить прозрачный отклик поверх выбранных клавиш"
+              >
+                ＋ Слой отклика
+              </button>
+              <div class="line">
+                <label for="trigger">Запуск</label
+                ><select id="trigger">
+                  <option value="press">При нажатии</option>
+                  <option value="hold">При удержании</option>
+                  <option value="release">При отпускании</option>
+                </select>
+              </div>
+              <div class="line">
+                <label for="decay">Длительность</label
+                ><input
+                  id="decay"
+                  type="range"
+                  min="40"
+                  max="200"
+                  step="5"
+                /><output id="decayVal"></output>
+              </div>
+            </div>
+            <div class="line reaction">
+              При нажатии
+              <div class="push"></div>
+              <select id="react" aria-label="Реакция на нажатие"></select
+              ><button id="demo">Тест</button>
+            </div>
+            <div class="response">
+              <div class="line">
+                <strong>Отклик</strong>
+                <div class="push"></div>
+                <label><input type="checkbox" id="only" /> Только отклик</label>
+              </div>
+              <div class="line">
+                <label for="accent">Цвет</label
+                ><input id="accent" type="color" value="#ffffff" /><button
+                  id="auto"
+                >
+                  Авто
+                </button>
+                <div class="push"></div>
+                <label for="power">Сила</label
+                ><input type="range" min="0" max="100" id="power" /><output
+                  id="strength"
+                ></output>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
       <div class="line helper">
         <span id="hint"></span>
         <div class="push"></div>
-        <span id="where"></span>
+        <span id="where"></span><span id="storage">Автосохранение</span
+        ><small>PRISM · 0.8</small>
       </div>
-      <div class="panels">
-        <section class="palette">
-          <div class="line">
-            <h2>Цвет</h2>
-            <div class="push"></div>
-            <select id="scheme" aria-label="Палитра"></select>
-          </div>
-          <div id="colors"></div>
-          <div id="gradient"></div>
-          <div id="sv" aria-label="Насыщенность и яркость" tabindex="0">
-            <i></i>
-          </div>
-          <input
-            type="range"
-            id="hue"
-            min="0"
-            max="359"
-            aria-label="Цветовой тон"
-          />
-          <div id="channels"></div>
-          <h3>Быстрые цвета</h3>
-          <div id="swatches" class="line"></div>
-          <h3>Недавние</h3>
-          <div id="recent" class="line"></div>
-        </section>
-        <section class="fx">
-          <div class="line">
-            <div id="fxTabs" class="line">
-              <button class="active" id="motionTab">
-                Эффекты <small>36</small></button
-              ><button id="reactionTab">Отклик <small>24</small></button>
-            </div>
-            <div class="push"></div>
-            <span id="effectName"></span>
-          </div>
-          <div id="audition" class="line" hidden>
-            <span>Проба</span><b id="tryName"></b>
-            <div id="trace"></div>
-          </div>
-          <div id="effects"></div>
-          <div id="reactGrid" hidden></div>
-          <div id="reactTools" hidden>
-            <button
-              id="responseLayer"
-              title="Добавить прозрачный отклик поверх выбранных клавиш"
-            >
-              ＋ Слой отклика
-            </button>
-            <div class="line">
-              <label for="trigger">Запуск</label
-              ><select id="trigger">
-                <option value="press">При нажатии</option>
-                <option value="hold">При удержании</option>
-                <option value="release">При отпускании</option>
-              </select>
-            </div>
-            <div class="line">
-              <label for="decay">Длительность</label
-              ><input
-                id="decay"
-                type="range"
-                min="40"
-                max="200"
-                step="5"
-              /><output id="decayVal"></output>
-            </div>
-          </div>
-          <div class="line reaction">
-            При нажатии
-            <div class="push"></div>
-            <select id="react" aria-label="Реакция на нажатие"></select
-            ><button id="demo">Тест</button>
-          </div>
-        </section>
-        <section class="params">
-          <div class="line">
-            <h2>Параметры</h2>
-            <div class="push"></div>
-            <button id="reverse" title="Развернуть движение">⇄ Реверс</button>
-          </div>
-          <div id="sliders"></div>
-          <div id="directions" class="line"></div>
-          <div class="line" id="layers">
-            <label for="blend">Выделение</label
-            ><select id="blend">
-              <option value="normal">Обычное</option>
-              <option value="screen">Свечение</option>
-              <option value="add">Сложение</option>
-            </select>
-            <div class="push"></div>
-            <input
-              id="opacity"
-              aria-label="Непрозрачность выделения"
-              type="range"
-              min="0"
-              max="100"
-            /><output id="alpha"></output>
-          </div>
-          <div class="response">
-            <div class="line">
-              <strong>Отклик</strong>
-              <div class="push"></div>
-              <label><input type="checkbox" id="only" /> Только отклик</label>
-            </div>
-            <div class="line">
-              <label for="accent">Цвет</label
-              ><input id="accent" type="color" value="#ffffff" /><button
-                id="auto"
-              >
-                Авто
-              </button>
-              <div class="push"></div>
-              <label for="power">Сила</label
-              ><input type="range" min="0" max="100" id="power" /><output
-                id="strength"
-              ></output>
-            </div>
-          </div>
-        </section>
-      </div>
-      <footer>
-        PRISM &nbsp; / &nbsp; 0.7 &nbsp; · &nbsp; Неофициальный редактор MelGeek
-        <span id="storage">Автосохранение на устройстве</span>
-      </footer>
     </main>
+    <dialog id="naming">
+      <form>
+        <h2 id="nameTitle"></h2>
+        <input
+          type="text"
+          id="nameInput"
+          required
+          autocomplete="off"
+          aria-labelledby="nameTitle"
+        />
+        <div class="line">
+          <div class="push"></div>
+          <button type="button" id="nameCancel">Отмена</button
+          ><button class="primary" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="searchBox" aria-label="Поиск">
+      <div class="line">
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="10" cy="10" r="6.5" />
+          <path d="m15 15 6 6" /></svg
+        ><input
+          id="lookup"
+          type="search"
+          placeholder="Эффект, пресет, слой или действие"
+          autocomplete="off"
+        /><button id="searchEnd">Esc</button>
+      </div>
+      <div id="matches"></div>
+      <small
+        >↑ ↓ выбор &nbsp; · &nbsp; Enter применить &nbsp; · &nbsp; Alt + Enter
+        на новый слой</small
+      >
+    </dialog>
     <dialog id="bindings">
       <h2>Быстрые профили</h2>
       <p>
@@ -538,6 +660,7 @@
     <script src="live.js"></script>
     <script src="workspace.js"></script>
     <script src="console.js"></script>
+    <script src="desktop.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
