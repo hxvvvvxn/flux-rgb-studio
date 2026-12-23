@@ -39,6 +39,7 @@ function newBlank() {
   if (paused) $("pause").click();
   profiles.push(p);
   switchProfile(profiles.length - 1);
+  fadeFrom = null;
   if (!$("catalog").hidden) $("catalogClose").click();
   tab(false);
   $("ontoLayer").checked = false;
@@ -347,6 +348,7 @@ function searchActions() {
     commands.push({ type, name, run });
   }
   for (const [id, title] of Object.entries({
+    trialOpen: "Тест без фона",
     openLab: "Конструктор эффектов",
     blank: "Пустой профиль",
     newLayer: "Добавить слой",

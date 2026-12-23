@@ -75,6 +75,7 @@ const assert = require("node:assert/strict");
       ),
     );
     await click("clear");
+    await click("brush");
     const lamp = (i) => p.locator('.led[data-id="' + i + '"]');
     const a = await lamp(0).boundingBox(),
       b = await lamp(6).boundingBox();

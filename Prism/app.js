@@ -465,7 +465,10 @@ function setupCanvas() {
     profile().settings = all.map(() => structuredClone(defaults));
     profile().background = false;
     delete profile().piece;
-    tool = "brush";
+    // The next effect applies to the whole empty canvas, just as on a new profile.
+    tool = "select";
+    fadeFrom = null;
+    if (!$("catalog").hidden) $("catalogClose").click();
     selected = new Set(all);
     refresh();
   };
@@ -788,6 +791,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
+  if ($("trial").open) return;
   if ($("lab").open || $("studioDialog").open || $("layerDialog").open) return;
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
@@ -1178,8 +1182,9 @@ function frame(now, timer = false) {
   if (now - last < 32) return;
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
-  updateSequence(now);
   updateOutput(now);
+  if ($("trial").open) return renderTrial(now);
+  updateSequence(now);
   hits = hits.filter((h) => h.up == null || clock - h.up < 9);
   const previewHits = preview?.example
     ? [
@@ -1249,6 +1254,7 @@ setupDesktop();
 setupPro();
 setupFinish();
 setupLab();
+setupTrial();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

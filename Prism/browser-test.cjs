@@ -89,7 +89,8 @@ const assert = require("node:assert/strict");
           document.querySelectorAll(".off").length ===
           document.querySelectorAll(".led").length,
       );
-      assert.equal(await p.getAttribute("#brush", "aria-pressed"), "true");
+      assert.equal(await p.getAttribute("#select", "aria-pressed"), "true");
+      await p.click("#brush");
       await p.locator("#swatches button").first().click();
       const lamp = (i) => p.locator('.led[data-id="' + i + '"]');
       await lamp(1).scrollIntoViewIfNeeded();
