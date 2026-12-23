@@ -5,6 +5,12 @@ const presets = {
   Ледник: ["#d0ffff", "#23d7ff", "#2154ff"],
   Сакура: ["#ffe1f6", "#ff4c9a", "#ab4fff"],
   Матрица: ["#beff68", "#00ed76", "#018882"],
+  "Розовый лёд": ["#ff56ac", "#e7c6ff", "#34ffff"],
+  Кинцуги: ["#ffd05e", "#582211", "#fff5bc"],
+  Кобальт: ["#0816bb", "#1399ff", "#e4ffff"],
+  Медуза: ["#2cf68b", "#008da9", "#ce55ff"],
+  Янтарь: ["#ff4422", "#ffaf22", "#fff3ba"],
+  Дымка: ["#617ab9", "#d8e6ff", "#b88dff"],
   Закат: ["#ffce87", "#ff4488", "#6824fc"],
 };
 const effects = [
@@ -56,6 +62,12 @@ const reactions = [
   "Звёздная пыль",
   "Луч",
   "Затмение",
+  "Салют",
+  "Сонар",
+  "Север",
+  "Лепестки",
+  "Шлейф",
+  "Разлом",
 ];
 const defaults = {
   fx: 0,
@@ -215,8 +227,8 @@ function prepare(s) {
 }
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
-    x = l.x - 8,
-    y = l.y - 2.5,
+    x = l.x - (s.center?.[0] ?? 8),
+    y = l.y - (s.center?.[1] ?? 2.5),
     k = 1 / (3 + s.size * 0.23);
   const u = (x * s.cos + y * s.sin) * k,
     v = (y * s.cos - x * s.sin) * k;
@@ -409,7 +421,18 @@ function color(s, l, id, seconds, hits) {
   let heat = 0;
   if (mode)
     for (const h of hits) {
-      const age = (seconds - h.time) * (0.45 + s.speed / 60);
+      const start = s.trigger === "release" ? h.up : h.time;
+      if (start == null || seconds < start) continue;
+      const factor = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
+      let age = (seconds - start) * factor;
+      if (s.trigger === "hold") {
+        const held = Math.min(seconds, h.up ?? seconds) - start;
+        if (held < 0.16) continue;
+        age =
+          h.up == null
+            ? frac((held - 0.16) * factor) * 0.82
+            : (seconds - h.up) * factor;
+      }
       const d = Math.hypot(l.x - h.x, l.y - h.y);
       let a = 0;
       if (mode === 1)
@@ -484,6 +507,50 @@ function color(s, l, id, seconds, hits) {
       if (mode === 15) {
         a = Math.exp(-((d - age * 8) ** 2) * 0.7) * fade;
         tint = s.only ? [126, 88, 255] : [0, 0, 0];
+      }
+      if (mode === 16) {
+        const radius = 7 * (1 - Math.exp(-age * 3));
+        const ray = wave(angle * 1.6 + seed * 0.04) ** 5;
+        a = Math.exp(-((radius - d) ** 2) * 0.7) * fade * (0.22 + 0.78 * ray);
+        tint = palette(s.rgb, angle / (Math.PI * 2) + seed * 0.12);
+      }
+      if (mode === 17) {
+        const phase = age * 9 - d;
+        a =
+          phase < 0
+            ? 0
+            : Math.pow(wave(phase / 2.5), 4) * Math.exp(-phase * 0.32) * fade;
+        tint = mix(s.rgb[0], s.rgb[2], clamp(d / 11));
+      }
+      if (mode === 18) {
+        a =
+          Math.exp(
+            -Math.abs(dx + 0.35 * Math.sin(dy + age * 7)) * 0.95 -
+              Math.abs(dy + age * 6) * 0.8,
+          ) * fade;
+        tint = palette(s.rgb, age + dy * 0.12);
+      }
+      if (mode === 19) {
+        const petal = wave((angle * 3) / Math.PI - age * 0.65);
+        a =
+          Math.exp(
+            -((d - (1 + petal * 3) * Math.sin(clamp(age) * Math.PI)) ** 2) *
+              1.6,
+          ) * fade;
+        tint = mix(s.rgb[1], s.rgb[0], petal);
+      }
+      if (mode === 20) {
+        a =
+          Math.exp(-Math.abs(dy) * 2.5 - Math.abs(dx - age * 10) * 0.46) * fade;
+        tint = mix(s.rgb[2], s.rgb[0], clamp(1 - Math.abs(dx - age * 10) / 4));
+      }
+      if (mode === 21) {
+        const offset = Math.sin(dx * 8 + Math.floor(age * 12)) * 0.52;
+        a =
+          Math.exp(-Math.abs(dy - offset) * 2.2) *
+          clamp(1 + age * 15 - Math.abs(dx)) *
+          fade;
+        tint = mix(s.rgb[1], [255, 255, 255], wave(dx * 0.32 - age * 3));
       }
       if (a > 0.005) {
         const fallback =

@@ -1100,3 +1100,309 @@ dialog::backdrop {
     margin-top: 6px;
   }
 }
+/* Live controls */
+header {
+  margin-bottom: 0;
+}
+.deck {
+  gap: 7px;
+  padding: 12px 0;
+}
+#quick {
+  gap: 6px;
+  min-width: 0;
+}
+#quick button,
+.deck > button {
+  padding: 7px 10px;
+  font-size: 12px;
+  min-height: 33px;
+}
+#quick button {
+  background: #191b20;
+  gap: 7px;
+}
+#quick button.active {
+  background: #ffcf5912;
+  box-shadow: inset 0 -2px #ffcf59;
+}
+#quick button:hover {
+  border-color: var(--gold);
+}
+#quick i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+#quick span {
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+kbd {
+  font:
+    11px ui-monospace,
+    monospace;
+  color: #acafbb;
+  background: #0f1014;
+  border: 1px solid #33363f;
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+#quick .active kbd {
+  color: var(--gold);
+}
+#pin {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+#bindings {
+  width: min(450px, 96%);
+}
+#bindings p {
+  color: var(--muted);
+}
+#bindRows {
+  display: grid;
+  gap: 7px;
+  margin: 17px auto;
+}
+#bindRows button {
+  justify-content: flex-start;
+  gap: 14px;
+}
+#bindRows span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bindRows strong {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 12px;
+}
+#playInfo {
+  background: #182a26;
+  color: #6ce4b8;
+  padding: 8px 14px;
+  gap: 18px;
+  font-size: 12px;
+}
+#restart {
+  padding: 4px 8px;
+}
+#board.aiming .led {
+  cursor: crosshair;
+  outline: 1px dashed #fff6;
+  outline-offset: -2px;
+}
+#board.aiming .led:hover {
+  outline: 2px solid #fff;
+}
+#board.checking .led {
+  cursor: pointer;
+}
+#board.checking .led.checked {
+  outline: 2px solid #54f0b2;
+  outline-offset: -2px;
+  z-index: 2;
+}
+#board .led.pressed {
+  outline: 2px solid white !important;
+  outline-offset: -2px;
+  filter: brightness(1.7);
+  transform: translateY(0.12cqw);
+  z-index: 3;
+}
+#board.checking .led.chosen:not(.checked):not(.pressed) {
+  outline: none;
+}
+#play[aria-pressed="true"] {
+  color: #79e5be;
+  background: #16332b;
+  border-color: #427f6c;
+}
+.focus .work {
+  grid-template-columns: 1fr;
+}
+.focus aside,
+.focus .panels,
+.focus .strip,
+.focus .paintbar,
+.focus .helper,
+.focus footer {
+  display: none;
+}
+.focus .canvas {
+  max-width: min(1240px, 146vh);
+  padding: 4% 0;
+}
+.focus #focusMode {
+  background: var(--gold);
+  color: #201804;
+}
+#fxTabs {
+  gap: 3px;
+}
+#fxTabs button {
+  border: 0;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 8px;
+}
+#fxTabs .active {
+  color: var(--gold);
+  background: #ffcf5915;
+}
+#fxTabs .active small {
+  color: var(--gold);
+  background: #ffcf5915;
+}
+#audition {
+  padding: 6px 0 0;
+  gap: 10px;
+  height: 21px;
+}
+#tryName {
+  font:
+    10px ui-monospace,
+    monospace;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+#trace {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+}
+#trace i {
+  flex: 1;
+  border-radius: 2px;
+  height: 5px;
+}
+#audition.trying #tryName {
+  color: var(--gold);
+}
+#audition.trying #trace i {
+  height: 9px;
+}
+#reactGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1;
+  margin: 10px 0;
+}
+#reactGrid button {
+  flex-direction: column;
+  white-space: normal;
+  line-height: 1.14;
+  gap: 4px;
+  min-height: 46px;
+  padding: 6px 1px;
+  font-size: 11px;
+}
+.spark {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 19px;
+}
+.spark i {
+  width: 3px;
+  border-radius: 5px;
+  background: hsl(var(--tone) 85% 68%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #reactGrid button:hover i {
+    animation: meter 0.58s infinite alternate;
+  }
+}
+#reactTools {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+#reactTools .line {
+  font-size: 12px;
+  gap: 5px;
+}
+#reactTools select {
+  width: 100%;
+  padding: 5px;
+  font-size: 12px;
+}
+#reactTools input {
+  width: calc(100% - 45px);
+}
+#reactTools label {
+  width: 100%;
+  color: var(--muted);
+}
+#origin.active {
+  background: #ffcf59;
+  color: #1b1712;
+}
+#origin:not(.active) {
+  color: #e1c276;
+}
+@media (max-width: 1180px) {
+  #quick span {
+    max-width: 77px;
+  }
+  #quick button,
+  .deck > button {
+    padding: 6px;
+  }
+  #quick button {
+    gap: 5px;
+  }
+}
+@media (max-width: 640px) {
+  #quick {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+  #quick button {
+    flex-shrink: 0;
+  }
+  #reactGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #fxTabs button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  #playInfo {
+    gap: 6px;
+  }
+}
+#responseLayer {
+  grid-column: 1/-1;
+  color: var(--gold);
+  background: #ffcf590d;
+  border-color: #ffcf5933;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+#reactTools {
+  row-gap: 7px;
+}
+#effectName {
+  max-width: 38%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#tryName {
+  white-space: nowrap;
+}
+#trace {
+  min-width: 60px;
+}

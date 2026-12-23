@@ -82,7 +82,7 @@ const assert = require("node:assert/strict");
       await p.click("#undo");
       await p.click("#cal");
       assert.equal(await p.locator("#library").count(), 0);
-      assert.equal(await p.locator("#react option").count(), 16);
+      assert.equal(await p.locator("#react option").count(), 22);
       await p.click("#clear");
       await p.waitForFunction(
         () =>
@@ -289,6 +289,86 @@ const assert = require("node:assert/strict");
       4,
     );
     console.log("Layers, visibility, controls, persistence and v0.3 import OK");
+    assert.equal(await p.locator("#quick button").count(), 5);
+    await p.keyboard.press("Alt+2");
+    assert.equal(await p.evaluate(() => profile().name), "Арена");
+    assert.equal(await p.locator("#stack .layerRow").count(), 2);
+    for (const n of [2, 3, 4]) await p.locator("#quick button").nth(n).click();
+    await p.click("#pin");
+    await p.locator("#bindRows button").nth(2).click();
+    await p.keyboard.press("Alt+1");
+    await p.reload();
+    await p.keyboard.press("Alt+3");
+    assert.equal(await p.evaluate(() => profile().name), "Полночь");
+    await p.click("#clear");
+    await p.click("#select");
+    await p.click("#swatches button");
+    const saved = await p.evaluate(() => JSON.stringify(profile()));
+    const col = await p.evaluate(() => leds[10].rgb);
+    await p.locator("#effects button").nth(2).hover();
+    await p.waitForFunction((c) => !!preview && leds[10].rgb !== c, col);
+    assert.equal(await p.evaluate(() => JSON.stringify(profile())), saved);
+    await p.locator("#motionTab").hover();
+    await p.waitForFunction((c) => !preview && leds[10].rgb === c, col);
+    await p.locator("#effects button").nth(3).click();
+    await p.click("#origin");
+    await p.locator('.led[data-id="19"]').click();
+    assert(
+      await p.evaluate(
+        () =>
+          config().center[0] === board.lamps[19].x &&
+          selected.size === all.length,
+      ),
+    );
+    await p.click("#centerReset");
+    assert(await p.evaluate(() => config().center === null));
+    await p.click("#reactionTab");
+    assert.equal(await p.locator("#reactGrid button").count(), 21);
+    await p.locator("#reactGrid button").nth(1).click();
+    await p.selectOption("#trigger", "release");
+    await p.check("#only");
+    await p.locator("#decay").press("End");
+    assert(await p.evaluate(() => config().decay === 200));
+    await p.click("#play");
+    await p.keyboard.down("w");
+    await p.keyboard.down("a");
+    assert.equal(await p.locator(".pressed").count(), 2);
+    await p.waitForTimeout(100);
+    assert.equal(
+      await p.evaluate(() => document.querySelector(".pressed").rgb),
+      "rgb(0,0,0)",
+    );
+    await p.keyboard.up("w");
+    await p.waitForFunction(
+      () =>
+        leds[board.keys.find((k) => k.code === "KeyW").ids[0]].rgb !==
+        "rgb(0,0,0)",
+    );
+    await p.keyboard.up("a");
+    assert.equal(await p.locator(".checked").count(), 2);
+    await p.click("#restart");
+    assert.equal(await p.locator(".checked").count(), 0);
+    await p.click("#play");
+    await p.click("#focusMode");
+    assert.equal(await p.locator(".panels").isVisible(), false);
+    await p.keyboard.press("Escape");
+    assert.equal(await p.locator(".panels").isVisible(), true);
+    await p.reload();
+    assert.equal(await p.inputValue("#trigger"), "release");
+    await p.click("#reactionTab");
+    await p.click("#responseLayer");
+    assert(
+      await p.evaluate(
+        () =>
+          profile().stack.length === 2 &&
+          activeLayer().pixels.every((s) => s.only && s.blend === "screen"),
+      ),
+    );
+    await p.click("#undo");
+    assert.equal(await p.locator("#stack .layerRow").count(), 1);
+    console.log(
+      "Quick profiles, hover, key tester, focus, centre and triggers OK",
+    );
     for (const width of [1440, 1280, 1181, 1024, 768, 390]) {
       await p.setViewportSize({ width, height: 900 });
       const actual = await p.evaluate(() => document.body.scrollWidth);

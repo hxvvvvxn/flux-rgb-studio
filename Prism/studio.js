@@ -62,11 +62,17 @@ function visible(i, top = profile().stack.length - 1) {
   return p.background ? p.settings[i] : null;
 }
 function compile(i) {
+  compiled[i] = composeAt(i);
+}
+function composeAt(i, override = null, onBase = false) {
   const p = profile();
-  let cfg = p.background ? prepare(p.settings[i]) : null;
+  let cfg = p.background
+    ? prepare(onBase && override ? override : p.settings[i])
+    : null;
   for (const layer of p.stack) {
-    const s = layer.pixels[i];
-    if (!layer.enabled || !s) continue;
+    const editing = override && !onBase && layer === p.stack[p.active];
+    const s = editing ? override : layer.pixels[i];
+    if ((!layer.enabled && !editing) || !s) continue;
     const next = prepare(s);
     if (
       cfg &&
@@ -75,13 +81,18 @@ function compile(i) {
       next.under = cfg;
     cfg = next;
   }
-  compiled[i] = cfg;
+  return cfg;
 }
-function renderPixel(cfg, i) {
+function renderPixel(cfg, i, events = hits) {
   if (!cfg) return [0, 0, 0];
-  const rgb = color(cfg, board.lamps[i], i, clock, hits);
+  const rgb = color(cfg, board.lamps[i], i, clock, events);
   return cfg.under || (cfg.opacity ?? 100) < 100
-    ? composite(renderPixel(cfg.under, i), rgb, cfg.blend, cfg.opacity ?? 100)
+    ? composite(
+        renderPixel(cfg.under, i, events),
+        rgb,
+        cfg.blend,
+        cfg.opacity ?? 100,
+      )
     : rgb;
 }
 function activate(index) {

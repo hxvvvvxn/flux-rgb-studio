@@ -39,6 +39,25 @@
     </header>
     <main class="wrap">
       <div id="msg" role="status" hidden></div>
+      <div class="line deck">
+        <div id="quick" class="line" aria-label="Быстрые профили"></div>
+        <button id="pin" title="Привязать текущий профиль к сочетанию клавиш">
+          Назначить
+        </button>
+        <div class="push"></div>
+        <button id="play" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M3 5h18v14H3zM6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8"
+            /></svg
+          >Тест клавиш
+        </button>
+        <button id="focusMode" aria-pressed="false" title="Режим без панелей">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg
+          >Фокус
+        </button>
+      </div>
       <div class="work">
         <aside>
           <div class="line">
@@ -143,6 +162,12 @@
             схеме тот LED, который светится на клавиатуре.
             <button id="reset">Сброс карты</button>
           </div>
+          <div id="playInfo" class="line" hidden>
+            <span>Тест нажатий</span><strong id="keyTotal"></strong
+            ><span id="heldTotal"></span>
+            <div class="push"></div>
+            <button id="restart">Сброс</button>
+          </div>
           <div class="canvas"><div id="board" class="solid"></div></div>
 
           <div class="line strip">
@@ -154,6 +179,9 @@
             <span id="brushDot"></span><span id="target"></span>
             <button id="fill">Залить</button>
             <div class="push"></div>
+            <button id="origin" title="Укажите центр движения на раскладке">
+              ◎ Центр</button
+            ><button id="centerReset" title="Сбросить центр" hidden>×</button>
             <button id="renderMode" title="Переключить вид клавиш">
               Заливка
             </button>
@@ -195,12 +223,46 @@
         </section>
         <section class="fx">
           <div class="line">
-            <h2>Эффекты</h2>
-            <small>30</small>
+            <div id="fxTabs" class="line">
+              <button class="active" id="motionTab">
+                Эффекты <small>30</small></button
+              ><button id="reactionTab">Отклик <small>21</small></button>
+            </div>
             <div class="push"></div>
             <span id="effectName"></span>
           </div>
+          <div id="audition" class="line" hidden>
+            <span>Проба</span><b id="tryName"></b>
+            <div id="trace"></div>
+          </div>
           <div id="effects"></div>
+          <div id="reactGrid" hidden></div>
+          <div id="reactTools" hidden>
+            <button
+              id="responseLayer"
+              title="Добавить прозрачный отклик поверх выбранных клавиш"
+            >
+              ＋ Слой отклика
+            </button>
+            <div class="line">
+              <label for="trigger">Запуск</label
+              ><select id="trigger">
+                <option value="press">При нажатии</option>
+                <option value="hold">При удержании</option>
+                <option value="release">При отпускании</option>
+              </select>
+            </div>
+            <div class="line">
+              <label for="decay">Длительность</label
+              ><input
+                id="decay"
+                type="range"
+                min="40"
+                max="200"
+                step="5"
+              /><output id="decayVal"></output>
+            </div>
+          </div>
           <div class="line reaction">
             При нажатии
             <div class="push"></div>
@@ -236,9 +298,7 @@
             <div class="line">
               <strong>Отклик</strong>
               <div class="push"></div>
-              <label
-                ><input type="checkbox" id="only" /> Только при нажатии</label
-              >
+              <label><input type="checkbox" id="only" /> Только отклик</label>
             </div>
             <div class="line">
               <label for="accent">Цвет</label
@@ -257,14 +317,28 @@
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.4 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.5 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
+    <dialog id="bindings">
+      <h2>Быстрые профили</h2>
+      <p>
+        Назначьте текущий профиль на одну из пяти кнопок. Сочетания работают в
+        окне PRISM.
+      </p>
+      <div id="bindRows"></div>
+      <form method="dialog" class="line">
+        <button id="resetPins" type="button">По умолчанию</button>
+        <div class="push"></div>
+        <button>Закрыть</button>
+      </form>
+    </dialog>
     <dialog id="menu">
       <h2>Профили</h2>
       <p>Настройки хранятся локально для каждой раскладки.</p>
-      <button id="exp">Скачать JSON</button>
+      <button id="renameProfile">Переименовать</button
+      ><button id="exp">Скачать JSON</button>
       <button id="imp">Импорт JSON</button
       ><input id="upload" type="file" accept=".json" hidden />
       <button id="del">Удалить профиль</button>
@@ -275,6 +349,7 @@
     <script src="gallery.js"></script>
     <script src="hid.js"></script>
     <script src="studio.js"></script>
+    <script src="live.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

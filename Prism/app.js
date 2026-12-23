@@ -97,6 +97,14 @@ function validate(p) {
     };
     if (
       !s ||
+      (s.trigger !== undefined &&
+        !["press", "hold", "release"].includes(s.trigger)) ||
+      (s.decay !== undefined &&
+        (!Number.isInteger(s.decay) || s.decay < 40 || s.decay > 200)) ||
+      (s.center != null &&
+        (!Array.isArray(s.center) ||
+          s.center.length !== 2 ||
+          !s.center.every((v) => Number.isFinite(v) && Math.abs(v) < 32))) ||
       (s.reverse !== undefined && typeof s.reverse !== "boolean") ||
       (s.blend !== undefined &&
         !["normal", "screen", "add"].includes(s.blend)) ||
@@ -123,13 +131,16 @@ function message(t) {
 }
 function store() {
   try {
-    localStorage.setItem(key(), JSON.stringify({ profiles, current }));
+    localStorage.setItem(key(), JSON.stringify({ profiles, current, slots }));
+    $("storage").textContent = "Автосохранение на устройстве";
     localStorage.setItem("prism.model", model);
   } catch {
     $("storage").textContent = "Нет доступа к памяти · сохраните JSON";
   }
 }
 function load() {
+  clearPressed();
+  slots = [0, null, null, null, null];
   model = $("model").value;
   board = layout(model);
   hits = [];
@@ -162,6 +173,10 @@ function load() {
     if (obj && Number.isInteger(obj.current) && obj.profiles[obj.current]) {
       profiles = obj.profiles.map(validate);
       current = obj.current;
+      if (Array.isArray(obj.slots) && obj.slots.length === 5)
+        slots = obj.slots.map((i) =>
+          Number.isInteger(i) && profiles[i] ? i : null,
+        );
     }
   } catch {
     message("Не удалось прочитать локальные настройки. Открыт новый профиль.");
@@ -187,6 +202,7 @@ const source = (i) =>
 const config = () =>
   brushTools.includes(tool) ? brush : source(selected.values().next().value);
 function refresh() {
+  clearPressed();
   compiled = Array(all.length);
   all.forEach(compile);
   hits = [];
@@ -195,6 +211,8 @@ function refresh() {
   store();
 }
 function switchProfile(i) {
+  testMode(false);
+  centerMode(false);
   current = i;
   tool = "select";
   drag = null;
@@ -204,6 +222,7 @@ function switchProfile(i) {
     ...profiles.map((p, j) => new Option(p.name, j)),
   );
   $("profile").value = i;
+  showSlots();
   selected = new Set(all);
   refresh();
 }
@@ -256,6 +275,8 @@ function edit(changes, record = true) {
 function changeTool(id) {
   demoBrush = null;
   if (testing) $("cal").click();
+  if (playMode) testMode(false);
+  centerMode(false);
   if (id === "base" && !profile().background) {
     checkpoint();
     profile().background = true;
@@ -311,16 +332,18 @@ function syncCanvas() {
     ) +
     ")";
   $("target").textContent = "Кисть · " + effects[brush.fx];
-  $("hint").textContent = {
-    select:
-      "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
-    brush:
-      "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
-    erase: "Ведите по клавишам, чтобы вернуть фон. Без фона они погаснут.",
-    sample:
-      "Нажмите на клавишу, чтобы скопировать в кисть цвет, эффект и отклик.",
-    base: "Настройки фона действуют под всеми мазками. Нажмите «Кисть», чтобы рисовать поверх.",
-  }[tool];
+  $("hint").textContent = playMode
+    ? "Нажимайте клавиши на клавиатуре или на макете. Esc — выход из теста."
+    : {
+        select:
+          "Выделите клавиши и выберите эффект · Shift добавляет · Alt убирает · Shift+Del стирает",
+        brush:
+          "Выберите цвет или эффект и рисуйте · Правая кнопка стирает · Ctrl+Z отменяет мазок",
+        erase: "Ведите по клавишам, чтобы вернуть фон. Без фона они погаснут.",
+        sample:
+          "Нажмите на клавишу, чтобы скопировать в кисть цвет, эффект и отклик.",
+        base: "Настройки фона действуют под всеми мазками. Нажмите «Кисть», чтобы рисовать поверх.",
+      }[tool];
 }
 function setupCanvas() {
   for (const t of toolsList) $(t).onclick = () => changeTool(t);
@@ -331,6 +354,8 @@ function setupCanvas() {
     refresh();
   };
   $("clear").onclick = () => {
+    if (playMode) testMode(false);
+    centerMode(false);
     if (paused) $("pause").click();
     if (testing) $("cal").click();
     checkpoint();
@@ -510,10 +535,21 @@ function renderBoard() {
   $("probe").max = all.length - 1;
   $("probe").value = 0;
 }
-function hit(ids) {
+function hit(ids, held = false) {
   const l = board.lamps[ids[Math.floor(ids.length / 2)]];
-  hits.push({ x: l.x, y: l.y, time: clock, ids });
-  if (hits.length > 20) hits.shift();
+  const event = {
+    x: l.x,
+    y: l.y,
+    time: clock,
+    ids,
+    up: held ? null : clock + 0.32,
+  };
+  hits.push(event);
+  if (hits.length > 32) {
+    const expired = hits.findIndex((h) => h.up != null);
+    if (expired >= 0) hits.splice(expired, 1);
+  }
+  return event;
 }
 function point(x, y) {
   const id = document.elementFromPoint(x, y)?.dataset.id;
@@ -573,6 +609,7 @@ function movePointer(e) {
 $("board").oncontextmenu = (e) => e.preventDefault();
 $("board").onpointerdown = (e) => {
   if (drag || ![0, 2].includes(e.button)) return;
+  if (livePointer(e) || playMode || choosingCenter) return;
   demoBrush = null;
   e.preventDefault();
   if (tool === "base" && !testing) changeTool("select");
@@ -606,9 +643,39 @@ window.onkeydown = (e) => {
   if (
     e.repeat ||
     $("menu").open ||
+    $("bindings").open ||
     e.target.matches("input[type=text],input[type=number],textarea")
   )
     return;
+  if (e.code === "Escape") {
+    if (choosingCenter) {
+      centerMode(false);
+      sync();
+      return;
+    }
+    if (playMode) {
+      testMode(false);
+      sync();
+      return;
+    }
+    if (document.body.classList.contains("focus")) {
+      toggleFocus(false);
+      return;
+    }
+  }
+  if (e.altKey && !e.ctrlKey && /^Digit[1-5]$/.test(e.code)) {
+    e.preventDefault();
+    openSlot(Number(e.code.slice(-1)) - 1);
+    return;
+  }
+  if (playMode) {
+    const k = board.keys.find((k) => k.code === e.code);
+    if (k) {
+      e.preventDefault();
+      press(k, e.code);
+    }
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && ["KeyZ", "KeyY"].includes(e.code)) {
     e.preventDefault();
     $(e.shiftKey || e.code === "KeyY" ? "redo" : "undo").click();
@@ -623,7 +690,7 @@ window.onkeydown = (e) => {
     return;
   }
   const key = board.keys.find((k) => k.code === e.code);
-  if (key) hit(key.ids);
+  if (key) press(key, e.code);
 };
 $("demo").onclick = () => {
   if (paused) $("pause").click();
@@ -647,6 +714,8 @@ $("probe").onchange = () => step(0);
 $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 $("cal").onclick = () => {
+  if (playMode) testMode(false);
+  centerMode(false);
   testing = !testing;
   demoBrush = null;
   $("cal").classList.toggle("active", testing);
@@ -832,6 +901,7 @@ function setupEditor() {
   }
 }
 function sync() {
+  endPreview();
   syncCanvas();
   renderRail();
   const s = config();
@@ -843,6 +913,7 @@ function sync() {
     el.classList.toggle("active", !mixed && i === s.fx),
   );
 
+  syncLive();
   $("react").value = s.fx === 10 || s.fx === 11 ? s.fx - 9 : s.react;
   $("layers").hidden = tool === "base";
   $("blend").value = s.blend ?? "normal";
@@ -888,6 +959,7 @@ $("files").onclick = () => {
 };
 $("del").onclick = () => {
   if (profiles.length > 1 && confirm("Удалить «" + profile().name + "»?")) {
+    slots = slots.map((n) => (n === current ? null : n > current ? n - 1 : n));
     profiles.splice(current, 1);
     switchProfile(0);
     $("menu").close();
@@ -993,7 +1065,19 @@ function frame(now) {
   if (now - last < 32) return;
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
-  hits = hits.filter((h) => clock - h.time < 4.5);
+  hits = hits.filter((h) => h.up == null || clock - h.up < 9);
+  const previewHits = preview?.example
+    ? [
+        ...hits,
+        {
+          x: preview.x,
+          y: preview.y,
+          ids: [preview.origin],
+          time: clock - ((clock - preview.start) % 2),
+          up: clock - ((clock - preview.start) % 2) + 0.32,
+        },
+      ]
+    : hits;
   if (demoBrush && clock - demoBrush.time > 2.3) demoBrush = null;
   const data = [],
     map = profile().map,
@@ -1010,6 +1094,14 @@ function frame(now) {
     if (!testing && profile().master !== 100)
       rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
     data[map[i]] = rgb;
+    // Hover never changes live USB output or the saved profile.
+    if (preview?.cfg[i] && !testing) {
+      rgb = profile().disabled.includes(board.lamps[i].zone)
+        ? [0, 0, 0]
+        : renderPixel(preview.cfg[i], i, previewHits);
+      if (profile().master !== 100)
+        rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
+    }
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
       leds[i].style.setProperty("--rgb", css);
@@ -1022,6 +1114,7 @@ function frame(now) {
       "--rgb",
       leds[k.ids[Math.floor(k.ids.length / 2)]].rgb,
     );
+  updateStrip(now);
   link?.draw(data);
 }
 document.addEventListener("click", (e) => {
@@ -1030,6 +1123,7 @@ document.addEventListener("click", (e) => {
 setupCanvas();
 setupEditor();
 setupStudio();
+setupLive();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;
