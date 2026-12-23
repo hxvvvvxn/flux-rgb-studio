@@ -15,13 +15,15 @@ const {
   compatible,
   pictures,
   scenes,
+  trails,
   recipe,
+  routeEffects,
   effects,
   reactions,
   composite,
 } = vm.runInNewContext(
   src +
-    "\n;({layout,color,prepare,defaults,shellMap,checksum,packets,compatible,pictures,scenes,recipe,effects,reactions,composite})",
+    "\n;({layout,color,prepare,defaults,shellMap,checksum,packets,compatible,pictures,scenes,trails,recipe,effects,routeEffects,reactions,composite})",
 );
 assert.equal(checksum(Buffer.from("123456789")), 0x29b1);
 for (const [model, n] of [
@@ -32,9 +34,9 @@ for (const [model, n] of [
   const { keys, lamps } = layout(model);
   assert.equal(lamps.length, n);
   assert.equal(new Set(keys.map((k) => k.code)).size, model === "68" ? 68 : 79);
-  for (let fx = 0; fx < effects.length; fx++)
+  for (let fx = 0; fx < effects.length + routeEffects.length; fx++)
     for (let react = 0; react < reactions.length; react++) {
-      const cfg = prepare({ ...defaults, fx, react });
+      const cfg = prepare({ ...defaults, fx, react, phase: 0.23, steps: 23 });
       const frame = lamps.map((lamp, i) =>
         color(cfg, lamp, i, 4, [{ x: 3, y: 2, time: 3.75, ids: [i] }]),
       );
@@ -63,9 +65,16 @@ for (const p of pictures)
 for (const model of ["68", "79", "81"]) {
   const board = layout(model);
   const signatures = new Set();
-  for (const item of [...pictures, ...scenes]) {
+  for (const item of [...pictures, ...scenes, ...trails]) {
     const settings = recipe(board, item);
     assert.equal(settings.length, board.lamps.length);
+    if (item.shape) {
+      const path = settings.filter((s) => s.part === "ink");
+      assert.equal(new Set(path.map((s) => s.phase)).size, path.length);
+      assert(path.every((s) => s.steps === path.length));
+      if (item.shape !== "border")
+        assert.equal(path.length, board.keys.flatMap((k) => k.ids).length);
+    }
     if (item.rows) {
       assert(settings.filter((s) => s.part === "ink").length >= 10);
       assert(settings.some((s) => s.part === "back"));
@@ -80,7 +89,7 @@ for (const model of ["68", "79", "81"]) {
     );
     signatures.add(JSON.stringify(pixels));
   }
-  assert.equal(signatures.size, 40);
+  assert.equal(signatures.size, 46);
   const number = recipe(
     board,
     pictures.find((p) => p.name === "404"),
@@ -96,7 +105,7 @@ for (const model of ["68", "79", "81"]) {
   assert.deepEqual(Array.from(strokes.slice(0, 4)), [7, 6, 8, 4]);
   assert(strokes[4] >= 4);
 }
-console.log("120 gallery layouts OK");
+console.log("138 gallery layouts OK");
 const lamps = Array.from({ length: 79 }, (_, i) => ({
   lamp_id: i,
   lamp_purposes: 1,
@@ -125,7 +134,7 @@ assert(
   ),
 );
 console.log(
-  "Layout, 1980 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 2376 effect combinations, RGB reports, Hive and device filters OK",
 );
 
 assert.equal(reactions.length, 22);

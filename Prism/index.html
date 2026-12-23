@@ -138,6 +138,13 @@
                 </svg>
               </button>
             </div>
+            <button id="routeOpen" title="Рисовать траекторию света">
+              <svg viewBox="0 0 24 24">
+                <circle cx="4" cy="17" r="2" />
+                <circle cx="20" cy="7" r="2" />
+                <path d="M6 17h9a3 3 0 0 0 0-6H9a2 2 0 0 1 0-4h9" /></svg
+              >Маршрут
+            </button>
             <button id="clear" title="Очистить всё полотно">
               <svg viewBox="0 0 24 24">
                 <path
@@ -178,6 +185,38 @@
           <div class="line paintbar">
             <span id="brushDot"></span><span id="target"></span>
             <button id="fill">Залить</button>
+            <div class="line" id="clipboard">
+              <button
+                id="copyKeys"
+                aria-label="Копировать LED"
+                title="Копировать подсветку · Ctrl+C"
+              >
+                <svg viewBox="0 0 24 24">
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M6 16H3V3h13v3" />
+                </svg>
+              </button>
+              <button
+                id="pasteKeys"
+                aria-label="Вставить LED"
+                title="Вставить подсветку · Ctrl+V"
+                disabled
+              >
+                <svg viewBox="0 0 24 24">
+                  <rect x="8" y="2" width="8" height="5" rx="1" />
+                  <path d="M8 5H4v16h16V5h-4M8 12h8M8 16h6" />
+                </svg>
+              </button>
+              <button
+                id="mirrorKeys"
+                title="Отразить выделение по горизонтали"
+                aria-label="Зеркало"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 2v20M9 5v14H2zM15 5v14h7z" />
+                </svg>
+              </button>
+            </div>
             <div class="push"></div>
             <button id="origin" title="Укажите центр движения на раскладке">
               ◎ Центр</button
@@ -317,7 +356,7 @@
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.5 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.6 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -334,6 +373,52 @@
         <button>Закрыть</button>
       </form>
     </dialog>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="routeDialog">
+      <div class="line">
+        <h2>Маршрут света</h2>
+        <div class="push"></div>
+        <small id="routeCount"></small
+        ><button id="routeClose" aria-label="Закрыть">×</button>
+      </div>
+      <p>
+        Ведите по клавишам или выбирайте их по очереди. Правая кнопка убирает
+        точку.
+      </p>
+      <div class="line" id="pathTools">
+        <button id="snake">Змейка</button><button id="borderPath">Контур</button
+        ><button id="spiralPath">Спираль</button
+        ><button id="columnsPath">Столбцы</button
+        ><button id="chosenPath">Из выделения</button>
+        <div class="push"></div>
+        <button id="undoPath">↶ Назад</button
+        ><button id="clearPath">Очистить</button>
+      </div>
+      <div class="canvas" id="pathCanvas"></div>
+      <div id="routeModes"></div>
+      <div class="line pathOptions">
+        <label>Палитра<select id="pathColors"></select></label
+        ><label>
+          <span>Скорость <output id="routeSpeed"></output></span
+          ><input id="pathSpeed" type="range" min="0" max="100" /></label
+        ><label
+          ><span>Ширина <output id="routeSize"></output></span
+          ><input id="pathSize" type="range" min="0" max="100"
+        /></label>
+        <div class="pathFlags">
+          <label><input id="pathReverse" type="checkbox" /> Реверс</label
+          ><label title="Предпросмотр поверх всех видимых слоёв"
+            ><input id="pathMix" type="checkbox" /> На фоне</label
+          >
+        </div>
+      </div>
+      <div class="line pathFoot">
+        <span id="pathStatus"></span>
+        <div class="push"></div>
+        <button id="pathApply">В активный слой</button
+        ><button class="primary" id="pathNew">＋ Новый слой</button>
+      </div>
+    </dialog>
     <dialog id="menu">
       <h2>Профили</h2>
       <p>Настройки хранятся локально для каждой раскладки.</p>
@@ -342,6 +427,19 @@
       <button id="imp">Импорт JSON</button
       ><input id="upload" type="file" accept=".json" hidden />
       <button id="del">Удалить профиль</button>
+      <hr />
+      <h2>Резервная копия</h2>
+      <p>
+        Все раскладки, профили, привязки и карты Hive в этом браузере.
+        Восстановление добавит отсутствующие профили.
+      </p>
+      <button id="backup">Скачать всё</button>
+      <button id="restoreAll">Восстановить</button>
+      <input id="backupFile" type="file" accept=".json" hidden /><label
+        class="bindCheck"
+        ><input type="checkbox" id="restorePins" /> Заменить текущие привязки
+        Alt+1–5</label
+      >
       <p id="info"></p>
       <form method="dialog"><button>Закрыть</button></form>
     </dialog>
@@ -350,6 +448,7 @@
     <script src="hid.js"></script>
     <script src="studio.js"></script>
     <script src="live.js"></script>
+    <script src="workspace.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

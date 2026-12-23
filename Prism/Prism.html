@@ -435,7 +435,7 @@ input[type="range"] {
   container-type: inline-size;
   padding: 22px 0 29px;
 }
-#board {
+:is(#board, #routeBoard) {
   position: relative;
   background: linear-gradient(159deg, #424450, #181920 48%, #393943);
   border: 1px solid #555664;
@@ -499,7 +499,7 @@ input[type="range"] {
 .led:hover {
   filter: brightness(1.7);
 }
-#board {
+:is(#board, #routeBoard) {
   background: linear-gradient(145deg, #40434e, #1a1b22 52%, #2d303a);
   border-color: #5a5e69;
 }
@@ -509,11 +509,11 @@ input[type="range"] {
 #board .key span {
   color: color-mix(in srgb, var(--rgb), white 58%);
 }
-#board.solid .key .led:before {
+:is(#board, #routeBoard).solid .key .led:before {
   background: linear-gradient(#100f1422, #11131d51);
   box-shadow: none;
 }
-#board.solid .key span {
+:is(#board, #routeBoard).solid .key span {
   color: white;
   text-shadow: 0 1px 3px #000b;
 }
@@ -530,7 +530,7 @@ input[type="range"] {
   z-index: 2;
   outline: 2px solid white;
 }
-#board .led.off {
+:is(#board, #routeBoard) .led.off {
   background: #333641;
   box-shadow: none;
 }
@@ -989,14 +989,14 @@ dialog::backdrop {
 #effects button.active svg {
   filter: drop-shadow(0 0 4px #ffcf5933);
 }
-#board.solid .key .led:before {
+:is(#board, #routeBoard).solid .key .led:before {
   background: linear-gradient(170deg, #20202b22, #0b0c1a6b);
   border-bottom: 1px solid #06081744;
 }
-#board.solid .key span {
+:is(#board, #routeBoard).solid .key span {
   text-shadow: 0 1px 3px #010102d9;
 }
-#board.solid .key .led.off:before {
+:is(#board, #routeBoard).solid .key .led.off:before {
   background: linear-gradient(#252833, #17181f);
 }
 @media (min-width: 1021px) and (max-height: 1050px) {
@@ -1412,6 +1412,163 @@ kbd {
 #trace {
   min-width: 60px;
 }
+#clipboard {
+  gap: 3px;
+}
+#clipboard button {
+  padding: 5px 7px;
+}
+#clipboard svg,
+#routeOpen svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #262932;
+  color: white;
+  box-shadow: 0 10px 24px #0007;
+  border: 1px solid #474956;
+  border-radius: 12px;
+  padding: 12px 18px;
+  width: max-content;
+  max-width: 92vw;
+}
+#menu {
+  width: min(590px, 94vw);
+}
+#menu button {
+  margin: 2px;
+}
+#menu hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+#menu p,
+#routeDialog p,
+.bindCheck {
+  color: var(--muted);
+}
+.bindCheck {
+  display: block;
+  margin: 10px 0;
+}
+#routeDialog {
+  width: min(940px, 96vw);
+  max-height: 95dvh;
+  padding: clamp(12px, 2vw, 22px);
+  box-shadow: 0 20px 70px #0008;
+}
+#routeDialog::backdrop {
+  background: #07080bbf;
+  backdrop-filter: blur(5px);
+}
+#routeCount,
+#pathStatus {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+#routeClose {
+  font-size: 20px;
+  line-height: 18px;
+}
+#routeDialog p {
+  margin: 4px 0 14px;
+}
+#pathCanvas {
+  width: 100%;
+  max-width: clamp(560px, 100vh, 888px);
+}
+#routeBoard .led:not(.off) {
+  outline: 1px solid #ffffff66;
+  outline-offset: -1px;
+}
+#routeBoard .led.head,
+#routeBoard .led.tail {
+  outline: 2px solid #6effce;
+  outline-offset: -2px;
+}
+#routeBoard .led.tail {
+  outline-color: var(--gold);
+}
+#routeBoard .key:has(.led.off:only-of-type) span {
+  opacity: 0.55;
+}
+#routeModes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+#routeModes button {
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  padding: 9px 3px;
+}
+#routeModes span {
+  display: flex;
+  gap: 2px;
+}
+#routeModes i {
+  display: block;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+}
+.pathOptions {
+  margin: 15px 0;
+  gap: 15px;
+}
+.pathOptions label:not(:last-child) {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  min-width: 130px;
+  color: var(--muted);
+}
+.pathOptions input[type="range"] {
+  width: 100%;
+  margin: 0;
+  height: 32px;
+}
+.pathFoot {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 670px) {
+  #routeModes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #routeDialog button {
+    font-size: 12px;
+  }
+  #pathStatus {
+    width: 100%;
+  }
+}
+.pathFlags {
+  display: grid;
+  gap: 4px;
+}
+.pathOptions output {
+  float: right;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+#routeBoard.mixed .led:not(.head, .tail, :hover) {
+  outline: 0;
+}
 </style>
   </head>
   <body>
@@ -1546,6 +1703,13 @@ kbd {
                 </svg>
               </button>
             </div>
+            <button id="routeOpen" title="Рисовать траекторию света">
+              <svg viewBox="0 0 24 24">
+                <circle cx="4" cy="17" r="2" />
+                <circle cx="20" cy="7" r="2" />
+                <path d="M6 17h9a3 3 0 0 0 0-6H9a2 2 0 0 1 0-4h9" /></svg
+              >Маршрут
+            </button>
             <button id="clear" title="Очистить всё полотно">
               <svg viewBox="0 0 24 24">
                 <path
@@ -1586,6 +1750,38 @@ kbd {
           <div class="line paintbar">
             <span id="brushDot"></span><span id="target"></span>
             <button id="fill">Залить</button>
+            <div class="line" id="clipboard">
+              <button
+                id="copyKeys"
+                aria-label="Копировать LED"
+                title="Копировать подсветку · Ctrl+C"
+              >
+                <svg viewBox="0 0 24 24">
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M6 16H3V3h13v3" />
+                </svg>
+              </button>
+              <button
+                id="pasteKeys"
+                aria-label="Вставить LED"
+                title="Вставить подсветку · Ctrl+V"
+                disabled
+              >
+                <svg viewBox="0 0 24 24">
+                  <rect x="8" y="2" width="8" height="5" rx="1" />
+                  <path d="M8 5H4v16h16V5h-4M8 12h8M8 16h6" />
+                </svg>
+              </button>
+              <button
+                id="mirrorKeys"
+                title="Отразить выделение по горизонтали"
+                aria-label="Зеркало"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 2v20M9 5v14H2zM15 5v14h7z" />
+                </svg>
+              </button>
+            </div>
             <div class="push"></div>
             <button id="origin" title="Укажите центр движения на раскладке">
               ◎ Центр</button
@@ -1725,7 +1921,7 @@ kbd {
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.5 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.6 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -1742,6 +1938,52 @@ kbd {
         <button>Закрыть</button>
       </form>
     </dialog>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="routeDialog">
+      <div class="line">
+        <h2>Маршрут света</h2>
+        <div class="push"></div>
+        <small id="routeCount"></small
+        ><button id="routeClose" aria-label="Закрыть">×</button>
+      </div>
+      <p>
+        Ведите по клавишам или выбирайте их по очереди. Правая кнопка убирает
+        точку.
+      </p>
+      <div class="line" id="pathTools">
+        <button id="snake">Змейка</button><button id="borderPath">Контур</button
+        ><button id="spiralPath">Спираль</button
+        ><button id="columnsPath">Столбцы</button
+        ><button id="chosenPath">Из выделения</button>
+        <div class="push"></div>
+        <button id="undoPath">↶ Назад</button
+        ><button id="clearPath">Очистить</button>
+      </div>
+      <div class="canvas" id="pathCanvas"></div>
+      <div id="routeModes"></div>
+      <div class="line pathOptions">
+        <label>Палитра<select id="pathColors"></select></label
+        ><label>
+          <span>Скорость <output id="routeSpeed"></output></span
+          ><input id="pathSpeed" type="range" min="0" max="100" /></label
+        ><label
+          ><span>Ширина <output id="routeSize"></output></span
+          ><input id="pathSize" type="range" min="0" max="100"
+        /></label>
+        <div class="pathFlags">
+          <label><input id="pathReverse" type="checkbox" /> Реверс</label
+          ><label title="Предпросмотр поверх всех видимых слоёв"
+            ><input id="pathMix" type="checkbox" /> На фоне</label
+          >
+        </div>
+      </div>
+      <div class="line pathFoot">
+        <span id="pathStatus"></span>
+        <div class="push"></div>
+        <button id="pathApply">В активный слой</button
+        ><button class="primary" id="pathNew">＋ Новый слой</button>
+      </div>
+    </dialog>
     <dialog id="menu">
       <h2>Профили</h2>
       <p>Настройки хранятся локально для каждой раскладки.</p>
@@ -1750,6 +1992,19 @@ kbd {
       <button id="imp">Импорт JSON</button
       ><input id="upload" type="file" accept=".json" hidden />
       <button id="del">Удалить профиль</button>
+      <hr />
+      <h2>Резервная копия</h2>
+      <p>
+        Все раскладки, профили, привязки и карты Hive в этом браузере.
+        Восстановление добавит отсутствующие профили.
+      </p>
+      <button id="backup">Скачать всё</button>
+      <button id="restoreAll">Восстановить</button>
+      <input id="backupFile" type="file" accept=".json" hidden /><label
+        class="bindCheck"
+        ><input type="checkbox" id="restorePins" /> Заменить текущие привязки
+        Alt+1–5</label
+      >
       <p id="info"></p>
       <form method="dialog"><button>Закрыть</button></form>
     </dialog>
@@ -1800,6 +2055,17 @@ const effects = [
   "Цикл",
   "Ленты",
 ];
+const routeEffects = [
+  "Погоня",
+  "Маятник",
+  "Две искры",
+  "Маяки",
+  "Перелив",
+  "Импульс",
+];
+function fxName(i) {
+  return effects[i] ?? routeEffects[i - effects.length];
+}
 const reactions = [
   "Без реакции",
   "Кольцо света",
@@ -1993,6 +2259,57 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+    case 35: {
+      const position = s.phase ?? 0;
+      const phase = t * 1.35;
+      const width = Math.max(
+        1.25 / (s.steps || 64),
+        0.06 + (0.52 * s.size) / 100,
+      );
+      const lag = frac(phase - position);
+      const tail = (d) => Math.pow(clamp(1 - d / width), 1.7);
+      f = position - phase * 0.22;
+      if (s.fx === 30) {
+        g = 0.02 + 0.98 * tail(lag);
+        f = (lag / width) * 0.7;
+      }
+      if (s.fx === 31) {
+        const h = wave(phase + 0.25) * (1 - 1 / (s.steps || 64));
+        g = 0.025 + 0.975 * tail(Math.abs(position - h));
+        f = h * 0.66;
+      }
+      if (s.fx === 32) {
+        const left = tail(lag),
+          right = tail(frac(phase + position));
+        g = 0.025 + 0.975 * Math.max(left, right);
+        f = left > right ? 0.04 : 0.67;
+      }
+      if (s.fx === 33) {
+        g =
+          0.04 +
+          0.96 *
+            wave(
+              lag * Math.min(4, Math.max(1, Math.floor((s.steps || 64) / 3))),
+            ) **
+              (2 + width * 6);
+        f = Math.floor(position * 8) / 8 - phase;
+      }
+      if (s.fx === 34) {
+        f = position * (2.5 - 2.25 * width) - phase;
+        g = 0.85 + 0.15 * wave(position * 3 + phase);
+      }
+      if (s.fx === 35) {
+        const pulse = frac(phase - Math.abs(position - 0.5) * 1.8);
+        g = 0.03 + 0.97 * tail(pulse);
+        f = pulse;
+      }
+      break;
+    }
     case 0:
       f =
         u * 0.58 +
@@ -2630,6 +2947,7 @@ function artPixels(board, rows) {
   return pixels;
 }
 function recipe(board, item) {
+  if (item.shape) return trailRecipe(board, item);
   const ink = item.rows ? artPixels(board, item.rows) : null;
   const codes = [];
   for (const key of board.keys) for (const i of key.ids) codes[i] = key.code;
@@ -2692,6 +3010,78 @@ function recipe(board, item) {
         break;
     }
     return s;
+  });
+}
+
+// Rows are ragged. Peel each physical row at both ends instead of assuming
+// a rectangular key matrix, and keep every segment of Space individually.
+function keyPath(board, shape) {
+  const rows = new Map();
+  for (const k of board.keys) {
+    if (!rows.has(k.y)) rows.set(k.y, []);
+    rows.get(k.y).push(...k.ids);
+  }
+  const list = [...rows.values()];
+  if (shape === "snake")
+    return list.flatMap((row, i) => (i % 2 ? row.reverse() : row));
+  if (shape === "columns") {
+    const bins = new Map();
+    for (const id of list.flat()) {
+      const x = Math.floor(board.lamps[id].x);
+      if (!bins.has(x)) bins.set(x, []);
+      bins.get(x).push(id);
+    }
+    return [...bins.keys()]
+      .sort((a, b) => a - b)
+      .flatMap((x, i) => (i % 2 ? bins.get(x).reverse() : bins.get(x)));
+  }
+  const ids = [];
+  while (list.length) {
+    ids.push(...list.shift());
+    for (const row of list.slice(0, -1)) if (row.length) ids.push(row.pop());
+    if (list.length) ids.push(...list.pop().reverse());
+    for (const row of list.slice().reverse())
+      if (row.length) ids.push(row.shift());
+    if (shape === "border") break;
+  }
+  return ids;
+}
+const trails = [
+  ["Фотонный след", "spiral", "polar", 30, 33, 38, 17, 0],
+  ["Закат в Токио", "snake", "nova", 31, 23, 56, 19, 15],
+  ["Ледяное кольцо", "border", "lagoon", 32, 50, 37, 6, 16],
+  ["Сигнальные огни", "columns", "jade", 33, 19, 42, 13, 7],
+  ["Карамельная лента", "spiral", "candy", 34, 18, 70, 10, 1],
+  ["Вспышка звезды", "snake", "steel", 35, 44, 65, 16, 12],
+].map(([name, shape, paint, fx, speed, size, react, rim]) => ({
+  name,
+  shape,
+  colors: paints[paint],
+  fx,
+  speed,
+  size,
+  react,
+  rim,
+}));
+function trailRecipe(board, item) {
+  const path = keyPath(board, item.shape);
+  const positions = new Map(path.map((id, j) => [id, j / path.length]));
+  const { colors, speed, size, react, fx } = item;
+  return board.lamps.map((lamp, id) => {
+    const base = { ...defaults, colors, speed, size, react };
+    if (lamp.zone !== "Клавиши")
+      return { ...base, fx: item.rim, level: 45, part: "edge" };
+    if (!positions.has(id)) return { ...base, fx: 0, level: 16, part: "back" };
+    return {
+      ...base,
+      fx,
+      phase: positions.get(id),
+      steps: path.length,
+      routeId: item.name,
+      part: "ink",
+      level: 100,
+      blend: "screen",
+    };
   });
 }
 </script>
@@ -3678,6 +4068,531 @@ function setupLive() {
 }
 </script>
     <script>"use strict";
+let toastTimer,
+  clipboard = [];
+function notifyUser(text) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 3300);
+}
+function copyKeys() {
+  clipboard = [...selected].map((i) =>
+    structuredClone(tool === "base" ? profile().settings[i] : visible(i)),
+  );
+  $("pasteKeys").disabled = false;
+  notifyUser(
+    "Скопировано LED · " + clipboard.length + "  /  Ctrl+V для вставки",
+  );
+}
+function applyPixels(ids, styles) {
+  checkpoint();
+  const groups = new Map();
+  ids.forEach((id, j) => {
+    const s = styles[j % styles.length];
+    if (s?.fx >= effects.length) {
+      if (!groups.has(s.routeId)) groups.set(s.routeId, crypto.randomUUID());
+      setPaint(id, { ...s, routeId: groups.get(s.routeId) });
+    } else setPaint(id, s);
+  });
+  tool = "select";
+  selected = new Set(ids);
+  refresh();
+}
+function pasteKeys() {
+  if (!clipboard.length) return notifyUser("Сначала скопируйте клавиши");
+  applyPixels([...selected], clipboard);
+  notifyUser("Вставлено LED · " + selected.size);
+}
+function mirrorKeys() {
+  const rows = new Map();
+  for (const i of all) {
+    const l = board.lamps[i];
+    const key =
+      l.zone === "Клавиши"
+        ? "row" + l.y
+        : l.zone === "Панель"
+          ? "panel" + l.y
+          : "side";
+    if (!rows.has(key)) rows.set(key, []);
+    rows.get(key).push(i);
+  }
+  const mirror = [];
+  for (const [key, ids] of rows) {
+    if (key === "side") {
+      for (const i of ids) {
+        const lamp = board.lamps[i];
+        const other = ids.filter((j) => board.lamps[j].zone !== lamp.zone);
+        mirror[i] =
+          other.sort(
+            (a, b) =>
+              Math.abs(board.lamps[a].y - lamp.y) -
+              Math.abs(board.lamps[b].y - lamp.y),
+          )[0] ?? i;
+      }
+    } else {
+      ids.sort((a, b) => board.lamps[a].x - board.lamps[b].x);
+      ids.forEach((i, j) => (mirror[i] = ids[ids.length - 1 - j]));
+    }
+  }
+  const styles = [...selected].map((i) => {
+    const s = structuredClone(
+      tool === "base" ? profile().settings[i] : visible(i),
+    );
+    if (s) {
+      s.angle = (540 - s.angle) % 360;
+      if (s.center) s.center[0] = 16 - s.center[0];
+    }
+    return s;
+  });
+  applyPixels(
+    [...selected].map((i) => mirror[i]),
+    styles,
+  );
+  notifyUser("Зеркальная копия · " + selected.size + " LED");
+}
+
+let pathOriginal = [],
+  pathId,
+  route = [],
+  pathHistory = [],
+  pathMode = 0,
+  pathStroke = null,
+  pathColors = [],
+  pathNodes = [],
+  pathConfigs = [],
+  pathStart = 0,
+  pathFrame,
+  pathPreviewTime = 0,
+  pathPreview = [];
+function pathSettings(index) {
+  const prior = pathOriginal.includes(route[index])
+    ? activeLayer().pixels[route[index]]
+    : null;
+  return {
+    ...defaults,
+    level: 100,
+    react: 0,
+    blend: "screen",
+    ...prior,
+    fx: effects.length + pathMode,
+    phase: index / Math.max(1, route.length),
+    routeId: pathId,
+    steps: Math.max(2, route.length),
+    colors: pathColors,
+    speed: +$("pathSpeed").value,
+    size: +$("pathSize").value,
+    reverse: $("pathReverse").checked,
+  };
+}
+function refreshPath() {
+  const len = route.length;
+  $("routeSpeed").value = $("pathSpeed").value + "%";
+  $("routeSize").value = $("pathSize").value + "%";
+  $("routeBoard").classList.toggle("mixed", $("pathMix").checked);
+  $("pathColors").style.borderLeft = "6px solid " + pathColors[0];
+  $("routeCount").textContent = len + " LED";
+  $("pathStatus").textContent =
+    len < 2
+      ? "Выберите минимум 2 LED"
+      : routeEffects[pathMode] +
+        " · " +
+        board.lamps[route[0]].name +
+        " → " +
+        board.lamps[route[len - 1]].name;
+  $("pathApply").disabled = len < 2;
+  $("pathNew").disabled = len < 2 || profile().stack.length >= limitLayers;
+  $("pathNew").title =
+    profile().stack.length >= limitLayers
+      ? "Достигнут лимит слоёв"
+      : "Добавить поверх рисунка";
+  $("undoPath").disabled = !pathHistory.length;
+  Array.from($("routeModes").children).forEach((el, i) =>
+    el.classList.toggle("active", pathMode === i),
+  );
+  pathConfigs = [];
+  const nodes = new Map(route.map((id, j) => [id, j]));
+  pathPreview = Array.from($("routeModes").children, (button, i) => {
+    const base = prepare({
+      ...defaults,
+      fx: effects.length + i,
+      steps: 12,
+      colors: pathColors,
+      size: +$("pathSize").value,
+      reverse: $("pathReverse").checked,
+      level: 100,
+      react: 0,
+    });
+    return Array.from(button.querySelectorAll("i"), (el, j) => ({
+      el,
+      cfg: { ...base, phase: j / 12 },
+    }));
+  }).flat();
+  pathPreviewTime = 0;
+  pathNodes.forEach((node, i) => {
+    node.classList.toggle("off", !nodes.has(i) && !$("pathMix").checked);
+    node.classList.toggle("head", i === route[0]);
+    node.classList.toggle("tail", i === route[len - 1]);
+    node.title =
+      board.lamps[i].name +
+      (nodes.has(i) ? " · " + (nodes.get(i) + 1) + " / " + len : "");
+    if (!nodes.has(i)) node.style.setProperty("--rgb", "rgb(0,0,0)");
+  });
+  route.forEach((i, j) => (pathConfigs[i] = prepare(pathSettings(j))));
+}
+function renderPath(t) {
+  if (!$("routeDialog").open) return;
+  const seconds = (t - pathStart) / 1000;
+  if (t >= pathPreviewTime) {
+    for (const { el, cfg } of pathPreview) {
+      const c = color(cfg, board.lamps[0], 0, t / 1000, []);
+      el.style.backgroundColor = "rgb(" + c.join(",") + ")";
+    }
+    pathPreviewTime = t + 75;
+  }
+  const mixMode = $("pathMix").checked;
+  for (const i of mixMode ? all : route) {
+    const cfg = pathConfigs[i];
+    let rgb = cfg ? color(cfg, board.lamps[i], i, seconds, []) : [0, 0, 0];
+    if (mixMode) {
+      const base = renderPixel(compiled[i], i);
+      rgb = cfg ? composite(base, rgb, cfg.blend, cfg.opacity ?? 100) : base;
+      rgb = profile().disabled.includes(board.lamps[i].zone)
+        ? [0, 0, 0]
+        : rgb.map((v) => Math.round((v * profile().master) / 100));
+    }
+    pathNodes[i].style.setProperty("--rgb", "rgb(" + rgb.join(",") + ")");
+  }
+  pathFrame = requestAnimationFrame(renderPath);
+}
+function changePath(ids, record = true) {
+  if (record) {
+    pathHistory.push(route.slice());
+    if (pathHistory.length > 40) pathHistory.shift();
+  }
+  route = [...new Set(ids)];
+  pathStart = performance.now();
+  refreshPath();
+}
+function drawPath(e) {
+  if (!pathStroke || pathStroke.pointer !== e.pointerId) return;
+  const dx = e.clientX - pathStroke.x,
+    dy = e.clientY - pathStroke.y;
+  const count = Math.max(1, Math.ceil(Math.hypot(dx, dy) / pathStroke.pitch));
+  const next = new Set(route);
+  for (let n = 1; n <= count; n++) {
+    const target = document.elementFromPoint(
+      pathStroke.x + (dx * n) / count,
+      pathStroke.y + (dy * n) / count,
+    );
+    const i = Number(target?.dataset.id);
+    if (!Number.isInteger(i) || target !== pathNodes[i]) continue;
+    if (pathStroke.erase) next.delete(i);
+    else next.add(i);
+  }
+  if (route.length !== next.size) {
+    changePath(next, !pathStroke.recorded);
+    pathStroke.recorded = true;
+  }
+  pathStroke.x = e.clientX;
+  pathStroke.y = e.clientY;
+}
+function openRoute() {
+  if (testing) $("cal").click();
+  if (playMode) testMode(false);
+  endPreview();
+  centerMode(false);
+  const root = $("board").cloneNode(true);
+  root.id = "routeBoard";
+  root.removeAttribute("data-mode");
+  root.className = "solid";
+  $("pathCanvas").replaceChildren(root);
+  pathNodes = [];
+  for (const node of root.querySelectorAll(".led")) {
+    node.className = "led";
+    pathNodes[+node.dataset.id] = node;
+  }
+  for (const caption of root.querySelectorAll(".key span"))
+    caption.style.removeProperty("--rgb");
+  root.oncontextmenu = (e) => e.preventDefault();
+  root.onpointerdown = (e) => {
+    if (pathStroke || ![0, 2].includes(e.button)) return;
+    e.preventDefault();
+    root.setPointerCapture(e.pointerId);
+    pathStroke = {
+      x: e.clientX,
+      y: e.clientY,
+      pointer: e.pointerId,
+      erase: e.button === 2,
+      pitch: Math.max(1, root.clientWidth / 230),
+    };
+    drawPath(e);
+  };
+  root.onpointermove = drawPath;
+  root.onpointerup = (e) => {
+    drawPath(e);
+    pathStroke = null;
+  };
+  root.onlostpointercapture = () => (pathStroke = null);
+  const existing = [...selected]
+    .map((i) => activeLayer().pixels[i])
+    .filter((s) => s?.fx >= effects.length);
+  const same =
+    existing.length && existing.every((s) => s.routeId === existing[0].routeId);
+  const previous = same
+    ? all.filter((i) => {
+        const s = activeLayer().pixels[i];
+        return s?.fx >= effects.length && s.routeId === existing[0].routeId;
+      })
+    : [];
+  pathOriginal = previous;
+  pathId = crypto.randomUUID();
+  const s = previous.length ? activeLayer().pixels[previous[0]] : config();
+  pathColors = s.colors.slice();
+  pathMode = previous.length ? s.fx - effects.length : 0;
+  $("pathMix").checked = false;
+  $("pathColors").value = "";
+  $("pathSpeed").value = s.speed;
+  $("pathSize").value = s.size;
+  $("pathReverse").checked = !!s.reverse;
+  pathHistory = [];
+  $("routeDialog").showModal();
+  $("routeDialog").scrollTop = 0;
+  const ids = previous.length
+    ? previous.sort(
+        (a, b) => activeLayer().pixels[a].phase - activeLayer().pixels[b].phase,
+      )
+    : selected.size === all.length
+      ? []
+      : [...selected];
+  changePath(ids, false);
+  pathFrame = requestAnimationFrame(renderPath);
+}
+function commitRoute(newLayer) {
+  if (route.length < 2 || (newLayer && profile().stack.length >= limitLayers))
+    return;
+  checkpoint();
+  if (newLayer) {
+    profile().stack.push(emptyLayer(all.length, routeEffects[pathMode]));
+    profile().active = profile().stack.length - 1;
+  }
+  if (!newLayer) for (const id of pathOriginal) setPaint(id, null);
+  route.forEach((id, j) => setPaint(id, pathSettings(j)));
+  selected = new Set(route);
+  tool = "select";
+  $("routeDialog").close();
+  if (paused) $("pause").click();
+  refresh();
+  notifyUser("Маршрут сохранён · " + route.length + " LED");
+}
+function setupRoutes() {
+  $("routeOpen").onclick = openRoute;
+  $("menu").addEventListener("close", () => {
+    $("restorePins").checked = false;
+  });
+  $("routeClose").onclick = () => $("routeDialog").close();
+  $("routeDialog").onclose = () => {
+    if ($("routeDialog").open) return;
+    pathPreview = [];
+    cancelAnimationFrame(pathFrame);
+    pathStroke = null;
+    pathNodes = [];
+    pathConfigs = [];
+    $("pathCanvas").replaceChildren();
+  };
+  routeEffects.forEach((name, i) => {
+    const b = add($("routeModes"), "button");
+    const spark = add(b, "span");
+    for (let j = 0; j < 12; j++) {
+      add(spark, "i");
+    }
+    add(b, "strong", name);
+    b.onclick = () => {
+      pathMode = i;
+      refreshPath();
+    };
+  });
+  $("pathColors").add(new Option("Из редактора", ""));
+  for (const name in presets) $("pathColors").add(new Option(name, name));
+  $("pathColors").onchange = (e) => {
+    pathColors = (presets[e.target.value] || config().colors).slice();
+    refreshPath();
+  };
+  for (const id of ["pathSize", "pathSpeed", "pathReverse"])
+    $(id).oninput = refreshPath;
+  $("snake").onclick = () => changePath(keyPath(board, "snake"));
+  $("borderPath").onclick = () => changePath(keyPath(board, "border"));
+  $("spiralPath").onclick = () => changePath(keyPath(board, "spiral"));
+  $("columnsPath").onclick = () => changePath(keyPath(board, "columns"));
+  $("pathMix").onchange = refreshPath;
+  $("chosenPath").onclick = () => changePath(selected);
+  $("clearPath").onclick = () => changePath([]);
+  $("undoPath").onclick = () => {
+    if (pathHistory.length) changePath(pathHistory.pop(), false);
+  };
+  $("pathApply").onclick = () => commitRoute(false);
+  $("pathNew").onclick = () => commitRoute(true);
+  $("copyKeys").onclick = copyKeys;
+  $("pasteKeys").onclick = pasteKeys;
+  $("mirrorKeys").onclick = mirrorKeys;
+}
+
+const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
+const hiveName = /^prism\.hive\.(79|81)$/;
+// Keep the logical layout IDs stable in backups. Pre-route editors cannot
+// validate these effects, so preserve their last compatible local copy.
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v2.");
+const readBank = (id) =>
+  localStorage.getItem(bankStorage(id)) ?? localStorage.getItem(id);
+function makeBackup() {
+  const entries = {};
+  for (const storageId of Object.keys(localStorage)) {
+    const id = storageId.replace(/^prism\.v2\./, "prism.v1.");
+    if (
+      (bankName.test(id) || hiveName.test(id)) &&
+      id !== key() &&
+      !Object.hasOwn(entries, id)
+    )
+      entries[id] = JSON.parse(readBank(id));
+  }
+  entries[key()] = structuredClone({ profiles, current, slots });
+  return { format: "PrismRGB", version: 1, entries };
+}
+function checkBank(id, bank) {
+  const match = bankName.exec(id);
+  const invalid = () => {
+    throw Error("Некорректная копия профилей");
+  };
+  if (!match || (match[1] === "68" && match[2])) invalid();
+  const n = match[1] === "68" ? 285 : Number(match[1]) + Number(match[2] || 0);
+  if (
+    n > 640 ||
+    !Array.isArray(bank?.profiles) ||
+    !Number.isInteger(bank.current) ||
+    !bank.profiles[bank.current]
+  )
+    invalid();
+  const list = bank.profiles.map((p) => validate(p, n));
+  const pins = bank.slots ?? [0, null, null, null, null];
+  if (
+    !Array.isArray(pins) ||
+    pins.length !== 5 ||
+    pins.some((i) => i !== null && (!Number.isInteger(i) || !list[i]))
+  )
+    invalid();
+  return { profiles: list, slots: pins, current: bank.current };
+}
+function restoreBackup(data, replacePins = false) {
+  if (link) throw Error("Сначала отключите USB в редакторе");
+  if (
+    data?.format !== "PrismRGB" ||
+    data.version !== 1 ||
+    !data.entries ||
+    !Object.keys(data.entries).some((k) => bankName.test(k))
+  )
+    throw Error("Выберите резервную копию PRISM");
+  const changes = new Map();
+  let added = 0;
+  for (const [id, value] of Object.entries(data.entries)) {
+    const old = readBank(id);
+    const hive = hiveName.exec(id);
+    if (hive) {
+      if (shellMap(value).model !== hive[1] || !Array.isArray(value.lamps))
+        throw Error("Карта Hive не соответствует раскладке");
+      const lamps = value.lamps.map(({ lamp_id, lamp_purposes, x, y }) => ({
+        lamp_id,
+        lamp_purposes,
+        x,
+        y,
+      }));
+      if (old === null) changes.set(id, JSON.stringify({ lamps }));
+      continue;
+    }
+    const incoming = checkBank(id, value);
+    const local =
+      id === key()
+        ? structuredClone({ profiles, current, slots })
+        : old === null
+          ? null
+          : checkBank(id, JSON.parse(old));
+    if (!local) {
+      added += incoming.profiles.length;
+      changes.set(bankStorage(id), JSON.stringify(incoming));
+      continue;
+    }
+    const known = new Map(local.profiles.map((p, i) => [JSON.stringify(p), i]));
+    const remap = incoming.profiles.map((p) => {
+      const fingerprint = JSON.stringify(p);
+      if (known.has(fingerprint)) return known.get(fingerprint);
+      const i = local.profiles.push(p) - 1;
+      known.set(fingerprint, i);
+      added++;
+      return i;
+    });
+    if (replacePins)
+      local.slots = incoming.slots.map((i) => (i === null ? null : remap[i]));
+    changes.set(bankStorage(id), JSON.stringify(local));
+  }
+  // Validate every layout before writing. Undo successful writes on quota errors.
+  const written = [];
+  try {
+    for (const [id, value] of changes) {
+      const old = localStorage.getItem(id);
+      localStorage.setItem(id, value);
+      written.push([id, old]);
+    }
+  } catch {
+    for (const [id, old] of written.reverse()) {
+      if (old === null) localStorage.removeItem(id);
+      else localStorage.setItem(id, old);
+    }
+    throw Error(
+      "Не удалось восстановить копию. Проверьте свободное место в браузере.",
+    );
+  }
+  return added;
+}
+function setupBackups() {
+  $("backup").onclick = () => {
+    try {
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(makeBackup())], { type: "application/json" }),
+      );
+      const a = document.createElement("a");
+      a.href = url;
+      a.download =
+        "Prism-all-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch {
+      alert(
+        "Не удалось прочитать все профили. Сохраните текущий профиль через «Скачать JSON».",
+      );
+    }
+  };
+  $("restoreAll").onclick = () => $("backupFile").click();
+  $("backupFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = "";
+    try {
+      if (file.size > 16 * 1024 * 1024)
+        throw Error("Размер копии больше 16 МБ");
+      const added = restoreBackup(
+        JSON.parse(await file.text()),
+        $("restorePins").checked,
+      );
+      $("restorePins").checked = false;
+      $("menu").close();
+      load();
+      notifyUser("Восстановление завершено · Новых профилей " + added);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+}
+</script>
+    <script>"use strict";
 const $ = (id) => document.getElementById(id);
 const add = (root, tag, txt = "", cls = "") => {
   const el = document.createElement(tag);
@@ -3748,12 +4663,13 @@ const fresh = () => ({
   settings: board.lamps.map(() => structuredClone(defaults)),
   map: board.lamps.map((_, i) => i),
 });
-function validate(p) {
-  const n = board.lamps.length;
+function validate(p, n = board.lamps.length) {
   if (
     !p ||
     (p.piece !== undefined &&
-      ![...pictures, ...scenes].some((item) => item.name === p.piece)) ||
+      ![...pictures, ...scenes, ...trails].some(
+        (item) => item.name === p.piece,
+      )) ||
     typeof p.name !== "string" ||
     !p.name.trim() ||
     p.name.length > 50 ||
@@ -3772,10 +4688,19 @@ function validate(p) {
       size: 100,
       angle: 360,
       react: reactions.length - 1,
-      fx: effects.length - 1,
+      fx: effects.length + routeEffects.length - 1,
     };
     if (
       !s ||
+      (s.fx >= effects.length &&
+        (!Number.isFinite(s.phase) ||
+          s.phase < 0 ||
+          s.phase >= 1 ||
+          !Number.isInteger(s.steps) ||
+          s.steps < 2 ||
+          s.steps > 640 ||
+          typeof s.routeId !== "string" ||
+          s.routeId.length > 64)) ||
       (s.trigger !== undefined &&
         !["press", "hold", "release"].includes(s.trigger)) ||
       (s.decay !== undefined &&
@@ -3808,9 +4733,17 @@ function message(t) {
   $("msg").hidden = !t;
   $("msg").textContent = t;
 }
+let storageBlocked = false;
 function store() {
+  if (storageBlocked) {
+    $("storage").textContent = "Автосохранение отключено · сохраните JSON";
+    return;
+  }
   try {
-    localStorage.setItem(key(), JSON.stringify({ profiles, current, slots }));
+    localStorage.setItem(
+      bankStorage(key()),
+      JSON.stringify({ profiles, current, slots }),
+    );
     $("storage").textContent = "Автосохранение на устройстве";
     localStorage.setItem("prism.model", model);
   } catch {
@@ -3848,9 +4781,19 @@ function load() {
   profiles = [fresh()];
   current = 0;
   try {
-    const obj = JSON.parse(localStorage.getItem(key()));
+    storageBlocked = false;
+    const saved = readBank(key());
+    const obj = JSON.parse(saved);
+    if (
+      saved !== null &&
+      (!obj ||
+        !Array.isArray(obj.profiles) ||
+        !Number.isInteger(obj.current) ||
+        !obj.profiles[obj.current])
+    )
+      throw Error("Некорректная запись");
     if (obj && Number.isInteger(obj.current) && obj.profiles[obj.current]) {
-      profiles = obj.profiles.map(validate);
+      profiles = obj.profiles.map((p) => validate(p));
       current = obj.current;
       if (Array.isArray(obj.slots) && obj.slots.length === 5)
         slots = obj.slots.map((i) =>
@@ -3858,7 +4801,10 @@ function load() {
         );
     }
   } catch {
-    message("Не удалось прочитать локальные настройки. Открыт новый профиль.");
+    storageBlocked = true;
+    message(
+      "Не удалось прочитать локальные настройки. Исходные данные сохранены. Для восстановления откройте «•••».",
+    );
   }
   renderBoard();
   switchProfile(current);
@@ -3898,7 +4844,15 @@ function switchProfile(i) {
   historyStack = [];
   redoStack = [];
   $("profile").replaceChildren(
-    ...profiles.map((p, j) => new Option(p.name, j)),
+    ...profiles.map((p, j) => {
+      const duplicate = profiles
+        .slice(0, j)
+        .filter((prev) => prev.name === p.name).length;
+      return new Option(
+        duplicate ? p.name + " · " + (duplicate + 1) : p.name,
+        j,
+      );
+    }),
   );
   $("profile").value = i;
   showSlots();
@@ -4010,7 +4964,7 @@ function syncCanvas() {
       ",",
     ) +
     ")";
-  $("target").textContent = "Кисть · " + effects[brush.fx];
+  $("target").textContent = "Кисть · " + fxName(brush.fx);
   $("hint").textContent = playMode
     ? "Нажимайте клавиши на клавиатуре или на макете. Esc — выход из теста."
     : {
@@ -4084,6 +5038,7 @@ function setupCanvas() {
     };
   }
   for (const [label, list] of [
+    ["Маршруты", trails],
     ["Сцены", scenes],
     ["Рисунки", pictures],
   ]) {
@@ -4092,7 +5047,7 @@ function setupCanvas() {
     for (const item of list) group.append(new Option(item.name, item.name));
   }
   $("preset").onchange = (e) => {
-    const item = [...scenes, ...pictures].find(
+    const item = [...scenes, ...pictures, ...trails].find(
       (p) => p.name === e.target.value,
     );
     if (!item) return;
@@ -4319,6 +5274,13 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
+  if ($("routeDialog").open) {
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
+      e.preventDefault();
+      if (!pathStroke) $("undoPath").click();
+    }
+    return;
+  }
   if (
     e.repeat ||
     $("menu").open ||
@@ -4353,6 +5315,19 @@ window.onkeydown = (e) => {
       e.preventDefault();
       press(k, e.code);
     }
+    return;
+  }
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    !e.altKey &&
+    !drag &&
+    !testing &&
+    ["KeyC", "KeyV"].includes(e.code)
+  ) {
+    if (e.code === "KeyC" && window.getSelection()?.toString()) return;
+    e.preventDefault();
+    if (e.code === "KeyC") copyKeys();
+    else pasteKeys();
     return;
   }
   if ((e.ctrlKey || e.metaKey) && ["KeyZ", "KeyY"].includes(e.code)) {
@@ -4587,7 +5562,7 @@ function sync() {
   const mixed =
     !brushTools.includes(tool) &&
     [...selected].some((i) => source(i).fx !== s.fx);
-  $("effectName").textContent = mixed ? "Несколько эффектов" : effects[s.fx];
+  $("effectName").textContent = mixed ? "Несколько эффектов" : fxName(s.fx);
   Array.from($("effects").children).forEach((el, i) =>
     el.classList.toggle("active", !mixed && i === s.fx),
   );
@@ -4803,6 +5778,8 @@ setupCanvas();
 setupEditor();
 setupStudio();
 setupLive();
+setupRoutes();
+setupBackups();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

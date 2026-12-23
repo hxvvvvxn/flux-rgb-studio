@@ -162,6 +162,27 @@ const assert = require("node:assert/strict");
             activeLayer().pixels[8].blend === "screen" && !profile().background,
         ),
       );
+      await p.selectOption("#preset", "Ледяное кольцо");
+      await p.click("#routeOpen");
+      assert(
+        await p.evaluate(
+          () => route.length === selected.size && pathMode === 2,
+        ),
+      );
+      await p.check("#pathMix");
+      await p.click("#spiralPath");
+      await p.click("#columnsPath");
+      await p.waitForTimeout(100);
+      await p.click("#pathApply");
+      await p.reload();
+      assert(
+        await p.evaluate(
+          () =>
+            profile().piece === "Ледяное кольцо" &&
+            activeLayer().pixels.filter(Boolean).length ===
+              board.keys.flatMap((k) => k.ids).length,
+        ),
+      );
       await p.selectOption("#preset", "Пульс");
       assert((await painted()) > 10);
       await p.selectOption("#preset", "Полярная буря");
@@ -369,6 +390,168 @@ const assert = require("node:assert/strict");
     console.log(
       "Quick profiles, hover, key tester, focus, centre and triggers OK",
     );
+    await p.click("#clear");
+    await p.click("#routeOpen");
+    await p.click("#snake");
+    assert(
+      await p.evaluate(
+        () => route.length === board.keys.flatMap((k) => k.ids).length,
+      ),
+    );
+    await p.click("#clearPath");
+    assert(await p.isDisabled("#pathNew"));
+    const xy = async (id) => {
+      const box = await p
+        .locator('#routeBoard .led[data-id="' + id + '"]')
+        .boundingBox();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    };
+    await p.mouse.move(...(await xy(2)));
+    await p.mouse.down();
+    await p.mouse.move(...(await xy(8)));
+    await p.mouse.up();
+    assert.deepEqual(await p.evaluate(() => route), [2, 3, 4, 5, 6, 7, 8]);
+    await p.keyboard.press("Control+z");
+    assert(await p.isDisabled("#pathNew"));
+    await p.click("#borderPath");
+    await p.locator("#routeModes button").nth(1).click();
+    await p.check("#pathReverse");
+    await p.click("#pathNew");
+    await p.waitForFunction(() => !document.querySelector("#routeBoard"));
+    assert(
+      await p.evaluate(
+        () =>
+          profile().stack.length === 2 &&
+          activeLayer()
+            .pixels.filter(Boolean)
+            .every((s) => s.fx === 31 && s.reverse),
+      ),
+    );
+    await p.click("#undo");
+    assert.equal(await p.locator("#stack .layerRow").count(), 1);
+    await p.click("#redo");
+    await p.reload();
+    const before = await p.evaluate(() => JSON.stringify(profile()));
+    await p.click("#routeOpen");
+    await p.click("#clearPath");
+    await p.keyboard.press("Escape");
+    assert.equal(await p.evaluate(() => JSON.stringify(profile())), before);
+    await p.click("#routeOpen");
+    await p.click("#clearPath");
+    await p.locator('#routeBoard .led[data-id="2"]').click();
+    await p.locator('#routeBoard .led[data-id="4"]').click();
+    await p.click("#pathApply");
+    assert(
+      await p.evaluate(() => activeLayer().pixels.filter(Boolean).length === 2),
+    );
+    await p.getByText("WASD", { exact: true }).click();
+    await p.click("#swatches button");
+    await p.keyboard.press("Control+c");
+    assert(await p.isEnabled("#pasteKeys"));
+    await p.getByText("Стрелки", { exact: true }).click();
+    await p.keyboard.press("Control+v");
+    assert(
+      await p.evaluate(() =>
+        [...selected].every(
+          (i) => activeLayer().pixels[i]?.colors[0] === "#ff365e",
+        ),
+      ),
+    );
+    await p.click("#mirrorKeys");
+    assert(
+      await p.evaluate(
+        () =>
+          selected.size === 4 &&
+          [...selected].every(
+            (i) => activeLayer().pixels[i]?.colors[0] === "#ff365e",
+          ),
+      ),
+    );
+    await p.click("#undo");
+    await p.click("#files");
+    const waiting = p.waitForEvent("download");
+    await p.click("#backup");
+    const backup = await waiting;
+    assert.match(backup.suggestedFilename(), /^Prism-all-/);
+    await p.setInputFiles("#backupFile", await backup.path());
+    await p.waitForFunction(() => !$("menu").open);
+    assert(
+      await p.evaluate(() => {
+        const data = makeBackup();
+        if (Object.keys(data.entries).length < 3 || restoreBackup(data) !== 0)
+          return false;
+        const extra = structuredClone(data);
+        extra.entries[key()].profiles[0].name = "Копия";
+        const bad = structuredClone(extra);
+        bad.entries["prism.v1.68"].profiles[0].map = [];
+        const before = JSON.stringify(localStorage);
+        try {
+          restoreBackup(bad);
+          return false;
+        } catch {}
+        if (before !== JSON.stringify(localStorage)) return false;
+        extra.entries[key()].slots = [0, null, null, null, null];
+        if (restoreBackup(extra, true) !== 1) return false;
+        load();
+        return (
+          profiles[slots[0]].name === "Копия" && restoreBackup(extra) === 0
+        );
+      }),
+    );
+    assert(
+      await p.evaluate(() => {
+        const sample = makeBackup();
+        for (const [k, v] of Object.entries(sample.entries))
+          if (k.startsWith("prism.v1.")) v.profiles[0].name = "Quota test";
+        const before = JSON.stringify(localStorage);
+        const save = Storage.prototype.setItem;
+        let calls = 0;
+        Storage.prototype.setItem = function (k, v) {
+          if (++calls === 2)
+            throw new DOMException("Full", "QuotaExceededError");
+          save.call(this, k, v);
+        };
+        try {
+          restoreBackup(sample);
+          return false;
+        } catch {
+          return calls === 3 && before === JSON.stringify(localStorage);
+        } finally {
+          Storage.prototype.setItem = save;
+        }
+      }),
+    );
+    console.log(
+      "Routes, selection clipboard, mirror, backup, rollback and pin remapping OK",
+    );
+    assert(
+      await p.evaluate(() => {
+        const legacy = key(),
+          id = bankStorage(legacy),
+          saved = localStorage.getItem(id);
+        localStorage.setItem(legacy, saved);
+        localStorage.removeItem(id);
+        load();
+        profile().name = "Новая версия";
+        store();
+        load();
+        if (
+          localStorage.getItem(legacy) !== saved ||
+          profile().name !== "Новая версия" ||
+          makeBackup().entries[legacy].profiles[current].name !== "Новая версия"
+        )
+          return false;
+        const valid = localStorage.getItem(id);
+        localStorage.setItem(id, "{");
+        load();
+        if (localStorage.getItem(id) !== "{" || !storageBlocked) return false;
+        localStorage.setItem(id, valid);
+        load();
+        return !storageBlocked;
+      }),
+    );
+    console.log("Legacy migration and corrupt storage protection OK");
+    await p.click("#routeOpen");
     for (const width of [1440, 1280, 1181, 1024, 768, 390]) {
       await p.setViewportSize({ width, height: 900 });
       const actual = await p.evaluate(() => document.body.scrollWidth);
@@ -376,7 +559,7 @@ const assert = require("node:assert/strict");
       const overflow = await p.evaluate(() =>
         Array.from(
           document.querySelectorAll(
-            ".top,.panels,.work,#effects button,#colors,#layers,#swatches",
+            "#routeDialog,#routeModes,.top,.panels,.work,#effects button,#colors,#layers,#swatches",
           ),
         )
           .filter((el) => el.scrollWidth > el.clientWidth + 1)

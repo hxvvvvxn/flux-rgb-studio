@@ -429,7 +429,7 @@ input[type="range"] {
   container-type: inline-size;
   padding: 22px 0 29px;
 }
-#board {
+:is(#board, #routeBoard) {
   position: relative;
   background: linear-gradient(159deg, #424450, #181920 48%, #393943);
   border: 1px solid #555664;
@@ -493,7 +493,7 @@ input[type="range"] {
 .led:hover {
   filter: brightness(1.7);
 }
-#board {
+:is(#board, #routeBoard) {
   background: linear-gradient(145deg, #40434e, #1a1b22 52%, #2d303a);
   border-color: #5a5e69;
 }
@@ -503,11 +503,11 @@ input[type="range"] {
 #board .key span {
   color: color-mix(in srgb, var(--rgb), white 58%);
 }
-#board.solid .key .led:before {
+:is(#board, #routeBoard).solid .key .led:before {
   background: linear-gradient(#100f1422, #11131d51);
   box-shadow: none;
 }
-#board.solid .key span {
+:is(#board, #routeBoard).solid .key span {
   color: white;
   text-shadow: 0 1px 3px #000b;
 }
@@ -524,7 +524,7 @@ input[type="range"] {
   z-index: 2;
   outline: 2px solid white;
 }
-#board .led.off {
+:is(#board, #routeBoard) .led.off {
   background: #333641;
   box-shadow: none;
 }
@@ -983,14 +983,14 @@ dialog::backdrop {
 #effects button.active svg {
   filter: drop-shadow(0 0 4px #ffcf5933);
 }
-#board.solid .key .led:before {
+:is(#board, #routeBoard).solid .key .led:before {
   background: linear-gradient(170deg, #20202b22, #0b0c1a6b);
   border-bottom: 1px solid #06081744;
 }
-#board.solid .key span {
+:is(#board, #routeBoard).solid .key span {
   text-shadow: 0 1px 3px #010102d9;
 }
-#board.solid .key .led.off:before {
+:is(#board, #routeBoard).solid .key .led.off:before {
   background: linear-gradient(#252833, #17181f);
 }
 @media (min-width: 1021px) and (max-height: 1050px) {
@@ -1405,4 +1405,161 @@ kbd {
 }
 #trace {
   min-width: 60px;
+}
+#clipboard {
+  gap: 3px;
+}
+#clipboard button {
+  padding: 5px 7px;
+}
+#clipboard svg,
+#routeOpen svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #262932;
+  color: white;
+  box-shadow: 0 10px 24px #0007;
+  border: 1px solid #474956;
+  border-radius: 12px;
+  padding: 12px 18px;
+  width: max-content;
+  max-width: 92vw;
+}
+#menu {
+  width: min(590px, 94vw);
+}
+#menu button {
+  margin: 2px;
+}
+#menu hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+#menu p,
+#routeDialog p,
+.bindCheck {
+  color: var(--muted);
+}
+.bindCheck {
+  display: block;
+  margin: 10px 0;
+}
+#routeDialog {
+  width: min(940px, 96vw);
+  max-height: 95dvh;
+  padding: clamp(12px, 2vw, 22px);
+  box-shadow: 0 20px 70px #0008;
+}
+#routeDialog::backdrop {
+  background: #07080bbf;
+  backdrop-filter: blur(5px);
+}
+#routeCount,
+#pathStatus {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+#routeClose {
+  font-size: 20px;
+  line-height: 18px;
+}
+#routeDialog p {
+  margin: 4px 0 14px;
+}
+#pathCanvas {
+  width: 100%;
+  max-width: clamp(560px, 100vh, 888px);
+}
+#routeBoard .led:not(.off) {
+  outline: 1px solid #ffffff66;
+  outline-offset: -1px;
+}
+#routeBoard .led.head,
+#routeBoard .led.tail {
+  outline: 2px solid #6effce;
+  outline-offset: -2px;
+}
+#routeBoard .led.tail {
+  outline-color: var(--gold);
+}
+#routeBoard .key:has(.led.off:only-of-type) span {
+  opacity: 0.55;
+}
+#routeModes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+#routeModes button {
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  padding: 9px 3px;
+}
+#routeModes span {
+  display: flex;
+  gap: 2px;
+}
+#routeModes i {
+  display: block;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+}
+.pathOptions {
+  margin: 15px 0;
+  gap: 15px;
+}
+.pathOptions label:not(:last-child) {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  min-width: 130px;
+  color: var(--muted);
+}
+.pathOptions input[type="range"] {
+  width: 100%;
+  margin: 0;
+  height: 32px;
+}
+.pathFoot {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 670px) {
+  #routeModes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #routeDialog button {
+    font-size: 12px;
+  }
+  #pathStatus {
+    width: 100%;
+  }
+}
+.pathFlags {
+  display: grid;
+  gap: 4px;
+}
+.pathOptions output {
+  float: right;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+#routeBoard.mixed .led:not(.head, .tail, :hover) {
+  outline: 0;
 }

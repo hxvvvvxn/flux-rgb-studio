@@ -228,6 +228,7 @@ function artPixels(board, rows) {
   return pixels;
 }
 function recipe(board, item) {
+  if (item.shape) return trailRecipe(board, item);
   const ink = item.rows ? artPixels(board, item.rows) : null;
   const codes = [];
   for (const key of board.keys) for (const i of key.ids) codes[i] = key.code;
@@ -290,5 +291,77 @@ function recipe(board, item) {
         break;
     }
     return s;
+  });
+}
+
+// Rows are ragged. Peel each physical row at both ends instead of assuming
+// a rectangular key matrix, and keep every segment of Space individually.
+function keyPath(board, shape) {
+  const rows = new Map();
+  for (const k of board.keys) {
+    if (!rows.has(k.y)) rows.set(k.y, []);
+    rows.get(k.y).push(...k.ids);
+  }
+  const list = [...rows.values()];
+  if (shape === "snake")
+    return list.flatMap((row, i) => (i % 2 ? row.reverse() : row));
+  if (shape === "columns") {
+    const bins = new Map();
+    for (const id of list.flat()) {
+      const x = Math.floor(board.lamps[id].x);
+      if (!bins.has(x)) bins.set(x, []);
+      bins.get(x).push(id);
+    }
+    return [...bins.keys()]
+      .sort((a, b) => a - b)
+      .flatMap((x, i) => (i % 2 ? bins.get(x).reverse() : bins.get(x)));
+  }
+  const ids = [];
+  while (list.length) {
+    ids.push(...list.shift());
+    for (const row of list.slice(0, -1)) if (row.length) ids.push(row.pop());
+    if (list.length) ids.push(...list.pop().reverse());
+    for (const row of list.slice().reverse())
+      if (row.length) ids.push(row.shift());
+    if (shape === "border") break;
+  }
+  return ids;
+}
+const trails = [
+  ["Фотонный след", "spiral", "polar", 30, 33, 38, 17, 0],
+  ["Закат в Токио", "snake", "nova", 31, 23, 56, 19, 15],
+  ["Ледяное кольцо", "border", "lagoon", 32, 50, 37, 6, 16],
+  ["Сигнальные огни", "columns", "jade", 33, 19, 42, 13, 7],
+  ["Карамельная лента", "spiral", "candy", 34, 18, 70, 10, 1],
+  ["Вспышка звезды", "snake", "steel", 35, 44, 65, 16, 12],
+].map(([name, shape, paint, fx, speed, size, react, rim]) => ({
+  name,
+  shape,
+  colors: paints[paint],
+  fx,
+  speed,
+  size,
+  react,
+  rim,
+}));
+function trailRecipe(board, item) {
+  const path = keyPath(board, item.shape);
+  const positions = new Map(path.map((id, j) => [id, j / path.length]));
+  const { colors, speed, size, react, fx } = item;
+  return board.lamps.map((lamp, id) => {
+    const base = { ...defaults, colors, speed, size, react };
+    if (lamp.zone !== "Клавиши")
+      return { ...base, fx: item.rim, level: 45, part: "edge" };
+    if (!positions.has(id)) return { ...base, fx: 0, level: 16, part: "back" };
+    return {
+      ...base,
+      fx,
+      phase: positions.get(id),
+      steps: path.length,
+      routeId: item.name,
+      part: "ink",
+      level: 100,
+      blend: "screen",
+    };
   });
 }

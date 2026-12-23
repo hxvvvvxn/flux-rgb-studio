@@ -45,6 +45,17 @@ const effects = [
   "Цикл",
   "Ленты",
 ];
+const routeEffects = [
+  "Погоня",
+  "Маятник",
+  "Две искры",
+  "Маяки",
+  "Перелив",
+  "Импульс",
+];
+function fxName(i) {
+  return effects[i] ?? routeEffects[i - effects.length];
+}
 const reactions = [
   "Без реакции",
   "Кольцо света",
@@ -238,6 +249,57 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+    case 35: {
+      const position = s.phase ?? 0;
+      const phase = t * 1.35;
+      const width = Math.max(
+        1.25 / (s.steps || 64),
+        0.06 + (0.52 * s.size) / 100,
+      );
+      const lag = frac(phase - position);
+      const tail = (d) => Math.pow(clamp(1 - d / width), 1.7);
+      f = position - phase * 0.22;
+      if (s.fx === 30) {
+        g = 0.02 + 0.98 * tail(lag);
+        f = (lag / width) * 0.7;
+      }
+      if (s.fx === 31) {
+        const h = wave(phase + 0.25) * (1 - 1 / (s.steps || 64));
+        g = 0.025 + 0.975 * tail(Math.abs(position - h));
+        f = h * 0.66;
+      }
+      if (s.fx === 32) {
+        const left = tail(lag),
+          right = tail(frac(phase + position));
+        g = 0.025 + 0.975 * Math.max(left, right);
+        f = left > right ? 0.04 : 0.67;
+      }
+      if (s.fx === 33) {
+        g =
+          0.04 +
+          0.96 *
+            wave(
+              lag * Math.min(4, Math.max(1, Math.floor((s.steps || 64) / 3))),
+            ) **
+              (2 + width * 6);
+        f = Math.floor(position * 8) / 8 - phase;
+      }
+      if (s.fx === 34) {
+        f = position * (2.5 - 2.25 * width) - phase;
+        g = 0.85 + 0.15 * wave(position * 3 + phase);
+      }
+      if (s.fx === 35) {
+        const pulse = frac(phase - Math.abs(position - 0.5) * 1.8);
+        g = 0.03 + 0.97 * tail(pulse);
+        f = pulse;
+      }
+      break;
+    }
     case 0:
       f =
         u * 0.58 +

@@ -69,12 +69,13 @@ const fresh = () => ({
   settings: board.lamps.map(() => structuredClone(defaults)),
   map: board.lamps.map((_, i) => i),
 });
-function validate(p) {
-  const n = board.lamps.length;
+function validate(p, n = board.lamps.length) {
   if (
     !p ||
     (p.piece !== undefined &&
-      ![...pictures, ...scenes].some((item) => item.name === p.piece)) ||
+      ![...pictures, ...scenes, ...trails].some(
+        (item) => item.name === p.piece,
+      )) ||
     typeof p.name !== "string" ||
     !p.name.trim() ||
     p.name.length > 50 ||
@@ -93,10 +94,19 @@ function validate(p) {
       size: 100,
       angle: 360,
       react: reactions.length - 1,
-      fx: effects.length - 1,
+      fx: effects.length + routeEffects.length - 1,
     };
     if (
       !s ||
+      (s.fx >= effects.length &&
+        (!Number.isFinite(s.phase) ||
+          s.phase < 0 ||
+          s.phase >= 1 ||
+          !Number.isInteger(s.steps) ||
+          s.steps < 2 ||
+          s.steps > 640 ||
+          typeof s.routeId !== "string" ||
+          s.routeId.length > 64)) ||
       (s.trigger !== undefined &&
         !["press", "hold", "release"].includes(s.trigger)) ||
       (s.decay !== undefined &&
@@ -129,9 +139,17 @@ function message(t) {
   $("msg").hidden = !t;
   $("msg").textContent = t;
 }
+let storageBlocked = false;
 function store() {
+  if (storageBlocked) {
+    $("storage").textContent = "Автосохранение отключено · сохраните JSON";
+    return;
+  }
   try {
-    localStorage.setItem(key(), JSON.stringify({ profiles, current, slots }));
+    localStorage.setItem(
+      bankStorage(key()),
+      JSON.stringify({ profiles, current, slots }),
+    );
     $("storage").textContent = "Автосохранение на устройстве";
     localStorage.setItem("prism.model", model);
   } catch {
@@ -169,9 +187,19 @@ function load() {
   profiles = [fresh()];
   current = 0;
   try {
-    const obj = JSON.parse(localStorage.getItem(key()));
+    storageBlocked = false;
+    const saved = readBank(key());
+    const obj = JSON.parse(saved);
+    if (
+      saved !== null &&
+      (!obj ||
+        !Array.isArray(obj.profiles) ||
+        !Number.isInteger(obj.current) ||
+        !obj.profiles[obj.current])
+    )
+      throw Error("Некорректная запись");
     if (obj && Number.isInteger(obj.current) && obj.profiles[obj.current]) {
-      profiles = obj.profiles.map(validate);
+      profiles = obj.profiles.map((p) => validate(p));
       current = obj.current;
       if (Array.isArray(obj.slots) && obj.slots.length === 5)
         slots = obj.slots.map((i) =>
@@ -179,7 +207,10 @@ function load() {
         );
     }
   } catch {
-    message("Не удалось прочитать локальные настройки. Открыт новый профиль.");
+    storageBlocked = true;
+    message(
+      "Не удалось прочитать локальные настройки. Исходные данные сохранены. Для восстановления откройте «•••».",
+    );
   }
   renderBoard();
   switchProfile(current);
@@ -219,7 +250,15 @@ function switchProfile(i) {
   historyStack = [];
   redoStack = [];
   $("profile").replaceChildren(
-    ...profiles.map((p, j) => new Option(p.name, j)),
+    ...profiles.map((p, j) => {
+      const duplicate = profiles
+        .slice(0, j)
+        .filter((prev) => prev.name === p.name).length;
+      return new Option(
+        duplicate ? p.name + " · " + (duplicate + 1) : p.name,
+        j,
+      );
+    }),
   );
   $("profile").value = i;
   showSlots();
@@ -331,7 +370,7 @@ function syncCanvas() {
       ",",
     ) +
     ")";
-  $("target").textContent = "Кисть · " + effects[brush.fx];
+  $("target").textContent = "Кисть · " + fxName(brush.fx);
   $("hint").textContent = playMode
     ? "Нажимайте клавиши на клавиатуре или на макете. Esc — выход из теста."
     : {
@@ -405,6 +444,7 @@ function setupCanvas() {
     };
   }
   for (const [label, list] of [
+    ["Маршруты", trails],
     ["Сцены", scenes],
     ["Рисунки", pictures],
   ]) {
@@ -413,7 +453,7 @@ function setupCanvas() {
     for (const item of list) group.append(new Option(item.name, item.name));
   }
   $("preset").onchange = (e) => {
-    const item = [...scenes, ...pictures].find(
+    const item = [...scenes, ...pictures, ...trails].find(
       (p) => p.name === e.target.value,
     );
     if (!item) return;
@@ -640,6 +680,13 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
+  if ($("routeDialog").open) {
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
+      e.preventDefault();
+      if (!pathStroke) $("undoPath").click();
+    }
+    return;
+  }
   if (
     e.repeat ||
     $("menu").open ||
@@ -674,6 +721,19 @@ window.onkeydown = (e) => {
       e.preventDefault();
       press(k, e.code);
     }
+    return;
+  }
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    !e.altKey &&
+    !drag &&
+    !testing &&
+    ["KeyC", "KeyV"].includes(e.code)
+  ) {
+    if (e.code === "KeyC" && window.getSelection()?.toString()) return;
+    e.preventDefault();
+    if (e.code === "KeyC") copyKeys();
+    else pasteKeys();
     return;
   }
   if ((e.ctrlKey || e.metaKey) && ["KeyZ", "KeyY"].includes(e.code)) {
@@ -908,7 +968,7 @@ function sync() {
   const mixed =
     !brushTools.includes(tool) &&
     [...selected].some((i) => source(i).fx !== s.fx);
-  $("effectName").textContent = mixed ? "Несколько эффектов" : effects[s.fx];
+  $("effectName").textContent = mixed ? "Несколько эффектов" : fxName(s.fx);
   Array.from($("effects").children).forEach((el, i) =>
     el.classList.toggle("active", !mixed && i === s.fx),
   );
@@ -1124,6 +1184,8 @@ setupCanvas();
 setupEditor();
 setupStudio();
 setupLive();
+setupRoutes();
+setupBackups();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;
