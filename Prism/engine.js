@@ -20,6 +20,14 @@ const effects = [
   "Статика",
   "Рябь",
   "Отклик",
+  "Биение",
+  "Плазма",
+  "Сканер",
+  "Пламя",
+  "Орбиты",
+  "Глитч",
+  "Блики",
+  "Молния",
 ];
 const defaults = {
   fx: 0,
@@ -225,6 +233,77 @@ function color(s, l, id, seconds, hits) {
     case 9:
       f = 0;
       break;
+    case 12: {
+      const phase = frac(t * 2.7 - dist * k * 0.34);
+      g =
+        0.24 +
+        0.76 *
+          Math.max(
+            Math.exp(-((phase - 0.16) ** 2) * 240),
+            0.7 * Math.exp(-((phase - 0.42) ** 2) * 150),
+          );
+      f = 0.25 * (1 - g);
+      break;
+    }
+    case 13: {
+      const plasma =
+        Math.sin(u * 8 + t * 4) +
+        Math.sin(v * 10 - t * 6) +
+        Math.sin(dist * k * 8 + t * 5);
+      f = 0.11 * plasma + 0.08 * t;
+      g = 0.65 + 0.35 * wave(plasma * 0.15);
+      break;
+    }
+    case 14: {
+      const beam = (wave(t) - 0.5) * 17;
+      const strength = Math.exp(-Math.abs(u / k - beam) * k * 15);
+      g = 0.28 + 0.72 * strength;
+      f = 0.34 * strength;
+      break;
+    }
+    case 15: {
+      const height = clamp(0.5 + (x * s.cos + y * s.sin) / 6);
+      const flame = clamp(
+        height +
+          0.2 * Math.sin(18 * v + t * 9) +
+          0.15 * Math.sin(12 * u - t * 13) +
+          0.1 * wave(seed + t * 7),
+      );
+      f = flame * 0.66;
+      g = 0.21 + 0.79 * flame;
+      break;
+    }
+    case 16: {
+      const orbit = Math.hypot(x - 2 * s.cos, y - 1.6 * s.sin) * k - t;
+      g = 0.24 + 0.76 * wave(orbit * 2) ** 3;
+      f = orbit;
+      break;
+    }
+    case 17: {
+      const slice = Math.floor(v * 12),
+        tick = Math.floor(t * 28);
+      const shift = frac(Math.sin(slice * 181 + tick * 73) * 5391);
+      f = shift > 0.76 ? shift + u : 0.05;
+      g = shift > 0.76 ? 0.55 + 0.45 * wave(seed + tick) : 0.79;
+      break;
+    }
+    case 18: {
+      const gleam = wave(1.5 * u + t + Math.sin(v * 9 + t * 5) * 0.24) ** 10;
+      f = gleam * 0.5;
+      g = 0.36 + 0.64 * gleam;
+      break;
+    }
+    case 19: {
+      const bolt = Math.abs(
+        v / k -
+          2 * Math.sin(t * 5 + u * 3) -
+          0.7 * Math.sin(38 * u + Math.floor(t * 13)),
+      );
+      const intensity = Math.exp(-bolt * 2.1) * (0.5 + 0.5 * wave(t * 5));
+      g = 0.25 + 0.75 * intensity;
+      f = 0.6 * intensity;
+      break;
+    }
     case 10:
     case 11:
       g = 0.025;
@@ -258,7 +337,7 @@ function color(s, l, id, seconds, hits) {
           rgb,
           mode === 5
             ? mix([255, 183, 42], [255, 14, 55], clamp(heat - 1))
-            : s.fx >= 10
+            : s.fx === 10 || s.fx === 11
               ? mix(s.rgb[0], s.rgb[2], clamp(age))
               : [255, 255, 255],
           a,

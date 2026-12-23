@@ -384,6 +384,95 @@ dialog::backdrop {
     gap: 8px;
   }
 }
+#library {
+  margin: 0 0 16px;
+  padding: 16px 20px;
+}
+#library button,
+#library select {
+  font-size: 13px;
+}
+#library .line {
+  gap: 7px;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+  margin: 14px 0;
+}
+#cards button {
+  background: linear-gradient(160deg, #242531, #111219);
+  border: 1px solid #363640;
+  padding: 10px 6px;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+}
+#cards button:hover {
+  border-color: #888899;
+}
+#cards button.active {
+  border-color: var(--lime);
+  background: #21281e;
+}
+#cards svg {
+  display: block;
+  width: 100%;
+  margin: 0 auto 7px;
+  max-width: 155px;
+}
+#tip {
+  font-size: 13px;
+  color: var(--muted);
+}
+#pickName {
+  color: var(--lime);
+}
+#tools {
+  min-height: 36px;
+}
+#board.mask .led.chosen:not(:hover) {
+  outline: none;
+}
+#board .key .led:before {
+  background: linear-gradient(#1b1c22cc, #101118a6);
+}
+#board .key span {
+  color: color-mix(in srgb, var(--rgb), white 33%);
+}
+#effects {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 850px) {
+  #cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  #library {
+    padding: 10px;
+  }
+  #cards {
+    gap: 5px;
+  }
+  #cards button {
+    font-size: 11px;
+  }
+  #effects {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #effects button {
+    font-size: 11px;
+  }
+  #library .line {
+    gap: 4px;
+  }
+  #library .line button {
+    padding: 7px;
+  }
+}
 </style>
   </head>
   <body>
@@ -455,6 +544,26 @@ dialog::backdrop {
         <div class="push"></div>
         <span id="where"></span>
       </div>
+      <section id="library">
+        <div class="line">
+          <button id="artTab" class="active">Рисунки · 24</button>
+          <button id="sceneTab">Сцены · 16</button>
+          <div class="push"></div>
+          <button id="backPage" aria-label="Назад">←</button>
+          <small id="page"></small>
+          <button id="forwardPage" aria-label="Далее">→</button>
+        </div>
+        <div id="cards"></div>
+        <div class="line" id="tools">
+          <strong id="pickName"></strong>
+          <span id="tip">Выберите рисунок или сцену для всей клавиатуры</span>
+          <div class="push"></div>
+          <button id="ink">Фигура</button><button id="back">Фон</button
+          ><button id="edge">Корпус</button>
+          <select id="movement" aria-label="Эффект фигуры"></select>
+          <button id="restore">Вернуть своё</button>
+        </div>
+      </section>
       <div class="panels">
         <section>
           <div class="line">
@@ -488,7 +597,7 @@ dialog::backdrop {
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.1 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.2 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -524,6 +633,14 @@ const effects = [
   "Статика",
   "Рябь",
   "Отклик",
+  "Биение",
+  "Плазма",
+  "Сканер",
+  "Пламя",
+  "Орбиты",
+  "Глитч",
+  "Блики",
+  "Молния",
 ];
 const defaults = {
   fx: 0,
@@ -729,6 +846,77 @@ function color(s, l, id, seconds, hits) {
     case 9:
       f = 0;
       break;
+    case 12: {
+      const phase = frac(t * 2.7 - dist * k * 0.34);
+      g =
+        0.24 +
+        0.76 *
+          Math.max(
+            Math.exp(-((phase - 0.16) ** 2) * 240),
+            0.7 * Math.exp(-((phase - 0.42) ** 2) * 150),
+          );
+      f = 0.25 * (1 - g);
+      break;
+    }
+    case 13: {
+      const plasma =
+        Math.sin(u * 8 + t * 4) +
+        Math.sin(v * 10 - t * 6) +
+        Math.sin(dist * k * 8 + t * 5);
+      f = 0.11 * plasma + 0.08 * t;
+      g = 0.65 + 0.35 * wave(plasma * 0.15);
+      break;
+    }
+    case 14: {
+      const beam = (wave(t) - 0.5) * 17;
+      const strength = Math.exp(-Math.abs(u / k - beam) * k * 15);
+      g = 0.28 + 0.72 * strength;
+      f = 0.34 * strength;
+      break;
+    }
+    case 15: {
+      const height = clamp(0.5 + (x * s.cos + y * s.sin) / 6);
+      const flame = clamp(
+        height +
+          0.2 * Math.sin(18 * v + t * 9) +
+          0.15 * Math.sin(12 * u - t * 13) +
+          0.1 * wave(seed + t * 7),
+      );
+      f = flame * 0.66;
+      g = 0.21 + 0.79 * flame;
+      break;
+    }
+    case 16: {
+      const orbit = Math.hypot(x - 2 * s.cos, y - 1.6 * s.sin) * k - t;
+      g = 0.24 + 0.76 * wave(orbit * 2) ** 3;
+      f = orbit;
+      break;
+    }
+    case 17: {
+      const slice = Math.floor(v * 12),
+        tick = Math.floor(t * 28);
+      const shift = frac(Math.sin(slice * 181 + tick * 73) * 5391);
+      f = shift > 0.76 ? shift + u : 0.05;
+      g = shift > 0.76 ? 0.55 + 0.45 * wave(seed + tick) : 0.79;
+      break;
+    }
+    case 18: {
+      const gleam = wave(1.5 * u + t + Math.sin(v * 9 + t * 5) * 0.24) ** 10;
+      f = gleam * 0.5;
+      g = 0.36 + 0.64 * gleam;
+      break;
+    }
+    case 19: {
+      const bolt = Math.abs(
+        v / k -
+          2 * Math.sin(t * 5 + u * 3) -
+          0.7 * Math.sin(38 * u + Math.floor(t * 13)),
+      );
+      const intensity = Math.exp(-bolt * 2.1) * (0.5 + 0.5 * wave(t * 5));
+      g = 0.25 + 0.75 * intensity;
+      f = 0.6 * intensity;
+      break;
+    }
     case 10:
     case 11:
       g = 0.025;
@@ -762,7 +950,7 @@ function color(s, l, id, seconds, hits) {
           rgb,
           mode === 5
             ? mix([255, 183, 42], [255, 14, 55], clamp(heat - 1))
-            : s.fx >= 10
+            : s.fx === 10 || s.fx === 11
               ? mix(s.rgb[0], s.rgb[2], clamp(age))
               : [255, 255, 255],
           a,
@@ -833,6 +1021,301 @@ function shellMap(raw) {
     });
   }
   return { model: String(first), lamps };
+}
+</script>
+    <script>"use strict";
+// Five rows of pixels. 1/2/3 are separate colour stops. Dots belong to the background.
+const paints = {
+  cherry: ["#ff235c", "#ff729e", "#ffe3ca"],
+  solar: ["#ff4221", "#ffae16", "#fffaad"],
+  lagoon: ["#16e5ff", "#3567ff", "#b5fffc"],
+  jade: ["#a5ff34", "#00e39e", "#e8ffad"],
+  iris: ["#b35bff", "#fd3dab", "#4dfaff"],
+  nova: ["#ffa131", "#fa2475", "#9241fe"],
+  polar: ["#dceaff", "#68acff", "#33fff3"],
+  toxic: ["#a262ff", "#baff19", "#ff8935"],
+  candy: ["#ff54ad", "#51d7ff", "#ffe274"],
+  steel: ["#fff5dc", "#ff292c", "#5695ff"],
+};
+const pictures = [
+  [
+    "Пульс",
+    "cherry",
+    12,
+    "...11...11.../..1321.1221../..111111111../...2111112.../.....111.....",
+  ],
+  [
+    "Взгляд",
+    "toxic",
+    14,
+    "....11111..../..11..2..11../.1...232...1./..11..2..11../....11111....",
+  ],
+  [
+    "Феникс",
+    "solar",
+    15,
+    "1.....3.....1/12...232...21/.122..3..221./..112333211../....21.12....",
+  ],
+  [
+    "404",
+    "lagoon",
+    17,
+    ".1.1.222.1.1./.1.1.2.2.1.1./.333.2.2.333./...1.2.2...1./...1.222...1.",
+  ],
+  [
+    "Двойная спираль",
+    "iris",
+    13,
+    "11...222...11/..1.2...2.1../...3.....3.../..2.1...1.2../22...111...22",
+  ],
+  [
+    "Кицунэ",
+    "solar",
+    18,
+    ".1.........1./.121..3..121./..113333311../...1311131.../.....222.....",
+  ],
+  [
+    "Бит на экране",
+    "jade",
+    12,
+    "....2.....1../.1..1.3.2.1../.1.21.1.1.12./21.11.121.11./1111111111111",
+  ],
+  [
+    "Кассета",
+    "candy",
+    14,
+    ".11111111111./.13333333331./.13.22222.31./.111.....111./..222222222..",
+  ],
+  [
+    "Песочные часы",
+    "nova",
+    16,
+    "...1111111.../....23332..../.....232...../....2.3.2..../...1333331...",
+  ],
+  [
+    "Клык",
+    "steel",
+    19,
+    ".111.....111./..211...112../...2211122.../...3.222.3.../.....222.....",
+  ],
+  [
+    "Лунный серп",
+    "polar",
+    18,
+    "....111...3../...11..3...../...12.....2../...11..2...../....111......",
+  ],
+  [
+    "Корона",
+    "solar",
+    13,
+    ".3....3....3./.21..121..12./.21111211112./..222222222../..313131313..",
+  ],
+  [
+    "Череп",
+    "steel",
+    14,
+    "....11111..../...1111111.../...1221221.../....11.11..../....1.1.1....",
+  ],
+  [
+    "Драконий хвост",
+    "jade",
+    15,
+    ".1111.....23./.1..1....222./.2..222..2.../.2....2222.../33...........",
+  ],
+  [
+    "Гроза",
+    "lagoon",
+    17,
+    "..22222222.../.2222232222../.....33....../....3333...../......3......",
+  ],
+  [
+    "Два сердца",
+    "cherry",
+    4,
+    ".1.1.....2.2./13111...23222/11111...22222/.111.....222./..1.......2..",
+  ],
+  [
+    "Бабочка",
+    "iris",
+    13,
+    "11.........11/123...3...321/.123.333.321./..22..3..22../.21.......12.",
+  ],
+  [
+    "Кардиограмма",
+    "jade",
+    12,
+    ".....3......./.....2...1.../111.12..1.111/...1..21...../......3......",
+  ],
+  [
+    "Клинок",
+    "polar",
+    14,
+    "..........33./........331../...2..331..../....231....../..11.2.......",
+  ],
+  [
+    "Закат в горах",
+    "nova",
+    18,
+    ".....111...../..3.12221.3../.333.222.333./33.333.333.33/2222222222222",
+  ],
+  [
+    "Краб",
+    "cherry",
+    19,
+    "1.1.......1.1/111.3...3.111/.11222222211./..21.111.12../.1..1...1..1.",
+  ],
+  [
+    "Бесконечность",
+    "candy",
+    12,
+    "..11.....22../.1..1...2..2./1....333....2/.1..2...1..2./..22.....11..",
+  ],
+  [
+    "Портал",
+    "toxic",
+    16,
+    "...1111111.../..12.....21../.12..333..21./..12.....21../...1111111...",
+  ],
+  [
+    "Восход",
+    "solar",
+    15,
+    "..1...1...1../...1.....1.../.1...222...1./....23332..../1111111111111",
+  ],
+].map(([name, paint, fx, grid]) => ({
+  name,
+  colors: paints[paint],
+  fx,
+  rows: grid.split("/"),
+}));
+
+// Separate motion, colour and direction for keys and housing.
+const scenes = [
+  ["Полярная буря", "lagoon", 0, 15, 32, 55, 4, 13],
+  ["Солнечный ветер", "solar", 15, 90, 52, 48, 3, 12],
+  ["Лазерный тоннель", "iris", 16, 0, 45, 32, 1, 14],
+  ["Северный лёд", "polar", 18, 155, 28, 64, 4, 0],
+  ["Кислотный дождь", "jade", 7, 0, 34, 52, 2, 7],
+  ["Пурпурный шторм", "nova", 13, 25, 48, 35, 3, 15],
+  ["Импульс ядра", "toxic", 12, 0, 52, 42, 1, 5],
+  ["Ретроаркада", "candy", 14, 0, 47, 50, 3, 1],
+  ["Красная линия", "steel", 19, 180, 51, 25, 5, 12],
+  ["Сбой сигнала", "iris", 17, 0, 38, 53, 2, 17],
+  ["Сакура ночью", "cherry", 6, 135, 26, 34, 4, 18],
+  ["Пески Марса", "nova", 1, 25, 23, 70, 1, 4],
+  ["Дуэль", "steel", 1, 0, 40, 45, 5, 12, "duel"],
+  ["Тактика", "jade", 9, 0, 55, 50, 2, 14, "fps"],
+  ["Ночной набор", "polar", 9, 0, 36, 45, 4, 4, "type"],
+  ["Ритм", "candy", 13, 90, 49, 26, 3, 16, "rhythm"],
+].map(([name, paint, fx, angle, speed, size, react, rim, style]) => ({
+  name,
+  colors: paints[paint],
+  fx,
+  angle,
+  speed,
+  size,
+  react,
+  rim,
+  style,
+}));
+
+function artPixels(board, rows) {
+  const pixels = new Map();
+  // Project each lit dot onto a physical LED. Sampling the other way
+  // around loses strokes wherever a wide key spans two or more columns.
+  const levels = [...new Set(board.keys.map((k) => k.y))];
+  rows.forEach((row, r) => {
+    const ids = board.keys
+      .filter((k) => k.y === levels[r])
+      .flatMap((k) => k.ids);
+    const used = new Set();
+    const targets = [];
+    for (let col = 0; col < row.length; col++) {
+      const digit = Number(row[col]);
+      if (!digit) continue;
+      const x = 1.85 + col * 0.97;
+      const distance = (i) => Math.abs(board.lamps[i].x - x);
+      const candidates = ids
+        .filter((i) => distance(i) <= 1.18)
+        .sort((a, b) => distance(a) - distance(b));
+      targets.push({ digit, candidates });
+    }
+    // Reserve scarce positions first, especially around the spacebar.
+    targets.sort((a, b) => a.candidates.length - b.candidates.length);
+    for (const { digit, candidates } of targets) {
+      const id = candidates.find((i) => !used.has(i));
+      if (id !== undefined) {
+        pixels.set(id, digit);
+        used.add(id);
+      }
+    }
+  });
+  return pixels;
+}
+function recipe(board, item) {
+  const ink = item.rows ? artPixels(board, item.rows) : null;
+  const codes = [];
+  for (const key of board.keys) for (const i of key.ids) codes[i] = key.code;
+  return board.lamps.map((lamp, i) => {
+    const edge = lamp.zone !== "Клавиши";
+    const base = { ...defaults, colors: item.colors, fx: item.fx };
+    if (ink) {
+      const n = ink.get(i);
+      if (!n)
+        return {
+          ...base,
+          fx: edge ? 1 : 9,
+          level: edge ? 26 : 5,
+          react: edge ? 1 : 0,
+          speed: 30,
+          part: edge ? "edge" : "back",
+        };
+      return {
+        ...base,
+        colors: [...item.colors.slice(n - 1), ...item.colors.slice(0, n - 1)],
+        part: "ink",
+        speed: 46,
+        level: 100,
+        react: 4,
+      };
+    }
+    const { angle, speed, size, react } = item;
+    const s = { ...base, angle, speed, size, react };
+    if (edge) return { ...s, fx: item.rim, angle: 0, level: 66, part: "edge" };
+    const code = codes[i];
+    const action = /^Key[WASD]$|^Arrow/.test(code);
+    const special = /Shift|Control|Space|Escape|Enter/.test(code);
+    switch (item.style) {
+      case "duel":
+        s.colors =
+          lamp.x < 8
+            ? ["#ff1747", "#ff5316", "#ff9773"]
+            : ["#1451ff", "#23aaff", "#57faff"];
+        s.angle = lamp.x < 8 ? 0 : 180;
+        if (code === "Space") s.fx = 4;
+        break;
+      case "fps":
+        s.level = action ? 100 : special ? 68 : 13;
+        if (special) s.colors = paints.solar;
+        if (action) s.fx = 12;
+        break;
+      case "type":
+        s.level = /^Key/.test(code) ? 38 : 13;
+        if (special) {
+          s.level = 60;
+          s.colors = paints.cherry;
+        }
+        break;
+      case "rhythm":
+        if (/^Key[DFJK]$/.test(code)) {
+          s.fx = 9;
+          s.level = 100;
+          s.colors = paints.solar;
+        } else s.level = 30;
+        break;
+    }
+    return s;
+  });
 }
 </script>
     <script>"use strict";
@@ -1033,6 +1516,8 @@ function validate(p) {
   const n = board.lamps.length;
   if (
     !p ||
+    (p.piece !== undefined &&
+      ![...pictures, ...scenes].some((item) => item.name === p.piece)) ||
     typeof p.name !== "string" ||
     !p.name.trim() ||
     p.name.length > 50 ||
@@ -1079,6 +1564,7 @@ function store() {
   }
 }
 function load() {
+  previousProfile = null;
   model = $("model").value;
   board = layout(model);
   hits = [];
@@ -1117,6 +1603,7 @@ function load() {
   }
   renderBoard();
   switchProfile(current);
+  displayCards(galleryList, galleryPage);
 }
 function switchProfile(i) {
   current = i;
@@ -1127,7 +1614,8 @@ function switchProfile(i) {
   );
   $("profile").value = i;
   compiled = profile().settings.map(prepare);
-  select(all);
+  const mask = parts("ink");
+  select(mask.length ? mask : all);
   store();
 }
 function checkpoint() {
@@ -1321,6 +1809,127 @@ $("pause").onclick = () => {
   $("pause").textContent = paused ? "▶" : "Ⅱ";
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
+let galleryList = pictures,
+  galleryPage = 0,
+  previousProfile;
+function thumbnail(item) {
+  const settings = recipe(board, item);
+  const dots = board.lamps.map((lamp, i) => {
+    if (lamp.zone !== "Клавиши") return "";
+    const rgb = color(prepare(settings[i]), lamp, i, 1.3, []);
+    const fill =
+      item.rows && settings[i].part === "back"
+        ? "#30313d"
+        : "rgb(" + rgb.join(",") + ")";
+    return (
+      '<rect width="8" height="8" rx="1.7" x="' +
+      (lamp.x * 10 - 4) +
+      '" y="' +
+      (lamp.y * 10 - 4) +
+      '" fill="' +
+      fill +
+      '"/>'
+    );
+  });
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 160 64">' + dots.join("") + "</svg>"
+  );
+}
+function displayCards(list = galleryList, page = 0) {
+  galleryList = list;
+  const count = Math.ceil(list.length / 6);
+  galleryPage = (page + count) % count;
+  $("page").textContent = galleryPage + 1 + " / " + count;
+  $("sceneTab").classList.toggle("active", list === scenes);
+  $("artTab").classList.toggle("active", list === pictures);
+  $("cards").replaceChildren();
+  for (const item of list.slice(galleryPage * 6, galleryPage * 6 + 6)) {
+    const b = add($("cards"), "button");
+    b.innerHTML = thumbnail(item);
+    add(b, "span", item.name);
+    b.dataset.title = item.name;
+    b.onclick = () => applyCard(item);
+  }
+  syncGallery();
+}
+function parts(id) {
+  return all.filter((i) => profile().settings[i].part === id);
+}
+function applyCard(item) {
+  if (testing) $("cal").click();
+  // Keep the user's ordinary profiles intact, including their calibration.
+  const entering = !profile().workbench;
+  if (entering) {
+    previousProfile = profile();
+    let slot = profiles.findIndex((p) => p.workbench);
+    if (slot < 0) {
+      slot = profiles.length;
+      profiles.push({
+        ...structuredClone(profile()),
+        name: "Галерея",
+        workbench: true,
+      });
+    }
+    switchProfile(slot);
+  }
+  checkpoint();
+  if (entering) profile().map = previousProfile.map.slice();
+  profile().piece = item.name;
+  profile().settings = recipe(board, item);
+  compiled = profile().settings.map(prepare);
+  hits = [];
+  select(item.rows ? parts("ink") : all);
+  store();
+}
+function syncGallery() {
+  const name = profile().piece;
+  $("pickName").textContent = name || "";
+  $("tip").textContent = !name
+    ? "Выберите рисунок или сцену для всей клавиатуры"
+    : profile().workbench
+      ? "Сохранить копию через «+ Профиль»"
+      : "";
+  $("restore").hidden =
+    !profile().workbench || !profiles.some((p) => !p.workbench);
+  let isMask = false;
+  for (const id of ["ink", "back", "edge"]) {
+    const ids = parts(id);
+    $(id).hidden = !ids.length;
+    const active =
+      ids.length > 0 &&
+      ids.length === selected.size &&
+      ids.every((i) => selected.has(i));
+    $(id).classList.toggle("active", active);
+    if (active) isMask = true;
+  }
+  $("board").classList.toggle("mask", isMask);
+  $("movement").hidden = !name;
+  const fx = config().fx;
+  $("movement").value = [...selected].every(
+    (i) => profile().settings[i].fx === fx,
+  )
+    ? fx
+    : "";
+  for (const b of $("cards").children)
+    b.classList.toggle("active", name === b.dataset.title);
+}
+function setupGallery() {
+  $("artTab").onclick = () => displayCards(pictures);
+  $("sceneTab").onclick = () => displayCards(scenes);
+  $("backPage").onclick = () => displayCards(galleryList, galleryPage - 1);
+  $("forwardPage").onclick = () => displayCards(galleryList, galleryPage + 1);
+  for (const id of ["ink", "back", "edge"])
+    $(id).onclick = () => select(parts(id));
+  $("movement").add(new Option("Разные эффекты", ""));
+  $("movement").options[0].disabled = true;
+  effects.forEach((name, i) => $("movement").add(new Option(name, i)));
+  $("movement").onchange = (e) => edit({ fx: +e.target.value });
+  $("restore").onclick = () => {
+    const index = profiles.indexOf(previousProfile);
+    switchProfile(index < 0 ? profiles.findIndex((p) => !p.workbench) : index);
+  };
+}
+
 function setupEditor() {
   effects.forEach((name, i) => {
     const b = add($("effects"), "button");
@@ -1339,6 +1948,14 @@ function setupEditor() {
         16,
         4 + 19 * Math.abs(Math.cos(j * 0.65)),
         j === 7 ? 24 : 5,
+        5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
+        13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
+        4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
+        5 + 18 * Math.abs(Math.sin(j * 2.9)),
+        14 + 10 * Math.cos((j - 7) * 0.9),
+        6 + 18 * frac(Math.sin(j * 6) * 123),
+        7 + 17 * wave(j / 9) ** 5,
+        5 + 19 * wave(j / 6),
       ][i];
       const hue = [
         168 + j * 8,
@@ -1353,6 +1970,14 @@ function setupEditor() {
         178,
         180 + j * 4,
         320,
+        350,
+        189 + j * 8,
+        112 + j * 3,
+        15 + j * 2,
+        273 + j * 4,
+        170 + j * 9,
+        205,
+        248 - j * 4,
       ][i];
       const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
       lines +=
@@ -1416,14 +2041,15 @@ function setupEditor() {
   }
 }
 function sync() {
+  syncGallery();
   const s = config();
   const mixed = [...selected].some((i) => profile().settings[i].fx !== s.fx);
   $("effectName").textContent = mixed ? "Несколько эффектов" : effects[s.fx];
   Array.from($("effects").children).forEach((el, i) =>
     el.classList.toggle("active", !mixed && i === s.fx),
   );
-  $("react").disabled = s.fx >= 10;
-  $("react").value = s.fx >= 10 ? s.fx - 9 : s.react;
+  $("react").disabled = s.fx === 10 || s.fx === 11;
+  $("react").value = s.fx === 10 || s.fx === 11 ? s.fx - 9 : s.react;
   $("scheme").value =
     Object.keys(presets).find((k) => String(presets[k]) === String(s.colors)) ||
     "";
@@ -1446,7 +2072,11 @@ $("save").onclick = () => {
     "Профиль " + (profiles.length + 1),
   )?.trim();
   if (!name) return;
-  profiles.push({ ...structuredClone(profile()), name: name.slice(0, 50) });
+  profiles.push({
+    ...structuredClone(profile()),
+    workbench: false,
+    name: name.slice(0, 50),
+  });
   switchProfile(profiles.length - 1);
 };
 $("files").onclick = () => {
@@ -1480,7 +2110,7 @@ $("upload").onchange = async (e) => {
     if (file.size > 500000) throw Error("Файл слишком большой");
     const data = JSON.parse(await file.text());
     if (data.model !== model) throw Error("Выберите соответствующую раскладку");
-    profiles.push(validate(data.profile));
+    profiles.push({ ...validate(data.profile), workbench: false });
     switchProfile(profiles.length - 1);
     $("menu").close();
   } catch (err) {
@@ -1587,6 +2217,7 @@ function frame(now) {
 document.addEventListener("click", (e) => {
   if (e.detail && e.target.closest("button")) document.activeElement?.blur();
 });
+setupGallery();
 setupEditor();
 try {
   const m = localStorage.getItem("prism.model");

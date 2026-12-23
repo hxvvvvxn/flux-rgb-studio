@@ -75,6 +75,26 @@
         <div class="push"></div>
         <span id="where"></span>
       </div>
+      <section id="library">
+        <div class="line">
+          <button id="artTab" class="active">Рисунки · 24</button>
+          <button id="sceneTab">Сцены · 16</button>
+          <div class="push"></div>
+          <button id="backPage" aria-label="Назад">←</button>
+          <small id="page"></small>
+          <button id="forwardPage" aria-label="Далее">→</button>
+        </div>
+        <div id="cards"></div>
+        <div class="line" id="tools">
+          <strong id="pickName"></strong>
+          <span id="tip">Выберите рисунок или сцену для всей клавиатуры</span>
+          <div class="push"></div>
+          <button id="ink">Фигура</button><button id="back">Фон</button
+          ><button id="edge">Корпус</button>
+          <select id="movement" aria-label="Эффект фигуры"></select>
+          <button id="restore">Вернуть своё</button>
+        </div>
+      </section>
       <div class="panels">
         <section>
           <div class="line">
@@ -108,7 +128,7 @@
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.1 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.2 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -123,6 +143,7 @@
       <form method="dialog"><button>Закрыть</button></form>
     </dialog>
     <script src="engine.js"></script>
+    <script src="gallery.js"></script>
     <script src="hid.js"></script>
     <script src="app.js"></script>
   </body>

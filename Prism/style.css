@@ -378,3 +378,92 @@ dialog::backdrop {
     gap: 8px;
   }
 }
+#library {
+  margin: 0 0 16px;
+  padding: 16px 20px;
+}
+#library button,
+#library select {
+  font-size: 13px;
+}
+#library .line {
+  gap: 7px;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+  margin: 14px 0;
+}
+#cards button {
+  background: linear-gradient(160deg, #242531, #111219);
+  border: 1px solid #363640;
+  padding: 10px 6px;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+}
+#cards button:hover {
+  border-color: #888899;
+}
+#cards button.active {
+  border-color: var(--lime);
+  background: #21281e;
+}
+#cards svg {
+  display: block;
+  width: 100%;
+  margin: 0 auto 7px;
+  max-width: 155px;
+}
+#tip {
+  font-size: 13px;
+  color: var(--muted);
+}
+#pickName {
+  color: var(--lime);
+}
+#tools {
+  min-height: 36px;
+}
+#board.mask .led.chosen:not(:hover) {
+  outline: none;
+}
+#board .key .led:before {
+  background: linear-gradient(#1b1c22cc, #101118a6);
+}
+#board .key span {
+  color: color-mix(in srgb, var(--rgb), white 33%);
+}
+#effects {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 850px) {
+  #cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  #library {
+    padding: 10px;
+  }
+  #cards {
+    gap: 5px;
+  }
+  #cards button {
+    font-size: 11px;
+  }
+  #effects {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #effects button {
+    font-size: 11px;
+  }
+  #library .line {
+    gap: 4px;
+  }
+  #library .line button {
+    padding: 7px;
+  }
+}

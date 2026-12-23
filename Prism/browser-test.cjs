@@ -81,6 +81,34 @@ const assert = require("node:assert/strict");
       assert.equal(await p.inputValue("#probe"), "1");
       await p.click("#undo");
       await p.click("#cal");
+      await p.click("#artTab");
+      await p.click("#cards button");
+      assert.equal(await p.textContent("#pickName"), "Пульс");
+      assert((await p.locator(".chosen").count()) > 10);
+      await p.selectOption("#movement", "17");
+      assert(
+        await p.evaluate(() =>
+          profile().settings.every((s) =>
+            s.part === "ink" ? s.fx === 17 : s.fx !== 17,
+          ),
+        ),
+      );
+      await p.click("#back");
+      await p.selectOption("#movement", "13");
+      await p.click("#ink");
+      assert.equal(await p.inputValue("#movement"), "17");
+      await p.click("#forwardPage");
+      await p.click("#cards button");
+      await p.click("#undo");
+      assert.equal(await p.textContent("#pickName"), "Пульс");
+      await p.click("#restore");
+      assert.equal(await p.evaluate(() => profile().name), "Основной");
+      await p.click("#sceneTab");
+      await p.click("#cards button");
+      assert.equal(await p.textContent("#pickName"), "Полярная буря");
+      assert.equal(await p.locator(".chosen").count(), 0);
+      await p.reload();
+      assert.equal(await p.textContent("#pickName"), "Полярная буря");
       await p.click("#connect");
       await p.waitForSelector("#status.live");
       await p.waitForTimeout(220);

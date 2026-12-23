@@ -68,6 +68,8 @@ function validate(p) {
   const n = board.lamps.length;
   if (
     !p ||
+    (p.piece !== undefined &&
+      ![...pictures, ...scenes].some((item) => item.name === p.piece)) ||
     typeof p.name !== "string" ||
     !p.name.trim() ||
     p.name.length > 50 ||
@@ -114,6 +116,7 @@ function store() {
   }
 }
 function load() {
+  previousProfile = null;
   model = $("model").value;
   board = layout(model);
   hits = [];
@@ -152,6 +155,7 @@ function load() {
   }
   renderBoard();
   switchProfile(current);
+  displayCards(galleryList, galleryPage);
 }
 function switchProfile(i) {
   current = i;
@@ -162,7 +166,8 @@ function switchProfile(i) {
   );
   $("profile").value = i;
   compiled = profile().settings.map(prepare);
-  select(all);
+  const mask = parts("ink");
+  select(mask.length ? mask : all);
   store();
 }
 function checkpoint() {
@@ -356,6 +361,127 @@ $("pause").onclick = () => {
   $("pause").textContent = paused ? "▶" : "Ⅱ";
   $("pause").ariaLabel = paused ? "Продолжить" : "Пауза";
 };
+let galleryList = pictures,
+  galleryPage = 0,
+  previousProfile;
+function thumbnail(item) {
+  const settings = recipe(board, item);
+  const dots = board.lamps.map((lamp, i) => {
+    if (lamp.zone !== "Клавиши") return "";
+    const rgb = color(prepare(settings[i]), lamp, i, 1.3, []);
+    const fill =
+      item.rows && settings[i].part === "back"
+        ? "#30313d"
+        : "rgb(" + rgb.join(",") + ")";
+    return (
+      '<rect width="8" height="8" rx="1.7" x="' +
+      (lamp.x * 10 - 4) +
+      '" y="' +
+      (lamp.y * 10 - 4) +
+      '" fill="' +
+      fill +
+      '"/>'
+    );
+  });
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 160 64">' + dots.join("") + "</svg>"
+  );
+}
+function displayCards(list = galleryList, page = 0) {
+  galleryList = list;
+  const count = Math.ceil(list.length / 6);
+  galleryPage = (page + count) % count;
+  $("page").textContent = galleryPage + 1 + " / " + count;
+  $("sceneTab").classList.toggle("active", list === scenes);
+  $("artTab").classList.toggle("active", list === pictures);
+  $("cards").replaceChildren();
+  for (const item of list.slice(galleryPage * 6, galleryPage * 6 + 6)) {
+    const b = add($("cards"), "button");
+    b.innerHTML = thumbnail(item);
+    add(b, "span", item.name);
+    b.dataset.title = item.name;
+    b.onclick = () => applyCard(item);
+  }
+  syncGallery();
+}
+function parts(id) {
+  return all.filter((i) => profile().settings[i].part === id);
+}
+function applyCard(item) {
+  if (testing) $("cal").click();
+  // Keep the user's ordinary profiles intact, including their calibration.
+  const entering = !profile().workbench;
+  if (entering) {
+    previousProfile = profile();
+    let slot = profiles.findIndex((p) => p.workbench);
+    if (slot < 0) {
+      slot = profiles.length;
+      profiles.push({
+        ...structuredClone(profile()),
+        name: "Галерея",
+        workbench: true,
+      });
+    }
+    switchProfile(slot);
+  }
+  checkpoint();
+  if (entering) profile().map = previousProfile.map.slice();
+  profile().piece = item.name;
+  profile().settings = recipe(board, item);
+  compiled = profile().settings.map(prepare);
+  hits = [];
+  select(item.rows ? parts("ink") : all);
+  store();
+}
+function syncGallery() {
+  const name = profile().piece;
+  $("pickName").textContent = name || "";
+  $("tip").textContent = !name
+    ? "Выберите рисунок или сцену для всей клавиатуры"
+    : profile().workbench
+      ? "Сохранить копию через «+ Профиль»"
+      : "";
+  $("restore").hidden =
+    !profile().workbench || !profiles.some((p) => !p.workbench);
+  let isMask = false;
+  for (const id of ["ink", "back", "edge"]) {
+    const ids = parts(id);
+    $(id).hidden = !ids.length;
+    const active =
+      ids.length > 0 &&
+      ids.length === selected.size &&
+      ids.every((i) => selected.has(i));
+    $(id).classList.toggle("active", active);
+    if (active) isMask = true;
+  }
+  $("board").classList.toggle("mask", isMask);
+  $("movement").hidden = !name;
+  const fx = config().fx;
+  $("movement").value = [...selected].every(
+    (i) => profile().settings[i].fx === fx,
+  )
+    ? fx
+    : "";
+  for (const b of $("cards").children)
+    b.classList.toggle("active", name === b.dataset.title);
+}
+function setupGallery() {
+  $("artTab").onclick = () => displayCards(pictures);
+  $("sceneTab").onclick = () => displayCards(scenes);
+  $("backPage").onclick = () => displayCards(galleryList, galleryPage - 1);
+  $("forwardPage").onclick = () => displayCards(galleryList, galleryPage + 1);
+  for (const id of ["ink", "back", "edge"])
+    $(id).onclick = () => select(parts(id));
+  $("movement").add(new Option("Разные эффекты", ""));
+  $("movement").options[0].disabled = true;
+  effects.forEach((name, i) => $("movement").add(new Option(name, i)));
+  $("movement").onchange = (e) => edit({ fx: +e.target.value });
+  $("restore").onclick = () => {
+    const index = profiles.indexOf(previousProfile);
+    switchProfile(index < 0 ? profiles.findIndex((p) => !p.workbench) : index);
+  };
+}
+
 function setupEditor() {
   effects.forEach((name, i) => {
     const b = add($("effects"), "button");
@@ -374,6 +500,14 @@ function setupEditor() {
         16,
         4 + 19 * Math.abs(Math.cos(j * 0.65)),
         j === 7 ? 24 : 5,
+        5 + 19 * Math.abs(Math.sin(j * 0.6)) ** 6,
+        13 + 9 * Math.sin(j + Math.sin(j * 0.7)),
+        4 + 20 * Math.exp(-Math.abs(j - 8) * 0.55),
+        5 + 18 * Math.abs(Math.sin(j * 2.9)),
+        14 + 10 * Math.cos((j - 7) * 0.9),
+        6 + 18 * frac(Math.sin(j * 6) * 123),
+        7 + 17 * wave(j / 9) ** 5,
+        5 + 19 * wave(j / 6),
       ][i];
       const hue = [
         168 + j * 8,
@@ -388,6 +522,14 @@ function setupEditor() {
         178,
         180 + j * 4,
         320,
+        350,
+        189 + j * 8,
+        112 + j * 3,
+        15 + j * 2,
+        273 + j * 4,
+        170 + j * 9,
+        205,
+        248 - j * 4,
       ][i];
       const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
       lines +=
@@ -451,14 +593,15 @@ function setupEditor() {
   }
 }
 function sync() {
+  syncGallery();
   const s = config();
   const mixed = [...selected].some((i) => profile().settings[i].fx !== s.fx);
   $("effectName").textContent = mixed ? "Несколько эффектов" : effects[s.fx];
   Array.from($("effects").children).forEach((el, i) =>
     el.classList.toggle("active", !mixed && i === s.fx),
   );
-  $("react").disabled = s.fx >= 10;
-  $("react").value = s.fx >= 10 ? s.fx - 9 : s.react;
+  $("react").disabled = s.fx === 10 || s.fx === 11;
+  $("react").value = s.fx === 10 || s.fx === 11 ? s.fx - 9 : s.react;
   $("scheme").value =
     Object.keys(presets).find((k) => String(presets[k]) === String(s.colors)) ||
     "";
@@ -481,7 +624,11 @@ $("save").onclick = () => {
     "Профиль " + (profiles.length + 1),
   )?.trim();
   if (!name) return;
-  profiles.push({ ...structuredClone(profile()), name: name.slice(0, 50) });
+  profiles.push({
+    ...structuredClone(profile()),
+    workbench: false,
+    name: name.slice(0, 50),
+  });
   switchProfile(profiles.length - 1);
 };
 $("files").onclick = () => {
@@ -515,7 +662,7 @@ $("upload").onchange = async (e) => {
     if (file.size > 500000) throw Error("Файл слишком большой");
     const data = JSON.parse(await file.text());
     if (data.model !== model) throw Error("Выберите соответствующую раскладку");
-    profiles.push(validate(data.profile));
+    profiles.push({ ...validate(data.profile), workbench: false });
     switchProfile(profiles.length - 1);
     $("menu").close();
   } catch (err) {
@@ -622,6 +769,7 @@ function frame(now) {
 document.addEventListener("click", (e) => {
   if (e.detail && e.target.closest("button")) document.activeElement?.blur();
 });
+setupGallery();
 setupEditor();
 try {
   const m = localStorage.getItem("prism.model");
