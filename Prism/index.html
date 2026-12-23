@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PRISM — RGB Studio</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap line">
+        <svg
+          width="35"
+          height="34"
+          viewBox="0 0 36 34"
+          fill="none"
+          stroke="#c1fc6b"
+          stroke-width="3.5"
+        >
+          <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
+        </svg>
+        <b class="brand">PRISM</b><span class="tag">RGB STUDIO</span>
+        <div class="push"></div>
+        <select id="profile" aria-label="Профиль"></select>
+        <button id="save">+ Профиль</button>
+        <button id="files" title="Импорт и экспорт">•••</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="line heading">
+        <div>
+          <small>MELGEEK &nbsp; / &nbsp; USB</small>
+          <select id="model" aria-label="Модель">
+            <option value="68">MADE68 Ultra V2</option>
+            <option value="79">Centauri80 · 1 LED пробела</option>
+            <option value="81">Centauri80 · 3 LED пробела</option>
+          </select>
+        </div>
+        <div class="push"></div>
+        <span id="status">Предпросмотр</span>
+        <button id="connect" class="primary">Подключить USB</button>
+      </div>
+      <div id="msg" role="status" hidden></div>
+      <section class="stage">
+        <div class="line top">
+          <span id="count"></span>
+          <div class="push"></div>
+          <button id="hive">Карта Hive</button
+          ><input id="cache" type="file" hidden /><button id="cal">
+            Калибровка
+          </button>
+          <button id="undo" title="Отменить последнее изменение">
+            ↶ Отменить
+          </button>
+          <button id="pause" aria-label="Пауза">Ⅱ</button>
+        </div>
+        <div id="tune" hidden>
+          Тест LED <input type="number" id="probe" min="0" value="0" />
+          <button id="prev">−</button><button id="next">+</button> Нажмите на
+          схеме тот LED, который светится на клавиатуре.
+          <button id="reset">Сброс карты</button>
+        </div>
+        <div class="canvas"><div id="board"></div></div>
+        <div class="line strip">
+          <div id="groups" class="line"></div>
+          <div class="push"></div>
+          <span id="selected"></span>
+        </div>
+      </section>
+      <div class="line helper">
+        <span id="hint"
+          >Проведите по клавишам для выделения · Shift добавляет · Alt
+          убирает</span
+        >
+        <div class="push"></div>
+        <span id="where"></span>
+      </div>
+      <div class="panels">
+        <section>
+          <div class="line">
+            <h2>Эффекты</h2>
+            <div class="push"></div>
+            <small id="effectName"></small>
+          </div>
+          <div id="effects"></div>
+          <div class="line reaction">
+            При нажатии
+            <div class="push"></div>
+            <select id="react">
+              <option value="0">Без реакции</option>
+              <option value="1">Кольцо света</option>
+              <option value="2">Вспышка</option>
+              <option value="3">Крест</option>
+              <option value="4">Ореол</option>
+              <option value="5">Нагрев</option></select
+            ><button id="demo">Тест</button>
+          </div>
+        </section>
+        <section>
+          <div class="line">
+            <h2>Палитра</h2>
+            <div class="push"></div>
+            <select id="scheme"></select>
+          </div>
+          <div id="gradient"></div>
+          <div id="colors"></div>
+          <div id="sliders"></div>
+        </section>
+      </div>
+      <footer>
+        PRISM &nbsp; / &nbsp; 0.1 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        <span id="storage">Автосохранение на устройстве</span>
+      </footer>
+    </main>
+    <dialog id="menu">
+      <h2>Профили</h2>
+      <p>Настройки хранятся локально для каждой раскладки.</p>
+      <button id="exp">Скачать JSON</button>
+      <button id="imp">Импорт JSON</button
+      ><input id="upload" type="file" accept=".json" hidden />
+      <button id="del">Удалить профиль</button>
+      <p id="info"></p>
+      <form method="dialog"><button>Закрыть</button></form>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="hid.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

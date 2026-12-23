@@ -1,0 +1,332 @@
+"use strict";
+const presets = {
+  "Полярное сияние": ["#18ffe0", "#475cff", "#cc52ff"],
+  Лава: ["#ff2856", "#ff7324", "#ffdd67"],
+  Ледник: ["#d0ffff", "#23d7ff", "#2154ff"],
+  Сакура: ["#ffe1f6", "#ff4c9a", "#ab4fff"],
+  Матрица: ["#beff68", "#00ed76", "#018882"],
+  Закат: ["#ffce87", "#ff4488", "#6824fc"],
+};
+const effects = [
+  "Сияние",
+  "Волна",
+  "Спектр",
+  "Вихрь",
+  "Дыхание",
+  "Комета",
+  "Искры",
+  "Дождь",
+  "Градиент",
+  "Статика",
+  "Рябь",
+  "Отклик",
+];
+const defaults = {
+  fx: 0,
+  colors: presets["Полярное сияние"],
+  speed: 45,
+  level: 85,
+  size: 45,
+  angle: 15,
+  react: 1,
+};
+function layout(model) {
+  const made = model === "68",
+    lamps = [],
+    keys = [];
+  const labels = {
+    Backspace: "⌫",
+    Escape: "Esc",
+    ControlLeft: "Ctrl",
+    ControlRight: "Ctrl",
+    MetaLeft: "Win",
+    AltLeft: "Alt",
+    AltRight: "Alt",
+    ShiftLeft: "Shift",
+    ShiftRight: "Shift",
+    CapsLock: "Caps",
+    ArrowUp: "↑",
+    ArrowLeft: "←",
+    ArrowDown: "↓",
+    ArrowRight: "→",
+    PageUp: "PgUp",
+    PageDown: "PgDn",
+    Delete: "Del",
+    Insert: "Ins",
+    Backquote: "~",
+    Minus: "-",
+    Equal: "=",
+    BracketLeft: "[",
+    BracketRight: "]",
+    Backslash: "\\",
+    Semicolon: ";",
+    Quote: "'",
+    Comma: ",",
+    Period: ".",
+    Slash: "/",
+  };
+  function row(y, desc) {
+    let x = 0;
+    for (const token of desc.split(" ")) {
+      let [name, w] = token.split(":");
+      w = Number(w) || 1;
+      if (name) {
+        const code = /^[A-Z]$/.test(name)
+          ? "Key" + name
+          : /^\d$/.test(name)
+            ? "Digit" + name
+            : name;
+        const parts = model !== "79" && code === "Space" ? 3 : 1;
+        let ids = [];
+        for (let j = 0; j < parts; j++) {
+          ids.push(lamps.length);
+          lamps.push({
+            x: x + (w * (j + 0.5)) / parts,
+            y: y + 0.5,
+            zone: "Клавиши",
+            name: (labels[name] || name) + (parts > 1 ? " " + (j + 1) : ""),
+          });
+        }
+        keys.push({ x, y, w, code, label: labels[name] || name, ids });
+      }
+      x += w;
+    }
+  }
+  if (!made)
+    row(
+      0,
+      "Escape :.5 F1 F2 F3 F4 :.25 F5 F6 F7 F8 :.25 F9 F10 F11 F12" +
+        " Insert Delete",
+    );
+  const y = made ? 0 : 1.28;
+  row(
+    y,
+    (made ? "Escape" : "Backquote") +
+      " 1 2 3 4 5 6 7 8 9 0 Minus Equal Backspace:2 " +
+      (made ? "Home" : ""),
+  );
+  row(
+    y + 1,
+    "Tab:1.5 Q W E R T Y U I O P BracketLeft BracketRight Backslash:1.5 " +
+      (made ? "Delete" : ""),
+  );
+  row(
+    y + 2,
+    "CapsLock:1.75 A S D F G H J K L Semicolon Quote Enter:2.25 " +
+      (made ? "PageUp" : ""),
+  );
+  row(
+    y + 3,
+    "ShiftLeft:2.25 Z X C V B N M Comma Period Slash ShiftRight:1.75 ArrowUp " +
+      (made ? "PageDown" : ""),
+  );
+  row(
+    y + 4,
+    "ControlLeft:1.25 MetaLeft:1.25 AltLeft:1.25 Space:6.25 AltRight Fn " +
+      "ControlRight" +
+      " ArrowLeft ArrowDown ArrowRight",
+  );
+  if (made) {
+    for (let r = 0; r < 3; r++)
+      for (let i = 62; i >= 0; i--)
+        lamps.push({
+          zone: "Панель",
+          x: ((i + 0.5) * 16) / 63,
+          y: -0.88 + r * 0.24,
+          name: "Панель " + (r + 1) + " · " + (i + 1),
+        });
+    for (let s = 0; s < 2; s++)
+      for (let i = 0; i < 13; i++)
+        lamps.push({
+          zone: s ? "Справа" : "Слева",
+          x: s ? 16.25 : -0.25,
+          y: (((s ? 12 - i : i) + 0.5) * 5) / 13,
+          name: (s ? "Справа " : "Слева ") + (s ? 13 - i : i + 1),
+        });
+  }
+  return { lamps, keys };
+}
+const clamp = (v) => Math.min(1, Math.max(0, v)),
+  frac = (v) => v - Math.floor(v),
+  wave = (v) => 0.5 + 0.5 * Math.cos(v * Math.PI * 2);
+function mix(a, b, v) {
+  return a.map((n, i) => n + (b[i] - n) * v);
+}
+function palette(c, f) {
+  const p = frac(f) * 3,
+    i = Math.floor(p);
+  return mix(c[i], c[(i + 1) % 3], p - i);
+}
+function prepare(s) {
+  const rad = (s.angle * Math.PI) / 180;
+  return {
+    ...s,
+    cos: Math.cos(rad),
+    sin: Math.sin(rad),
+    rgb: s.colors.map((hex) =>
+      hex
+        .slice(1)
+        .match(/../g)
+        .map((h) => parseInt(h, 16)),
+    ),
+  };
+}
+function color(s, l, id, seconds, hits) {
+  const t = seconds * (s.speed / 180),
+    x = l.x - 8,
+    y = l.y - 2.5,
+    k = 1 / (3 + s.size * 0.23);
+  const u = (x * s.cos + y * s.sin) * k,
+    v = (y * s.cos - x * s.sin) * k;
+  const seed = frac(Math.sin(id * 571 + 13) * 2345),
+    dist = Math.hypot(x, y);
+  let f = u - t,
+    g = 1,
+    rgb;
+  switch (s.fx) {
+    case 0:
+      f =
+        u * 0.58 +
+        0.16 * Math.sin(5 * v + t * 5) +
+        0.1 * Math.cos(6 * u - t * 4) -
+        t * 0.55;
+      g = 0.65 + 0.35 * wave(f * 2 + v);
+      break;
+    case 1:
+      g = 0.27 + 0.73 * wave(f);
+      break;
+    case 2:
+      rgb = [0, 2, 1].map(
+        (n) => 255 * clamp(Math.abs(frac(f + n / 3) * 6 - 3) - 1),
+      );
+      break;
+    case 3:
+      f = Math.atan2(y, x) / Math.PI + dist * k - t + s.angle / 360;
+      break;
+    case 4:
+      f = t * 0.5;
+      g = 0.04 + 0.96 * wave(t);
+      break;
+    case 5:
+      g = 0.04 + 0.96 * Math.pow(frac(f), 5);
+      f = t;
+      break;
+    case 6:
+      f = seed + t * 0.2;
+      g = 0.055 + 0.945 * wave(seed + t * (0.4 + seed)) ** (3 + s.size * 0.2);
+      break;
+    case 7:
+      f = frac(v - t * 1.6 + Math.sin(Math.floor(u * 12) * 78) * 123);
+      g = 0.035 + 0.965 * (1 - f) ** 5;
+      break;
+    case 8:
+      f = u;
+      break;
+    case 9:
+      f = 0;
+      break;
+    case 10:
+    case 11:
+      g = 0.025;
+      f = 0;
+      break;
+  }
+  rgb = (rgb || palette(s.rgb, f)).map((c) => c * g);
+  const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
+  let heat = 0;
+  if (mode)
+    for (const h of hits) {
+      const age = (seconds - h.time) * (0.45 + s.speed / 60);
+      const d = Math.hypot(l.x - h.x, l.y - h.y);
+      let a = 0;
+      if (mode === 1)
+        a = Math.exp(-((d - age * 8) ** 2) * (k * 18)) * clamp(1 - age / 2);
+      if (mode === 2 && h.ids.includes(id)) a = Math.exp(-age * 3);
+      if (mode === 3) {
+        const offAxis = Math.min(Math.abs(l.x - h.x), Math.abs(l.y - h.y));
+        a =
+          Math.exp(-offAxis * offAxis * 9 - (d - age * 12) ** 2 * k * 10) *
+          clamp(1 - age / 1.6);
+      }
+      if (mode === 4) a = Math.exp(-d * d * k * 2 - age * 2.7);
+      if (mode === 5 && h.ids.includes(id)) {
+        heat += Math.exp(-age * 1.35);
+        a = clamp(heat * 0.65);
+      }
+      if (a > 0.005)
+        rgb = mix(
+          rgb,
+          mode === 5
+            ? mix([255, 183, 42], [255, 14, 55], clamp(heat - 1))
+            : s.fx >= 10
+              ? mix(s.rgb[0], s.rgb[2], clamp(age))
+              : [255, 255, 255],
+          a,
+        );
+    }
+  return rgb.map((c) => Math.round((c * s.level) / 100));
+}
+function shellMap(raw) {
+  const list = raw?.lamps ?? raw?.data?.lamps;
+  const fail = () => {
+    throw Error(
+      "Нужна карта Centauri80 из lampInfoCache с 79 или 81 LED клавиш и тремя зонами корпуса.",
+    );
+  };
+  if (!Array.isArray(list) || list.length > 640 || list.length < 85) fail();
+  const rows = list.slice().sort((a, b) => a.lamp_id - b.lamp_id);
+  if (
+    !rows.every(
+      (r, i) =>
+        r.lamp_id === i &&
+        Number.isFinite(r.x) &&
+        Number.isFinite(r.y) &&
+        Number.isInteger(r.lamp_purposes),
+    )
+  )
+    fail();
+  const first = rows.findIndex((r) => r.lamp_purposes !== 1);
+  const rest = rows.slice(first);
+  if (![79, 81].includes(first) || rest.some((r) => r.lamp_purposes === 1))
+    fail();
+  const xs = rest.map((r) => r.x),
+    min = Math.min(...xs),
+    span = Math.max(...xs) - min;
+  const mid = rest.filter((r) => Math.abs((r.x - min) / span - 0.5) < 0.38);
+  if (!mid.length) fail();
+  const top = Math.max(...mid.map((r) => r.y));
+  const zones = rest.map((r) =>
+    r.y <= top
+      ? "Панель"
+      : r.x <= min + 0.02 * span
+        ? "Слева"
+        : r.x >= min + 0.98 * span
+          ? "Справа"
+          : "Панель",
+  );
+  const lamps = [];
+  for (const zone of ["Панель", "Слева", "Справа"]) {
+    const rear = zone === "Панель",
+      axis = rear ? "x" : "y";
+    const group = rest
+      .map((r, i) => ({ ...r, i }))
+      .filter((r) => zones[r.i] === zone)
+      .sort((a, b) => a[axis] - b[axis]);
+    const n = group.length;
+    if (n < 2 || group[0][axis] === group[n - 1][axis]) fail();
+    group.forEach(({ i }, j) => {
+      const cols = rear ? Math.min(n, Math.ceil(n / Math.ceil(n / 64))) : 1;
+      const w = rear ? 16 / cols : 0.16,
+        h = rear ? 0.86 / Math.ceil(n / cols) : 6.2 / n;
+      lamps[i] = {
+        zone,
+        x: rear ? ((j % cols) + 0.5) * w : zone === "Слева" ? -0.25 : 16.25,
+        y: rear ? -0.96 + (Math.floor(j / cols) + 0.5) * h : (j + 0.5) * h,
+        w: w * 0.93,
+        h: h * 0.9,
+        name: zone + " " + (j + 1),
+      };
+    });
+  }
+  return { model: String(first), lamps };
+}
