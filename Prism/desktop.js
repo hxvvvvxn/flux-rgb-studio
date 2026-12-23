@@ -348,7 +348,7 @@ function searchActions() {
     commands.push({ type, name, run });
   }
   for (const [id, title] of Object.entries({
-    trialOpen: "Тест без фона",
+    trialOpen: "Быстрый режим",
     openLab: "Конструктор эффектов",
     blank: "Пустой профиль",
     newLayer: "Добавить слой",

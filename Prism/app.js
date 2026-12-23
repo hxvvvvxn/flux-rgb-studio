@@ -135,11 +135,14 @@ function validate(p, n = board.lamps.length) {
   return p;
 }
 function message(t) {
+  if ($("trial").open) showTrialMessage(t);
   $("msg").hidden = !t;
   $("msg").textContent = t;
 }
 let storageBlocked = false;
+let lastStoreOK = false;
 function store() {
+  lastStoreOK = false;
   if (storageBlocked) {
     $("storage").textContent = "Автосохранение отключено · сохраните JSON";
     return;
@@ -149,6 +152,7 @@ function store() {
       bankStorage(key()),
       JSON.stringify({ profiles, current, slots }),
     );
+    lastStoreOK = true;
     $("storage").textContent = "Сохранено локально";
     localStorage.setItem("prism.model", model);
   } catch {
@@ -1260,4 +1264,5 @@ try {
   if (["68", "79", "81"].includes(m)) $("model").value = m;
 } catch {}
 load();
+openPreferredView();
 requestAnimationFrame(frame);

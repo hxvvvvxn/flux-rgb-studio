@@ -48,6 +48,57 @@ function isTrialReactive() {
 function trialName() {
   return trial.reaction ? reactions[trial.id] : fxName(trial.id);
 }
+const trialLists = {
+  reaction: [1, 31, 35, 36, 29, 2],
+  motion: [0, 56, 54, 49, 36, 9],
+};
+function openPreferredView() {
+  // Don't cover profile automation or a recovery warning with a modal.
+  try {
+    if (
+      storageBlocked ||
+      localStorage.getItem("prism.editor") === "true" ||
+      (window.prismPC &&
+        JSON.parse(localStorage.getItem("prism.games"))?.enabled)
+    )
+      return;
+    $("trialOpen").click();
+  } catch {}
+}
+function trialSettings(show) {
+  $("trialSettings").setAttribute("aria-expanded", show);
+  $("trialOptions").hidden = !show;
+}
+function showTrialMessage(message) {
+  if (!trial) return;
+  trial.message = message;
+  configureTrial();
+}
+function trialColor(id, hex) {
+  if (!hex) return id >= reelStart ? fxPalette(id) : defaults.colors;
+  const source = hex
+    .slice(1)
+    .match(/../g)
+    .map((v) => parseInt(v, 16));
+  return [
+    hex,
+    hexOf(source.map((c) => c * 0.29)),
+    hexOf(source.map((c) => c * 0.78 + 56)),
+  ];
+}
+function trialBaseStyle() {
+  if (!trial.reaction || !trial.cfg || !$("trialBase").value) return null;
+  const fx = +$("trialBase").value;
+  return {
+    ...defaults,
+    fx,
+    level: Math.round(trial.style.level * 0.28),
+    speed: trial.style.speed,
+    angle: 0,
+    react: 0,
+    colors: trialColor(fx, null),
+  };
+}
 function configureTrial() {
   const level = +$("trialBrightness").value,
     speed = +$("trialSpeed").value;
@@ -55,90 +106,259 @@ function configureTrial() {
     el.nextElementSibling.value = el.value + "%";
     tintRange(el);
   }
-  const reactive = isTrialReactive();
+  const reactive = isTrialReactive(),
+    hex = trial.tint;
   if (trial.id == null) {
     trial.style = trial.cfg = null;
   } else {
+    // Spectrum has a fixed rainbow. Its editable counterpart is the RGB prism.
     trial.style = {
       ...defaults,
       level,
       speed,
       angle: 0,
-      fx: trial.reaction ? 9 : trial.id,
+      fx: trial.reaction ? 9 : trial.id === 2 && hex ? 36 : trial.id,
       react: trial.reaction ? trial.id : 0,
       only: reactive,
-      colors:
-        !trial.reaction && trial.id >= reelStart
-          ? fxPalette(trial.id)
-          : defaults.colors,
+      colors: reactive ? defaults.colors : trialColor(trial.id, hex),
+      accent: reactive ? hex : null,
     };
     trial.cfg = prepare(trial.style);
   }
-  $("trialSave").disabled = !trial.cfg || storageBlocked;
-  $("trialDemo").hidden = !reactive;
-  $("trialDemo").disabled = !trial.cfg;
+  trial.back = trialBaseStyle();
+  trial.under = trial.back && prepare(trial.back);
+  if (trial.back) trial.style.blend = "screen";
+  const same =
+    trial.saved === JSON.stringify([trial.style, trial.back, model, current]);
+  $("trialSave").disabled = !trial.cfg || storageBlocked || same;
+  $("trialSave").textContent = same ? "✓ Сохранено" : "Сохранить как профиль";
+  $("trialDemo").hidden = !reactive || !trial.cfg;
   $("trialBlack").disabled = !trial.cfg;
   $("trialSpeed").disabled = !trial.reaction && [8, 9].includes(trial.id);
+  $("trialBase").hidden = !trial.reaction;
+  $("trialAuto").setAttribute("aria-pressed", !hex);
+  for (const b of $("trialSwatches").querySelectorAll("[data-hex]"))
+    b.setAttribute("aria-pressed", b.dataset.hex === hex);
+  if (hex) $("trialPicker").value = hex;
   const p = profile();
+  $("trialTitle").textContent = trial.cfg
+    ? trialName() + (trial.back ? "  +  " + fxName(trial.back.fx) : "")
+    : "Свет выключен";
   $("trialHint").textContent =
-    p.blackout || !p.master || p.disabled.includes("Клавиши")
-      ? "Подсветка выключена в профиле. Включите её для проверки."
+    trial.message ||
+    (p.blackout || !p.master || p.disabled.includes("Клавиши")
+      ? "Включите подсветку в редакторе для проверки."
       : !trial.cfg
-        ? "Свет выключен. Выберите карточку ниже."
+        ? "Выберите режим ниже"
         : !level
-          ? "Яркость на нуле. Сдвиньте ползунок вправо."
+          ? "Увеличьте яркость для проверки"
           : !reactive
-            ? trialName() + " · Выберите другой эффект для сравнения"
+            ? "Выберите другой эффект или настройте этот"
             : trial.id === 35
-              ? "Электродуга · Зажмите две клавиши одновременно"
-              : trialName() + " · Нажмите клавишу на клавиатуре или на макете";
-  for (const button of $("trialChoices").children) {
-    const on = trial.id === Number(button.dataset.mode);
-    button.classList.toggle("active", on);
-    button.setAttribute("aria-pressed", on);
+              ? "Зажмите две клавиши одновременно"
+              : "Нажмите клавишу на клавиатуре или на макете");
+  for (const b of $("trialChoices").querySelectorAll("[data-mode]")) {
+    const on = trial.id === Number(b.dataset.mode);
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
   }
 }
 function chooseTrial(id) {
   resetTrial();
   trial.id = id;
+  trial.message = "";
+  trial[trial.reaction ? "lastReaction" : "lastMotion"] = id;
+  if (id == null) $("trialBase").value = "";
+  configureTrial();
+}
+function trialModes() {
+  return trial.reaction ? reactions.slice(1).map((_, i) => i + 1) : motionIds;
+}
+function trialFavorites() {
+  const type = trial.reaction ? "reaction" : "motion";
+  const key = "trial." + type;
+  const modes = trialModes();
+  let pins = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem("prism." + key));
+    if (Array.isArray(stored))
+      pins = [...new Set(stored.filter((id) => modes.includes(id)))];
+  } catch {}
+  return { key, pins, type, modes };
+}
+function drawTrialChoices() {
+  const root = $("trialChoices");
+  const { key, pins, type, modes } = trialFavorites();
+  const shown = !!trial.expanded;
+  const normalize = (s) => s.toLowerCase().replaceAll("ё", "е").trim();
+  const query = shown ? normalize($("trialSearch").value) : "";
+  $("trialAll").textContent = shown ? "Свернуть" : "Все · " + modes.length;
+  $("trialAll").setAttribute("aria-expanded", shown);
+  $("trialSearch").hidden = !shown;
+  root.classList.toggle("expanded", shown);
+  const oldScroll = root.scrollTop;
+  root.replaceChildren();
+  hoveredTile = null;
+  const ids = [...new Set([...pins, ...trialLists[type], ...modes])];
+  const visible = shown ? ids : ids.slice(0, 6);
+  if (!shown && trial.id != null && !visible.includes(trial.id))
+    visible[5] = trial.id;
+  for (const id of visible) {
+    const name = trial.reaction ? reactions[id] : fxName(id);
+    if (!normalize(name).includes(query)) continue;
+    const slot = add(root, "div", "", "trialSlot");
+    const button = add(slot, "button");
+    effectTile(button, id, name, trial.reaction);
+    button.title = name;
+    button.dataset.mode = id;
+    button.onclick = () => chooseTrial(id);
+    const star = add(
+      slot,
+      "button",
+      pins.includes(id) ? "★" : "☆",
+      "trialStar",
+    );
+    star.title = pins.includes(id) ? "Убрать из избранного" : "В избранное";
+    star.ariaLabel = star.title + " · " + name;
+    star.setAttribute("aria-pressed", pins.includes(id));
+    star.onclick = () => {
+      saveLocal(
+        key,
+        pins.includes(id) ? pins.filter((v) => v !== id) : [id, ...pins],
+      );
+      drawTrialChoices();
+    };
+  }
+  if (!root.childElementCount)
+    add(root, "p", "Нет совпадений. Попробуйте другое название.");
+  root.scrollTop = oldScroll;
   configureTrial();
 }
 function trialTab(reaction) {
   trial.reaction = reaction;
   $("trialReactions").setAttribute("aria-pressed", reaction);
   $("trialMotions").setAttribute("aria-pressed", !reaction);
-  const root = $("trialChoices");
-  root.replaceChildren();
-  root.scrollTop = 0;
-  hoveredTile = null;
-  for (const id of reaction
-    ? reactions.slice(1).map((_, i) => i + 1)
-    : motionIds) {
-    const button = add(root, "button");
-    const name = reaction ? reactions[id] : fxName(id);
-    effectTile(button, id, name, reaction);
-    button.title = name;
-    button.dataset.mode = id;
-    button.onclick = () => chooseTrial(id);
-  }
-  chooseTrial(reaction ? 1 : 0);
+  $("trialSearch").value = "";
+  $("trialChoices").scrollTop = 0;
+  trial.tint = trial[reaction ? "reactTint" : "fxTint"] ?? null;
+  chooseTrial(reaction ? (trial.lastReaction ?? 1) : (trial.lastMotion ?? 0));
+  drawTrialChoices();
 }
+function trialSetupControls() {
+  $("trialModel").replaceChildren(
+    ...Array.from($("model").options, (o) => o.cloneNode(true)),
+  );
+  $("trialModel").onchange = () => {
+    $("trialModel").blur();
+    if ($("model").disabled) return;
+    $("model").value = $("trialModel").value;
+    load();
+    resetTrial();
+    trial.saved = null;
+    trial.keys.clear();
+    trial.lamps = [];
+    trialBoard();
+    showTrialMessage(
+      storageBlocked ? "Откройте редактор для восстановления профиля." : "",
+    );
+  };
+  $("trialUSB").onclick = async () => {
+    if ($("connect").disabled) return;
+    showTrialMessage("");
+    $("trialModel").disabled = $("trialUSB").disabled = true;
+    await $("connect").onclick();
+    if ($("trial").open) trialConnection();
+  };
+  $("trialAll").onclick = () => {
+    trial.expanded = !trial.expanded;
+    $("trialSearch").value = "";
+    drawTrialChoices();
+    $("trialChoices").scrollTop = 0;
+    if (trial.expanded) trialSettings(false);
+  };
+  $("trialSearch").oninput = () => {
+    drawTrialChoices();
+    $("trialChoices").scrollTop = 0;
+  };
+  $("trialSettings").onclick = () => {
+    if (trial.expanded) $("trialAll").click();
+    trialSettings($("trialOptions").hidden);
+  };
+  $("trialBase").onchange = () => {
+    showTrialMessage("");
+    $("trialBase").blur();
+  };
+  for (const id of motionIds)
+    if (![10, 11].includes(id))
+      $("trialBase").add(new Option("Фон · " + fxName(id), id));
+  function paint(value) {
+    trial[trial.reaction ? "reactTint" : "fxTint"] = trial.tint = value;
+    showTrialMessage("");
+  }
+  for (const [hex, label] of [
+    ["#ff6549", "Коралл"],
+    ["#ffc656", "Янтарь"],
+    ["#33f1ac", "Мята"],
+    ["#43bcff", "Лёд"],
+    ["#a780ff", "Сирень"],
+    ["#ff57a8", "Розовый"],
+  ]) {
+    const b = document.createElement("button");
+    b.dataset.hex = hex;
+    b.style.setProperty("--chip", hex);
+    b.title = b.ariaLabel = label;
+    b.onclick = () => paint(hex);
+    $("trialPicker").before(b);
+  }
+  $("trialAuto").onclick = () => paint(null);
+  $("trialPicker").oninput = (e) => paint(e.target.value);
+}
+function trialConnection() {
+  const button = $("trialUSB");
+  button.disabled = $("connect").disabled;
+  $("trialModel").disabled = $("model").disabled;
+  const label = link?.running ? "Отключить" : "Подключить USB";
+  if (button.textContent !== label) button.textContent = label;
+  const state = link?.running
+    ? pairLink?.running
+      ? "USB · 2 клавиатуры"
+      : "USB"
+    : "Предпросмотр";
+  if ($("trialDevice").textContent !== state) {
+    $("trialDevice").textContent = state;
+    $("trialDevice").classList.toggle("connected", !!link?.running);
+  }
+}
+
 function trialBoard() {
   const root = $("trialBoard");
   root.replaceChildren();
-  const height = model === "68" ? 5 : 6.28;
-  root.style.aspectRatio = "16 / " + height;
+  const centauri = model !== "68";
+  const height = centauri ? 6.28 : 5,
+    width = centauri ? 17 : 16;
+  root.style.aspectRatio = width + " / " + height;
+  const place = (node, x, y, w, h) =>
+    Object.assign(node.style, {
+      left: (x * 100) / width + "%",
+      top: (y * 100) / height + "%",
+      width: (w * 100) / width + "%",
+      height: (h * 100) / height + "%",
+    });
+  dressBoard(root, place);
   for (const k of board.keys) {
     const b = add(root, "button", "", "trialKey");
     b.ariaLabel = k.label;
     b.dataset.code = k.code;
     b.classList.toggle("wide", k.label.length > 2);
-    Object.assign(b.style, {
-      left: (100 * k.x) / 16 + "%",
-      top: (100 * k.y) / height + "%",
-      width: (100 * k.w) / 16 + "%",
-      height: 100 / height + "%",
-    });
+    // Leave room for the display, dial and arrow cluster without changing HID addresses.
+    let x = k.x;
+    if (centauri) {
+      if (k.code.startsWith("Arrow") || ["Insert", "Delete"].includes(k.code))
+        x += 1;
+      else if (k.y === 0 && k.x > 0)
+        x += k.x >= 10 ? 0.75 : k.x >= 5.75 ? 0.5 : 0.25;
+    }
+    place(b, x, k.y, k.w, 1);
     for (const id of k.ids) trial.lamps[id] = add(b, "i");
     add(b, "span", k.label);
     trial.keys.set(k.code, b);
@@ -167,12 +387,18 @@ function renderTrial(now) {
   for (const i of all) {
     const node = trial.lamps[i];
     // No ambient or case lighting during a test. Keep calibration and hard mutes.
-    const rgb =
-      !node || !trial.cfg || disabled || mutedKeys.has(i)
-        ? darkPixel
-        : color(trial.cfg, board.lamps[i], i, time, trial.events).map((c) =>
-            Math.round(c * scale),
-          );
+    let rgb = darkPixel;
+    if (node && trial.cfg && !disabled && !mutedKeys.has(i)) {
+      rgb = color(trial.cfg, board.lamps[i], i, time, trial.events);
+      if (trial.under)
+        rgb = composite(
+          color(trial.under, board.lamps[i], i, time, []),
+          rgb,
+          "screen",
+          100,
+        );
+      if (scale !== 1) rgb = rgb.map((c) => Math.round(c * scale));
+    }
     frame[p.map[i]] = rgb;
     if (!node) continue;
     const css = rgb.some(Boolean) ? "rgb(" + rgb.join(",") + ")" : "";
@@ -182,11 +408,7 @@ function renderTrial(now) {
       node.classList.toggle("lit", !!css);
     }
   }
-  const state = link?.running
-    ? "USB · " + (pairLink?.running ? "2 клавиатуры" : "подключено")
-    : "Предпросмотр";
-  if ($("trialDevice").textContent !== state)
-    $("trialDevice").textContent = state;
+  trialConnection();
   if (hoveredTile && now - swatchTime > 80) {
     hoveredTile.render(((now - hoveredTile.start) / 1000) % 1.65);
     swatchTime = now;
@@ -212,8 +434,15 @@ function saveTrial() {
   for (const key of board.keys)
     for (const i of key.ids)
       p.stack[0].pixels[i] = structuredClone(trial.style);
+  if (trial.back) {
+    const background = emptyLayer(all.length, fxName(trial.back.fx));
+    for (const k of board.keys)
+      for (const id of k.ids)
+        background.pixels[id] = structuredClone(trial.back);
+    p.stack.unshift(background);
+    p.active = 1;
+  }
   const reaction = trial.reaction;
-  $("trial").close();
   profiles.push(p);
   stopSource();
   switchProfile(profiles.length - 1);
@@ -221,10 +450,17 @@ function saveTrial() {
   if (paused) $("pause").click();
   if (!$("catalog").hidden) $("catalogClose").click();
   tab(reaction);
-  notifyUser("Новый профиль · " + p.name);
+  if (lastStoreOK) {
+    trial.saved = JSON.stringify([trial.style, trial.back, model, current]);
+    showTrialMessage("Сохранён профиль «" + p.name + "»");
+  } else
+    showTrialMessage(
+      "Не хватает места. Откройте редактор и экспортируйте профиль.",
+    );
 }
 function setupTrial() {
   const dialog = $("trial");
+  trialSetupControls();
   $("trialOpen").onclick = () => {
     if (testing) $("cal").click();
     if (playMode) testMode(false);
@@ -233,19 +469,29 @@ function setupTrial() {
     hits = [];
     demoBrush = null;
     fadeFrom = null;
-    trial = { keys: new Map(), held: new Map(), lamps: [] };
+    trial = { keys: new Map(), held: new Map(), lamps: [], expanded: false };
+    $("trialModel").value = model;
+    $("trialBase").value = "";
+    trialSettings(false);
     trialBoard();
     trialTab(true);
+    saveLocal("editor", false);
     dialog.showModal();
+    $("trialTitle").focus({ preventScroll: true });
     renderTrial(performance.now());
   };
   $("trialReactions").onclick = () => trialTab(true);
   $("trialMotions").onclick = () => trialTab(false);
   $("trialBlack").onclick = () => chooseTrial(null);
-  $("trialExit").onclick = () => dialog.close();
+  $("trialExit").onclick = () => {
+    saveLocal("editor", true);
+    dialog.close();
+  };
   $("trialSave").onclick = saveTrial;
-  $("trialBrightness").oninput = $("trialSpeed").oninput = configureTrial;
+  $("trialBrightness").oninput = $("trialSpeed").oninput = () =>
+    showTrialMessage("");
   $("trialDemo").onclick = () => {
+    showTrialMessage("");
     resetTrial();
     for (const code of trial.id === 35 ? ["KeyA", "KeyL"] : ["KeyG"])
       trialDown(
@@ -256,6 +502,20 @@ function setupTrial() {
   };
   window.addEventListener("keydown", (e) => {
     if (!dialog.open) return;
+    if (e.target.matches("input[type=search]")) {
+      if (e.code === "Escape") {
+        e.preventDefault();
+        $("trialSearch").value = "";
+        drawTrialChoices();
+        $("trialSearch").blur();
+      }
+      return;
+    }
+    if (
+      e.target.matches("select") &&
+      ["ArrowUp", "ArrowDown", "Enter", "Space"].includes(e.code)
+    )
+      return;
     if (
       e.code === "Escape" ||
       e.code === "Tab" ||
@@ -281,6 +541,7 @@ function setupTrial() {
   dialog.onclose = () => {
     if (dialog.open) return;
     hoveredTile = null;
+    saveLocal("editor", true);
     trial = null;
     $("trialBoard").replaceChildren();
     $("trialChoices").replaceChildren();

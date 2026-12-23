@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 1.3</title>
+    <title>PRISM Studio · 1.4</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -28,7 +28,7 @@
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 1.3</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 1.4</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -85,12 +85,9 @@
             >
               Alt + 1–5
             </button>
-            <button
-              id="trialOpen"
-              title="Проверить один эффект без изменения профиля"
-            >
-              <svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg>Тест
-              без фона
+            <button id="trialOpen" title="Быстрая проверка эффектов и откликов">
+              <svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg>Быстрый
+              режим
             </button>
             <div id="quick" class="line" aria-label="Быстрые профили"></div>
             <button id="blank" title="Создать профиль без фона и слоёв">
@@ -627,7 +624,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 1.3</small>
+        ><small>PRISM · 1.4</small>
       </div>
     </main>
     <dialog id="naming">
@@ -911,7 +908,7 @@
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 1.3 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 1.4 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -978,54 +975,126 @@
       </div>
       <small id="labStatus" role="status"></small>
     </dialog>
-    <dialog id="trial" class="pro" aria-labelledby="trialTitle">
-      <div class="line">
-        <h2 id="trialTitle">Тест без фона</h2>
-        <small id="trialDevice"></small>
-        <div class="push"></div>
-        <button id="trialExit" title="Вернуться к исходному профилю · Esc">
-          Выйти
-        </button>
+    <dialog id="trial" aria-label="Быстрый режим PRISM">
+      <div class="simpleNav">
+        <div class="simpleWidth">
+          <div class="wordmark">
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 36 34"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.5"
+            >
+              <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" /></svg
+            >PRISM
+          </div>
+          <select id="trialModel" aria-label="Клавиатура"></select>
+          <button id="trialUSB">Подключить USB</button>
+          <div class="push"></div>
+          <button id="trialExit" title="Открыть полный редактор · Esc">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10" />
+              <circle cx="10.5" cy="6" r="2" />
+              <circle cx="15.5" cy="12" r="2" />
+              <circle cx="8.5" cy="18" r="2" /></svg
+            >Редактор
+          </button>
+        </div>
       </div>
       <section id="trialStage">
-        <div id="trialBoard" aria-label="Проверка нажатий"></div>
-        <p id="trialHint" role="status"></p>
+        <div class="stageLine simpleWidth">
+          <div id="trialTitle" tabindex="-1"></div>
+          <span id="trialDevice"></span>
+        </div>
+        <div class="trialDeck">
+          <div id="trialBoard" aria-label="Проверка нажатий"></div>
+        </div>
+        <div class="trialCaption">
+          <p id="trialHint" role="status"></p>
+          <button id="trialDemo">
+            <svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" /></svg>Показать
+          </button>
+        </div>
       </section>
-      <div class="line trialTabs">
-        <button id="trialReactions">Отклики</button
-        ><button id="trialMotions">Эффекты</button>
-        <div class="push"></div>
-        <button id="trialDemo">Показать</button>
-        <button id="trialBlack">Погасить</button>
-      </div>
-      <div id="trialChoices"></div>
-      <div class="line trialFooter">
-        <label
-          >Яркость
+      <div class="simpleWidth trialPanel">
+        <div class="trialTabs">
+          <div class="modeSwitch">
+            <button id="trialReactions">Отклики</button
+            ><button id="trialMotions">Эффекты</button>
+          </div>
+          <button id="trialAll" aria-expanded="false"></button>
           <input
-            id="trialBrightness"
-            type="range"
-            min="0"
-            max="100"
-            value="85" /><output></output
-        ></label>
-        <label
-          >Скорость
-          <input
-            id="trialSpeed"
-            type="range"
-            min="0"
-            max="100"
-            value="45" /><output></output
-        ></label>
-        <div class="push"></div>
-        <button
-          class="primary"
-          id="trialSave"
-          title="Создать отдельный профиль. Текущий останется без изменений."
-        >
-          Сохранить как профиль
-        </button>
+            id="trialSearch"
+            type="search"
+            placeholder="Найти по названию"
+            aria-label="Поиск режима"
+            hidden
+          />
+          <div class="push"></div>
+          <button id="trialBlack">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg
+            >Погасить
+          </button>
+        </div>
+        <div id="trialChoices"></div>
+        <div id="trialOptions" hidden>
+          <div id="trialSwatches" aria-label="Цвет">
+            <button id="trialAuto">Авто</button>
+            <input
+              id="trialPicker"
+              type="color"
+              aria-label="Свой цвет"
+              title="Свой цвет"
+              value="#81cdff"
+            />
+          </div>
+          <label
+            >Скорость<input
+              id="trialSpeed"
+              type="range"
+              min="0"
+              max="100"
+              value="45" /><output></output
+          ></label>
+          <select id="trialBase" aria-label="Фон под откликом">
+            <option value="">Без фона</option>
+          </select>
+        </div>
+        <div class="trialFooter">
+          <label
+            ><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"
+              /></svg
+            >Яркость
+            <input
+              id="trialBrightness"
+              type="range"
+              min="0"
+              max="100"
+              value="85"
+            /><output></output>
+          </label>
+          <button
+            id="trialSettings"
+            aria-expanded="false"
+            aria-controls="trialOptions"
+          >
+            Настроить
+          </button>
+          <div class="push"></div>
+          <button
+            class="primary"
+            id="trialSave"
+            title="Сохранить выбранный режим в новом профиле"
+          >
+            Сохранить как профиль
+          </button>
+        </div>
       </div>
     </dialog>
     <script src="engine.js"></script>

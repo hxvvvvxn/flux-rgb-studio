@@ -57,6 +57,7 @@ const assert = require("node:assert/strict");
       }),
     );
     await p.goto("http://localhost:3000/");
+    await p.click("#trialExit");
     p.setDefaultTimeout(4000);
     for (const [model, keys, n] of [
       ["68", 68, 285],

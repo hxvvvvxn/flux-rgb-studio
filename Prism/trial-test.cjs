@@ -17,6 +17,10 @@ const assert = require("node:assert/strict");
       r.fulfill({ path: __dirname + "/Prism.html", contentType: "text/html" }),
     );
     await p.goto("http://localhost:3000/");
+    assert(await p.isVisible("#trial"));
+    assert.equal(await p.locator("#trialChoices [data-mode]").count(), 6);
+    assert(await p.isHidden("#trialOptions"));
+    await p.click("#trialExit");
     const click = (id) => p.click("#" + id);
     const choose = (id) => p.click('#trialChoices [data-mode="' + id + '"]');
     const black = () =>
@@ -40,7 +44,9 @@ const assert = require("node:assert/strict");
       );
       await click("trialOpen");
       await black();
-      assert.equal(await p.locator("#trialChoices button").count(), 36);
+      assert.equal(await p.locator("#trialChoices [data-mode]").count(), 6);
+      await click("trialAll");
+      assert.equal(await p.locator("#trialChoices [data-mode]").count(), 36);
       assert.equal(
         await p.locator("#trialBoard button").count(),
         model === "68" ? 68 : 79,
@@ -71,7 +77,7 @@ const assert = require("node:assert/strict");
           !window.lastFrame[1].some(Boolean),
       );
       await click("trialMotions");
-      assert.equal(await p.locator("#trialChoices button").count(), 51);
+      assert.equal(await p.locator("#trialChoices [data-mode]").count(), 51);
       await p.waitForFunction(() => window.lastFrame[2].some(Boolean));
       await choose(56);
       await click("trialBlack");
@@ -118,11 +124,12 @@ const assert = require("node:assert/strict");
           size[1] <= 1 &&
           size[2] > 400 &&
           size[3] > 140 &&
-          size[4] >= 105,
+          size[4] >= 80,
       );
     }
     await choose(36);
     await click("trialSave");
+    await click("trialExit");
     await p.reload();
     assert(
       await p.evaluate(

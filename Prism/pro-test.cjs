@@ -29,6 +29,7 @@ const assert = require("node:assert/strict");
       }),
     );
     await p.goto("http://localhost:3000/");
+    await p.click("#trialExit");
     const click = (id) => p.click("#" + id);
     await p.selectOption("#model", "79");
     await click("blank");
