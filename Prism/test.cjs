@@ -57,7 +57,7 @@ for (const [model, n] of [
 }
 assert.equal(pictures.length, 24);
 assert.equal(scenes.length, 16);
-assert.equal(effects.length, 20);
+assert.equal(effects.length, 30);
 for (const p of pictures)
   assert(p.rows.length === 5 && p.rows.every((r) => /^[.123]{13}$/.test(r)));
 for (const model of ["68", "79", "81"]) {
@@ -125,7 +125,7 @@ assert(
   ),
 );
 console.log(
-  "Layout, 960 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 1440 effect combinations, RGB reports, Hive and device filters OK",
 );
 
 assert.equal(reactions.length, 16);

@@ -62,7 +62,10 @@ $("cache").onchange = async (e) => {
 const fresh = () => ({
   name: "Основной",
   background: true,
-  paint: board.lamps.map(() => null),
+  stack: [emptyLayer(board.lamps.length, "Слой 1")],
+  active: 0,
+  master: 100,
+  disabled: [],
   settings: board.lamps.map(() => structuredClone(defaults)),
   map: board.lamps.map((_, i) => i),
 });
@@ -83,20 +86,7 @@ function validate(p) {
     p.settings.length !== n
   )
     throw Error("Проверьте профиль и раскладку");
-  if (p.paint === undefined) {
-    p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
-    p.settings = p.settings.map((s) =>
-      s?.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
-    );
-    p.background = true;
-  }
-  if (
-    !Array.isArray(p.paint) ||
-    p.paint.length !== n ||
-    typeof p.background !== "boolean"
-  )
-    throw Error("Некорректные слои");
-  for (const s of [...p.settings, ...p.paint.filter((v) => v !== null)]) {
+  for (const s of upgrade(p, n)) {
     const limits = {
       speed: 100,
       level: 100,
@@ -107,6 +97,7 @@ function validate(p) {
     };
     if (
       !s ||
+      (s.reverse !== undefined && typeof s.reverse !== "boolean") ||
       (s.blend !== undefined &&
         !["normal", "screen", "add"].includes(s.blend)) ||
       (s.opacity !== undefined &&
@@ -189,23 +180,12 @@ let tool = "select",
 let demoBrush = null;
 const brushTools = ["brush", "erase", "sample"];
 const toolsList = ["select", ...brushTools, "base"];
-const visible = (i) =>
-  profile().paint[i] ?? (profile().background ? profile().settings[i] : null);
 const source = (i) =>
-  tool === "base" ? profile().settings[i] : (visible(i) ?? brush);
+  tool === "base"
+    ? profile().settings[i]
+    : (activeLayer().pixels[i] ?? visible(i, profile().active - 1) ?? brush);
 const config = () =>
   brushTools.includes(tool) ? brush : source(selected.values().next().value);
-function compile(i) {
-  const s = visible(i);
-  compiled[i] = s ? prepare(s) : null;
-  if (
-    s &&
-    profile().paint[i] &&
-    profile().background &&
-    ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
-  )
-    compiled[i].under = prepare(profile().settings[i]);
-}
 function refresh() {
   compiled = Array(all.length);
   all.forEach(compile);
@@ -264,7 +244,10 @@ function edit(changes, record = true) {
     const s = { ...source(i), ...changes };
 
     if (tool === "base") profile().settings[i] = s;
-    else profile().paint[i] = s;
+    else {
+      activeLayer().enabled = true;
+      activeLayer().pixels[i] = s;
+    }
     compile(i);
   }
   sync();
@@ -285,7 +268,8 @@ function changeTool(id) {
   select(id === "base" ? all : [...selected]);
 }
 function setPaint(i, s) {
-  profile().paint[i] = s ? structuredClone(s) : null;
+  if (s) activeLayer().enabled = true;
+  activeLayer().pixels[i] = s ? structuredClone(s) : null;
   compile(i);
 }
 function paintSelection(s) {
@@ -303,7 +287,7 @@ function syncCanvas() {
   }
   $("board").dataset.mode = tool;
   const on = profile().background;
-  $("background").textContent = on ? "Фон включён" : "Без фона";
+  $("background").textContent = on ? "Вкл" : "Выкл";
   $("background").setAttribute("aria-pressed", on);
   $("background").classList.toggle("active", on);
   $("preset").options[0].textContent = profile().piece || "Пресеты";
@@ -314,7 +298,7 @@ function syncCanvas() {
     tool === "base"
       ? "Фон · все LED"
       : brushTools.includes(tool)
-        ? "Мазки · " + profile().paint.filter(Boolean).length + " LED"
+        ? "Мазки · " + activeLayer().pixels.filter(Boolean).length + " LED"
         : selected.size === 1
           ? board.lamps[[...selected][0]].name +
             " · LED " +
@@ -350,7 +334,10 @@ function setupCanvas() {
     if (paused) $("pause").click();
     if (testing) $("cal").click();
     checkpoint();
-    profile().paint = all.map(() => null);
+    profile().stack = [emptyLayer(all.length, "Слой 1")];
+    profile().active = 0;
+    profile().disabled = [];
+    profile().master = 100;
     profile().settings = all.map(() => structuredClone(defaults));
     profile().background = false;
     delete profile().piece;
@@ -387,6 +374,9 @@ function setupCanvas() {
       };
 
       edit(changes);
+      saveRecent(hex);
+      stopIndex = 0;
+      syncPicker(config());
     };
   }
   for (const [label, list] of [
@@ -405,14 +395,17 @@ function setupCanvas() {
     if (testing) $("cal").click();
     checkpoint();
     const settings = recipe(board, item);
-    profile().paint = settings.map((s) => (s.part === "ink" ? s : null));
+    profile().stack = [emptyLayer(all.length, item.name)];
+    profile().active = 0;
+    profile().disabled = [];
+    activeLayer().pixels = settings.map((s) => (s.part === "ink" ? s : null));
     profile().settings = settings.map((s) =>
       s.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
     );
     profile().background = true;
     profile().piece = item.name;
     tool = "select";
-    const ink = all.filter((i) => profile().paint[i]);
+    const ink = all.filter((i) => activeLayer().pixels[i]);
     selected = new Set(ink.length ? ink : all);
     refresh();
     e.target.value = "";
@@ -696,6 +689,16 @@ function setupEditor() {
         6 + 18 * frac(Math.sin(j * 6) * 123),
         7 + 17 * wave(j / 9) ** 5,
         5 + 19 * wave(j / 6),
+        5 + 19 * wave(j / 5),
+        4 + 20 * Math.abs(Math.sin(j * 0.26)),
+        5 + (j % 5) * 4,
+        4 + 19 * wave(Math.abs(j - 7) / 9),
+        j % 2 ? 7 : 23,
+        6 + 17 * wave(j / 4) ** 2,
+        7 + 16 * wave(j / 11),
+        6 + 16 * frac(Math.sin(j * 45) * 842),
+        5 + 17 * wave(j / 7),
+        7 + 15 * Math.abs(Math.sin(j * 0.66)),
       ][i];
       const hue = [
         168 + j * 8,
@@ -718,6 +721,16 @@ function setupEditor() {
         170 + j * 9,
         205,
         248 - j * 4,
+        178 + j * 4,
+        24 + j * 2,
+        300 - j * 6,
+        190 + j * 4,
+        96 + j * 3,
+        348 + j * 2,
+        222 - j * 5,
+        54 + j * 5,
+        j * 23,
+        230 + j * 6,
       ][i];
       const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
       lines +=
@@ -732,12 +745,18 @@ function setupEditor() {
         ',90%,68%)"/>';
     }
     b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
-    b.onclick = () => edit({ fx: i, only: false });
+    b.onclick = () => {
+      if (i === 9) stopIndex = 0;
+      edit({ fx: i, only: false });
+    };
   });
   $("scheme").add(new Option("Своя палитра", ""));
   $("scheme").options[0].disabled = true;
   for (const name in presets) $("scheme").add(new Option(name, name));
-  $("scheme").onchange = (e) => edit({ colors: presets[e.target.value] });
+  $("scheme").onchange = (e) => {
+    edit({ colors: presets[e.target.value] });
+    saveRecent(config().colors[stopIndex]);
+  };
   reactions.forEach((name, i) => $("react").add(new Option(name, i)));
   $("react").onchange = (e) => {
     const react = +e.target.value;
@@ -814,6 +833,7 @@ function setupEditor() {
 }
 function sync() {
   syncCanvas();
+  renderRail();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -890,7 +910,7 @@ $("upload").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    if (file.size > 500000) throw Error("Файл слишком большой");
+    if (file.size > 1800000) throw Error("Файл слишком большой");
     const data = JSON.parse(await file.text());
     if (data.model !== model) throw Error("Выберите соответствующую раскладку");
     profiles.push({ ...validate(data.profile), workbench: false });
@@ -984,15 +1004,11 @@ function frame(now) {
       ? map[i] === id
         ? [200, 200, 200]
         : [0, 0, 0]
-      : cfg
-        ? color(cfg, board.lamps[i], i, clock, hits)
-        : [0, 0, 0];
-    if (!testing && cfg && ((cfg.opacity ?? 100) < 100 || cfg.under)) {
-      const lower = cfg.under
-        ? color(cfg.under, board.lamps[i], i, clock, hits)
-        : [0, 0, 0];
-      rgb = composite(lower, rgb, cfg.blend, cfg.opacity ?? 100);
-    }
+      : profile().disabled.includes(board.lamps[i].zone)
+        ? [0, 0, 0]
+        : renderPixel(cfg, i);
+    if (!testing && profile().master !== 100)
+      rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
     data[map[i]] = rgb;
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
@@ -1013,6 +1029,7 @@ document.addEventListener("click", (e) => {
 });
 setupCanvas();
 setupEditor();
+setupStudio();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

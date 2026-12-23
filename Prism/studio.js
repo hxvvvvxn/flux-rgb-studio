@@ -1,0 +1,460 @@
+"use strict";
+const limitLayers = 8;
+const emptyLayer = (n, name) => ({
+  name,
+  enabled: true,
+  pixels: Array(n).fill(null),
+});
+const activeLayer = () => profile().stack[profile().active];
+function upgrade(p, n) {
+  if (p.stack === undefined) {
+    if (p.paint === undefined) {
+      p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
+      p.settings = p.settings.map((s) =>
+        s?.part === "ink"
+          ? { ...s, fx: 9, react: 0, level: 5, part: "back" }
+          : s,
+      );
+      p.background = true;
+    }
+    p.stack = [{ name: "Слой 1", enabled: true, pixels: p.paint }];
+    delete p.paint;
+    p.master = 100;
+    p.disabled = [];
+    p.active = 0;
+  }
+  if (
+    !Array.isArray(p.stack) ||
+    !p.stack.length ||
+    p.stack.length > limitLayers ||
+    !Number.isInteger(p.active) ||
+    !p.stack[p.active] ||
+    typeof p.background !== "boolean" ||
+    !Number.isInteger(p.master) ||
+    p.master < 0 ||
+    p.master > 100 ||
+    !Array.isArray(p.disabled) ||
+    !p.disabled.every((z) =>
+      ["Клавиши", "Панель", "Слева", "Справа"].includes(z),
+    ) ||
+    !p.stack.every(
+      (l) =>
+        l &&
+        typeof l.name === "string" &&
+        l.name.length <= 40 &&
+        typeof l.enabled === "boolean" &&
+        Array.isArray(l.pixels) &&
+        l.pixels.length === n,
+    )
+  )
+    throw Error("Некорректные слои");
+  return [
+    ...p.settings,
+    ...p.stack.flatMap((l) => l.pixels.filter((s) => s !== null)),
+  ];
+}
+function visible(i, top = profile().stack.length - 1) {
+  const p = profile();
+  for (let j = top; j >= 0; j--) {
+    const layer = p.stack[j];
+    if (layer.enabled && layer.pixels[i]) return layer.pixels[i];
+  }
+  return p.background ? p.settings[i] : null;
+}
+function compile(i) {
+  const p = profile();
+  let cfg = p.background ? prepare(p.settings[i]) : null;
+  for (const layer of p.stack) {
+    const s = layer.pixels[i];
+    if (!layer.enabled || !s) continue;
+    const next = prepare(s);
+    if (
+      cfg &&
+      ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
+    )
+      next.under = cfg;
+    cfg = next;
+  }
+  compiled[i] = cfg;
+}
+function renderPixel(cfg, i) {
+  if (!cfg) return [0, 0, 0];
+  const rgb = color(cfg, board.lamps[i], i, clock, hits);
+  return cfg.under || (cfg.opacity ?? 100) < 100
+    ? composite(renderPixel(cfg.under, i), rgb, cfg.blend, cfg.opacity ?? 100)
+    : rgb;
+}
+function activate(index) {
+  profile().active = index;
+  tool = "select";
+  const own = all.filter((i) => activeLayer().pixels[i]);
+  if (own.length) selected = new Set(own);
+  refresh();
+}
+function stackAction(action) {
+  const p = profile(),
+    i = p.active,
+    src = activeLayer();
+  if ((action === "new" || action === "copy") && p.stack.length >= limitLayers)
+    return;
+  if (action === "delete" && p.stack.length === 1) return;
+  if (
+    (action === "raise" && i === p.stack.length - 1) ||
+    (action === "lower" && i === 0)
+  )
+    return;
+  let name;
+  if (action === "rename") {
+    name = prompt("Название слоя", src.name)?.trim().slice(0, 40);
+    if (!name) return;
+  }
+  checkpoint();
+  switch (action) {
+    case "new":
+      p.stack.push(emptyLayer(all.length, "Слой " + (p.stack.length + 1)));
+      activate(p.stack.length - 1);
+      break;
+    case "copy":
+      p.stack.splice(i + 1, 0, {
+        ...structuredClone(src),
+        name: (src.name + " · копия").slice(0, 40),
+      });
+      activate(i + 1);
+      break;
+    case "rename":
+      src.name = name;
+      refresh();
+      break;
+    case "delete":
+      p.stack.splice(i, 1);
+      activate(Math.max(0, i - 1));
+      break;
+    default: {
+      const dest = i + (action === "raise" ? 1 : -1);
+      p.stack.splice(i, 1);
+      p.stack.splice(dest, 0, src);
+      p.active = dest;
+      refresh();
+    }
+  }
+}
+function setupStudio() {
+  for (const [id, action] of Object.entries({
+    newLayer: "new",
+    copyLayer: "copy",
+    rename: "rename",
+    deleteLayer: "delete",
+    raise: "raise",
+    lower: "lower",
+  }))
+    $(id).onclick = () => stackAction(action);
+  let adjusting = false;
+  $("master").oninput = (e) => {
+    if (!adjusting) checkpoint();
+    adjusting = true;
+    profile().master = +e.target.value;
+    $("masterVal").value = profile().master + "%";
+    store();
+  };
+  $("master").onchange = () => (adjusting = false);
+  try {
+    if (localStorage.getItem("prism.render") === "outline") {
+      $("board").classList.remove("solid");
+      $("renderMode").textContent = "Контур";
+    }
+  } catch {}
+  $("renderMode").onclick = () => {
+    const full = $("board").classList.toggle("solid");
+    $("renderMode").textContent = full ? "Заливка" : "Контур";
+    try {
+      localStorage.setItem("prism.render", full ? "solid" : "outline");
+    } catch {}
+  };
+  $("reverse").onclick = () => edit({ reverse: !config().reverse });
+  for (const [i, symbol] of [..."→↘↓↙←↖↑↗"].entries()) {
+    const b = add($("directions"), "button", symbol);
+    b.title = i * 45 + "°";
+    b.onclick = () => edit({ angle: i * 45 });
+  }
+  initPicker();
+}
+function renderRail() {
+  const p = profile();
+  $("master").value = p.master;
+  $("masterVal").value = p.master + "%";
+  $("newLayer").disabled = $("copyLayer").disabled =
+    p.stack.length >= limitLayers;
+  $("raise").disabled = p.active === p.stack.length - 1;
+  $("lower").disabled = p.active === 0;
+  $("deleteLayer").disabled = p.stack.length === 1;
+  const stack = $("stack");
+  const sig = JSON.stringify([
+    p.active,
+    tool === "base",
+    ...p.stack.map((l) => [
+      l.name,
+      l.enabled,
+      l.pixels.filter(Boolean).length,
+      l.pixels.find(Boolean)?.colors,
+    ]),
+  ]);
+  if (stack.signature !== sig) {
+    const reveal = stack.activeIndex !== p.active;
+    stack.activeIndex = p.active;
+    stack.signature = sig;
+    stack.replaceChildren();
+    p.stack.forEach((layer, i) => {
+      const r = add(stack, "div", "", "layerRow");
+      r.classList.toggle("picked", tool !== "base" && p.active === i);
+      const b = add(r, "button", "", "layerName");
+      const sw = add(b, "i");
+      sw.style.background = layer.enabled
+        ? "linear-gradient(135deg," +
+          (layer.pixels.find(Boolean)?.colors || ["#424452", "#232530"]).join(
+            ",",
+          ) +
+          ")"
+        : "#272932";
+      add(b, "span", layer.name);
+      b.title = layer.name;
+      add(b, "small", layer.pixels.filter(Boolean).length);
+      b.onclick = () => activate(i);
+      const eye = add(r, "button", "", "eye");
+      eye.innerHTML =
+        '<svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
+        (layer.enabled ? "" : '<path d="M3 3l18 18"/>') +
+        "</svg>";
+      eye.title = (layer.enabled ? "Скрыть " : "Показать ") + layer.name;
+      eye.setAttribute("aria-label", eye.title);
+      eye.onclick = () => {
+        checkpoint();
+        activeToggle(i);
+        refresh();
+      };
+      stack.prepend(r);
+    });
+    if (reveal) {
+      const picked = stack.querySelector(".picked");
+      if (picked) {
+        const y =
+          picked.getBoundingClientRect().top -
+          stack.getBoundingClientRect().top;
+        if (y < 0 || y + picked.offsetHeight > stack.clientHeight)
+          stack.scrollTop += y;
+      }
+    }
+  }
+  const zones = $("zones");
+  const keys = [...new Set(board.lamps.map((l) => l.zone))];
+  const key = keys.join() + ":" + p.disabled.join();
+  if (zones.signature !== key) {
+    zones.signature = key;
+    zones.replaceChildren();
+    for (const zone of keys) {
+      const btn = add(zones, "button", zone);
+      btn.setAttribute("role", "switch");
+      btn.setAttribute("aria-checked", !p.disabled.includes(zone));
+      add(btn, "i");
+      btn.onclick = () => {
+        checkpoint();
+        const state = profile();
+        state.disabled = state.disabled.includes(zone)
+          ? state.disabled.filter((z) => z !== zone)
+          : [...state.disabled, zone];
+        sync();
+        store();
+      };
+    }
+  }
+  const s = config();
+  $("reverse").classList.toggle("active", !!s.reverse);
+  Array.from($("directions").children).forEach((el, i) =>
+    el.classList.toggle("active", s.angle % 360 === 45 * i),
+  );
+  syncPicker(s);
+}
+function activeToggle(i) {
+  profile().stack[i].enabled = !profile().stack[i].enabled;
+}
+let stopIndex = 0,
+  hue = 175,
+  recent = [],
+  dragging = false,
+  remembered = null;
+function hsv(hex) {
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/../g)
+    .map((s) => parseInt(s, 16) / 255);
+  const max = Math.max(r, g, b),
+    d = max - Math.min(r, g, b);
+  return [
+    !d
+      ? hue
+      : ((max === r
+          ? (g - b) / d
+          : max === g
+            ? 2 + (b - r) / d
+            : 4 + (r - g) / d) *
+          60 +
+          360) %
+        360,
+    max ? d / max : 0,
+    max,
+  ];
+}
+function hexOf(rgb) {
+  return (
+    "#" +
+    rgb
+      .map((v) =>
+        Math.max(0, Math.min(255, Math.round(v)))
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+function fromHSV(h, s, v) {
+  return hexOf(
+    [5, 3, 1].map((n) => {
+      const k = (n + h / 60) % 6;
+      return 255 * v * (1 - s * Math.max(0, Math.min(1, k, 4 - k)));
+    }),
+  );
+}
+function saveRecent(hex) {
+  if (!validHex(hex)) return;
+  recent = [hex, ...recent.filter((c) => c !== hex)].slice(0, 9);
+  try {
+    localStorage.setItem("prism.recent", JSON.stringify(recent));
+  } catch {}
+  drawRecent();
+}
+function drawRecent() {
+  $("recent").replaceChildren();
+  for (const hex of recent) {
+    const b = add($("recent"), "button");
+    b.style.background = hex;
+    b.title = hex;
+    b.onclick = () => paintColor(hex, true);
+  }
+  if (!recent.length)
+    add($("recent"), "span", "Здесь появятся выбранные цвета");
+}
+function paintColor(hex, record) {
+  const colors = config().colors.slice();
+  colors[stopIndex] = hex;
+  edit({ colors }, record);
+}
+function initPicker() {
+  try {
+    const values = JSON.parse(localStorage.getItem("prism.recent"));
+    if (Array.isArray(values)) recent = values.filter(validHex).slice(0, 9);
+  } catch {}
+  drawRecent();
+  Array.from($("colors").children).forEach((el, i) => {
+    const [picker, field] = el.children;
+    const activateStop = () => {
+      stopIndex = i;
+      syncPicker(config());
+    };
+    el.onpointerdown = activateStop;
+    field.onfocus = activateStop;
+    picker.onchange = () => saveRecent(picker.value);
+    field.addEventListener("change", () => saveRecent(config().colors[i]));
+  });
+  for (const [i, name] of [..."RGB"].entries()) {
+    const label = add($("channels"), "label", name);
+    const input = add(label, "input");
+    input.type = "number";
+    input.min = 0;
+    input.max = 255;
+    input.ariaLabel = name;
+    input.onchange = () => {
+      const rgb = config()
+        .colors[stopIndex].slice(1)
+        .match(/../g)
+        .map((h) => parseInt(h, 16));
+      rgb[i] = +input.value;
+      const hex = hexOf(rgb);
+      paintColor(hex, true);
+      saveRecent(hex);
+    };
+    input.onkeydown = (e) => {
+      if (e.key === "Enter") input.blur();
+    };
+  }
+  const area = $("sv");
+  function move(e, record) {
+    const box = area.getBoundingClientRect();
+    const s = clamp((e.clientX - box.x) / box.width),
+      v = clamp(1 - (e.clientY - box.y) / box.height);
+    remembered = [s, v];
+    paintColor(fromHSV(hue, s, v), record);
+  }
+  area.onpointerdown = (e) => {
+    if (e.button) return;
+    dragging = true;
+    area.setPointerCapture(e.pointerId);
+    move(e, true);
+  };
+  area.onpointermove = (e) => {
+    if (dragging) move(e, false);
+  };
+  area.onlostpointercapture = () => {
+    dragging = false;
+    saveRecent(config().colors[stopIndex]);
+  };
+  area.onkeydown = (e) => {
+    if (!e.key.startsWith("Arrow")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const [, s, v] = hsv(config().colors[stopIndex]);
+    const step = e.shiftKey ? 0.1 : 0.01;
+    paintColor(
+      fromHSV(
+        hue,
+        clamp(
+          s +
+            (e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0),
+        ),
+        clamp(
+          v + (e.key === "ArrowUp" ? step : e.key === "ArrowDown" ? -step : 0),
+        ),
+      ),
+      true,
+    );
+  };
+  let moving = false;
+  $("hue").oninput = (e) => {
+    const [, s, v] = hsv(config().colors[stopIndex]);
+    hue = +e.target.value;
+    dragging = true;
+    remembered = [s, v];
+    paintColor(fromHSV(hue, s, v), !moving);
+    dragging = false;
+    moving = true;
+  };
+  $("hue").onchange = () => {
+    moving = false;
+    saveRecent(config().colors[stopIndex]);
+  };
+}
+function syncPicker(s) {
+  const hex = s.colors[stopIndex];
+  const [h, sat, val] = hsv(hex);
+  if (!dragging) hue = h;
+  $("hue").value = Math.round(hue);
+  $("sv").style.setProperty("--h", hue);
+  const marker = $("sv").firstElementChild;
+  marker.style.left = 100 * (dragging ? remembered[0] : sat) + "%";
+  marker.style.top = 100 * (1 - (dragging ? remembered[1] : val)) + "%";
+  marker.style.background = hex;
+  Array.from($("colors").children).forEach((l, i) =>
+    l.classList.toggle("active", i === stopIndex),
+  );
+  Array.from($("channels").querySelectorAll("input")).forEach(
+    (el, i) => (el.value = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)),
+  );
+}

@@ -100,7 +100,7 @@ const assert = require("node:assert/strict");
       await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
       await p.mouse.up();
       const painted = () =>
-        p.evaluate(() => profile().paint.filter(Boolean).length);
+        p.evaluate(() => activeLayer().pixels.filter(Boolean).length);
       assert.equal(await painted(), 6);
       await p.keyboard.press("Control+z");
       assert.equal(await painted(), 0);
@@ -121,9 +121,9 @@ const assert = require("node:assert/strict");
       assert(
         await p.evaluate(
           () =>
-            profile().paint[8].fx === 13 &&
-            profile().paint[8].react === 12 &&
-            profile().paint[5].fx === 9,
+            activeLayer().pixels[8].fx === 13 &&
+            activeLayer().pixels[8].react === 12 &&
+            activeLayer().pixels[5].fx === 9,
         ),
       );
       await p.click("#base");
@@ -158,7 +158,8 @@ const assert = require("node:assert/strict");
       assert.equal(await painted(), 9);
       assert(
         await p.evaluate(
-          () => profile().paint[8].blend === "screen" && !profile().background,
+          () =>
+            activeLayer().pixels[8].blend === "screen" && !profile().background,
         ),
       );
       await p.selectOption("#preset", "Пульс");
@@ -171,7 +172,10 @@ const assert = require("node:assert/strict");
       assert.equal(await painted(), 0);
       const legacy = await p.evaluate(() => {
         const data = structuredClone(profile());
-        delete data.paint;
+        delete data.stack;
+        delete data.active;
+        delete data.master;
+        delete data.disabled;
         delete data.background;
         data.name = "Legacy";
         return JSON.stringify({ model, profile: data });
@@ -185,7 +189,8 @@ const assert = require("node:assert/strict");
       assert(
         await p.evaluate(
           () =>
-            profile().background && profile().paint.every((s) => s === null),
+            profile().background &&
+            activeLayer().pixels.every((s) => s === null),
         ),
       );
       await p.click("#connect");
@@ -207,11 +212,98 @@ const assert = require("node:assert/strict");
       );
       console.log(model, n, "LED OK");
     }
-    for (const width of [1440, 1024, 768, 390]) {
+    await p.selectOption("#model", "68");
+    await p.click("#clear");
+    await p.click("#select");
+    await p.getByText("WASD", { exact: true }).click();
+    await p.locator("#swatches button").first().click();
+    await p.click("#newLayer");
+    await p.locator("#swatches button").nth(6).click();
+    assert.equal(await p.locator("#stack .layerRow").count(), 2);
+    const w = await p.evaluate(
+      () => board.keys.find((k) => k.code === "KeyW").ids[0],
+    );
+    const rgb = () => p.evaluate((i) => renderPixel(compiled[i], i), w);
+    const top = await rgb();
+    assert(top[2] > top[0]);
+    await p.locator("#stack .eye").first().click();
+    const base = await rgb();
+    assert(base[0] > base[2]);
+    await p.locator("#stack .eye").first().click();
+    await p.click("#lower");
+    assert.deepEqual(await rgb(), base);
+    await p.click("#raise");
+    assert.deepEqual(await rgb(), top);
+    await p.selectOption("#blend", "screen");
+    assert((await rgb())[0] > top[0]);
+    await p.click("#copyLayer");
+    assert.equal(await p.locator("#stack .layerRow").count(), 3);
+    await p.click("#deleteLayer");
+    await p.click("#undo");
+    assert.equal(await p.locator("#stack .layerRow").count(), 3);
+    await p.click("#redo");
+    await p.locator("#zones button").first().click();
+    await p.waitForFunction((i) => leds[i].rgb === "rgb(0,0,0)", w);
+    await p.click("#undo");
+    await p.waitForFunction((i) => leds[i].rgb !== "rgb(0,0,0)", w);
+    await p.locator("#master").press("Home");
+    await p.waitForFunction((i) => leds[i].rgb === "rgb(0,0,0)", w);
+    await p.locator("#master").press("End");
+    await p.click("#renderMode");
+    assert(await p.locator("#board:not(.solid)").count());
+    await p.locator("#sv").click({ position: { x: 50, y: 42 } });
+    await p.locator("#hue").press("Home");
+    await p.locator("#channels input").first().fill("183");
+    await p.keyboard.press("Enter");
+    assert.equal(
+      await p.evaluate(() => config().colors[0].slice(0, 3)),
+      "b7".padStart(3, "#"),
+    );
+    assert((await p.locator("#recent button").count()) > 0);
+    await p.locator("#effects button").last().click();
+    await p.click("#reverse");
+    await p.locator("#directions button").nth(2).click();
+    assert(
+      await p.evaluate(
+        () => config().fx === 29 && config().angle === 90 && config().reverse,
+      ),
+    );
+    await p.reload();
+    assert.equal(await p.locator("#stack .layerRow").count(), 2);
+    assert(await p.evaluate((i) => activeLayer().pixels[i].fx === 29, w));
+    const v3 = await p.evaluate(() => {
+      const old = structuredClone(profile());
+      old.name = "0.3";
+      old.paint = old.stack[0].pixels;
+      delete old.stack;
+      return JSON.stringify({ model, profile: old });
+    });
+    await p.setInputFiles("#upload", {
+      name: "v3.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(v3),
+    });
+    await p.waitForFunction(() => profile().name === "0.3");
+    assert.equal(
+      await p.evaluate(() => activeLayer().pixels.filter(Boolean).length),
+      4,
+    );
+    console.log("Layers, visibility, controls, persistence and v0.3 import OK");
+    for (const width of [1440, 1280, 1181, 1024, 768, 390]) {
       await p.setViewportSize({ width, height: 900 });
       const actual = await p.evaluate(() => document.body.scrollWidth);
       assert.equal(actual, width);
-      console.log(width, actual);
+      const overflow = await p.evaluate(() =>
+        Array.from(
+          document.querySelectorAll(
+            ".top,.panels,.work,#effects button,#colors,#layers,#swatches",
+          ),
+        )
+          .filter((el) => el.scrollWidth > el.clientWidth + 1)
+          .map((el) => el.id || el.className || el.textContent),
+      );
+      assert.deepEqual(overflow, []);
+      console.log(width, "px layout OK");
     }
     assert.deepEqual(errors, []);
   } finally {

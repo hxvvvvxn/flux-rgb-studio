@@ -28,6 +28,16 @@ const effects = [
   "Глитч",
   "Блики",
   "Молния",
+  "Ротор",
+  "Гало",
+  "Ступени",
+  "Прилив",
+  "Шахматы",
+  "Кардио",
+  "Лазурь",
+  "Созвездие",
+  "Цикл",
+  "Ленты",
 ];
 const reactions = [
   "Без реакции",
@@ -204,7 +214,7 @@ function prepare(s) {
   };
 }
 function color(s, l, id, seconds, hits) {
-  const t = seconds * (s.speed / 180),
+  const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - 8,
     y = l.y - 2.5,
     k = 1 / (3 + s.size * 0.23);
@@ -326,6 +336,66 @@ function color(s, l, id, seconds, hits) {
       const intensity = Math.exp(-bolt * 2.1) * (0.5 + 0.5 * wave(t * 5));
       g = 0.25 + 0.75 * intensity;
       f = 0.6 * intensity;
+      break;
+    }
+    case 20: {
+      const blades = (Math.atan2(y, x) / Math.PI) * 2 + s.angle / 360 - t;
+      g = 0.12 + 0.88 * wave(blades) ** 3;
+      f = blades * 0.25 + dist * k;
+      break;
+    }
+    case 21: {
+      const d = Math.hypot(u - Math.sin(t * 4) * 0.36, v);
+      g = 0.04 + 0.96 * Math.exp(-Math.abs(d - 0.25) * 16);
+      f = d + t * 0.3;
+      break;
+    }
+    case 22: {
+      const step = Math.floor(u * 12) / 12;
+      f = step - Math.floor(t * 12) / 12;
+      g = 0.18 + 0.82 * (1 - frac(f)) ** 2;
+      break;
+    }
+    case 23: {
+      const crest = wave(t + v * 0.7);
+      f = u + 0.13 * Math.cos(t * 9 + v * 5);
+      g = 0.13 + 0.87 * clamp((crest - Math.abs(u)) * 5);
+      break;
+    }
+    case 24: {
+      const tile = (Math.floor(u * 9) + Math.floor(v * 9)) * 0.5;
+      f = tile + t * 0.15;
+      g = 0.1 + 0.9 * wave(tile + t);
+      break;
+    }
+    case 25: {
+      const head = frac(t * 0.8) * 2 - 1;
+      const peak = 0.2 * Math.sin(u * 19) * Math.exp(-u * u * 45);
+      g =
+        0.055 +
+        0.945 * Math.exp(-Math.abs(v - peak) * 17 - Math.abs(head - u) * 3);
+      f = 0.5 * (u - head);
+      break;
+    }
+    case 26: {
+      const tide = Math.cos(u * 7 - t * 3) + Math.sin(v * 13 + t * 6);
+      f = 0.14 * tide + 0.19;
+      g = 0.4 + 0.6 * wave(tide * 0.44);
+      break;
+    }
+    case 27: {
+      const sparkle = wave(seed * 7 + (0.35 + seed) * t);
+      g = 0.035 + 0.965 * sparkle ** (16 + s.size * 0.35);
+      f = seed;
+      break;
+    }
+    case 28:
+      f = t;
+      break;
+    case 29: {
+      const strip = v + 0.18 * Math.sin(t * 5 + u * 7);
+      g = 0.08 + 0.92 * wave(strip * 3) ** 4;
+      f = strip - u * 0.3 - t * 0.18;
       break;
     }
     case 10:

@@ -7,54 +7,80 @@
     <style>* {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 :root {
   color-scheme: dark;
-  --lime: #c0fa78;
-  --line: #303139;
-  --muted: #a2a3b2;
+  --gold: #ffcf59;
+  --line: #31333a;
+  --muted: #a3a6b0;
+  --surface: #191b20;
+  --soft: #22252c;
+  --black: #101115;
+  font:
+    13px/1.35 "Segoe UI",
+    Inter,
+    system-ui,
+    sans-serif;
 }
 body {
   margin: 0;
-  color: #f5f5fa;
-  background: #0d0e12;
-  font:
-    14px Arial,
-    sans-serif;
+  background: #0e0f12;
+  color: #f5f6fa;
 }
 .wrap {
-  width: min(1140px, 94%);
+  width: min(1440px, 96%);
   margin: auto;
 }
 header {
-  background: #121318;
-  border-bottom: 1px solid #25262d;
+  background: #16181d;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
 }
-.line {
+.line,
+h2,
+.master,
+.layerRow,
+.baseRow,
+.layerName,
+#colors,
+#channels,
+footer {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+.line {
   flex-wrap: wrap;
 }
 header .line {
-  min-height: 70px;
+  min-height: 66px;
   padding: 10px 0;
 }
 .brand {
-  font: bold 23px Arial;
+  font-size: 21px;
   letter-spacing: 3px;
+  font-weight: 800;
 }
 .tag,
 small,
 #where,
-#count,
+#effectName,
+output,
 footer {
-  font: 11px monospace;
-  letter-spacing: 1.3px;
+  font:
+    11px ui-monospace,
+    monospace;
   color: var(--muted);
 }
 .tag {
-  border-left: 1px solid #393944;
-  padding: 4px 14px;
+  letter-spacing: 1.6px;
+}
+.divider {
+  height: 25px;
+  border-left: 1px solid #393b42;
+  margin: 0 10px;
 }
 .push {
   flex: 1;
@@ -64,111 +90,350 @@ select,
 input {
   font: inherit;
   color: inherit;
-  background: #212229;
-  border: 1px solid #373841;
-  border-radius: 9px;
-  padding: 9px 13px;
+  min-width: 0;
   cursor: pointer;
+  accent-color: var(--gold);
+}
+button,
+select {
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--soft);
+  border: 1px solid #343740;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+  max-width: 100%;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 select {
-  max-width: 100%;
   text-overflow: ellipsis;
-}
-#profile {
-  max-width: 185px;
 }
 button:hover,
 select:hover {
-  border-color: #878897;
+  border-color: #71757f;
+  background: #292d35;
+}
+button:active {
+  transform: translateY(1px);
+}
+button.active,
+.picked,
+.baseRow:has(.active#base) {
+  background: #342e20;
+  color: var(--gold);
+  border-color: #b08f48;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+#sv:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 button:disabled {
-  opacity: 0.42;
+  opacity: 0.35;
   cursor: default;
+}
+button svg,
+h2 svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h2 svg {
+  color: var(--gold);
 }
 .primary,
 .primary:hover {
-  color: #141b11;
-  background: var(--lime);
-  font-weight: bold;
-  padding: 13px 20px;
+  color: #241b07;
+  background: var(--gold);
+  border-color: transparent;
+  padding: 10px 16px;
+  font-weight: 650;
 }
-.heading {
-  margin: 24px 0 17px;
+.primary:hover {
+  background: #ffe191;
 }
-#model {
-  display: block;
-  font-size: clamp(20px, 3.8vw, 30px);
-  letter-spacing: -0.7px;
-  font-weight: bold;
-  background: transparent;
-  border: none;
-  padding: 4px 0;
-  margin-left: -4px;
-}
-option {
-  background: #202128;
-  font-size: 15px;
-  color: white;
-}
-#status,
-.helper,
-.reaction,
-#tune,
-dialog p {
+#status {
   color: var(--muted);
-  font-size: 13px;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
 }
 #status:before {
   content: "";
   display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  margin-right: 7px;
   background: currentColor;
-  padding: 4px;
-  border-radius: 50%;
-  margin-right: 8px;
 }
-#status.live,
-#effectName {
-  color: var(--lime);
+#status.live {
+  color: #4ae4ab;
+}
+#model {
+  max-width: 272px;
+  font-weight: 650;
+  background: #111216;
+}
+#profile {
+  max-width: 155px;
 }
 #msg,
 #tune {
-  background: #302717;
-  color: #ffd691;
-  padding: 12px;
+  background: #392f1c;
+  padding: 10px 15px;
   border-radius: 10px;
-  margin-bottom: 12px;
-  line-height: 1.6;
+  color: #ffdd93;
+  margin: 0 0 12px;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  font-weight: 650;
+  margin: 0;
+}
+h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0;
+}
+.work {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 14px;
 }
 section,
+aside,
 dialog {
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  background: #17181e;
-  padding: 22px;
+  padding: 16px;
+  border-radius: 15px;
+  min-width: 0;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+#newLayer {
+  font-size: 20px;
+  line-height: 20px;
+  padding: 4px 7px;
+  color: var(--gold);
+}
+#stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 162px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.layerRow,
+.baseRow {
+  border: 1px solid #34363f;
+  border-radius: 9px;
+  gap: 0;
+  min-height: 37px;
+}
+.layerRow.picked,
+.baseRow:has(.active#base) {
+  border-color: #b08f48;
+}
+.layerRow button,
+.baseRow button {
+  border: 0;
+  background: transparent;
+  padding: 8px;
+  justify-content: flex-start;
+}
+.layerRow button:hover,
+.baseRow button:hover {
+  background: #ffffff09;
+}
+.layerName,
+#base {
+  flex: 1;
+  min-width: 0;
+}
+.layerName i,
+#base:before {
+  content: "";
+  height: 16px;
+  width: 16px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: repeating-conic-gradient(#767784 0 25%, #393b42 0 50%) 0/8px 8px;
+}
+.layerName span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.layerName small {
+  margin-left: auto;
+}
+.eye {
+  color: var(--muted);
+}
+.eye[aria-label^="Показать"] {
+  opacity: 0.45;
+}
+#background {
+  font-size: 11px;
+  color: var(--muted);
+}
+#background.active {
+  color: var(--gold);
+}
+.layerOps {
+  gap: 4px;
+}
+.layerOps button {
+  flex: 1;
+  font-size: 13px;
+  padding: 5px 6px;
+  min-height: 30px;
+}
+.railBottom {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+#count {
+  font-size: 10px;
+  letter-spacing: -0.2px;
+}
+#zones {
+  margin: 9px 0 14px;
+  display: grid;
+  gap: 3px;
+}
+#zones button {
+  background: transparent;
+  justify-content: space-between;
+  border: 0;
+  padding: 5px 0;
+  color: #dfe0e6;
+}
+#zones button i {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  width: 31px;
+  height: 17px;
+  border-radius: 15px;
+  background: #434751;
+}
+#zones button i:before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: white;
+  border-radius: 50%;
+}
+#zones button[aria-checked="true"] i {
+  background: var(--gold);
+  justify-content: flex-end;
+}
+#zones button[aria-checked="true"] i:before {
+  background: #29230e;
+}
+.master {
+  justify-content: space-between;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding: 13px 0 6px;
+}
+output,
+#effectName,
+#selected {
+  color: var(--gold);
+}
+input[type="range"] {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  height: 15px;
 }
 .stage {
+  display: flex;
+  flex-direction: column;
   padding: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 40%, #25263b66, transparent 70%),
-    radial-gradient(#30313d 0.85px, transparent 1px) 0 0 / 16px 16px,
-    #14151b;
+    radial-gradient(ellipse at 50% 50%, #33364c70, transparent 71%),
+    radial-gradient(#30313d 0.85px, transparent 1px) 0 0 /16px 16px,
+    #131419;
 }
 .top,
-.strip {
-  padding: 12px 19px;
+.strip,
+.paintbar {
+  padding: 10px 14px;
+  gap: 6px;
+  background: #191b20;
+}
+.top {
+  border-bottom: 1px solid var(--line);
 }
 .top button,
-.strip button {
-  font-size: 13px;
-  padding: 7px 11px;
-  background: #191a21;
+.strip button,
+.paintbar button,
+.paintbar select {
+  font-size: 12px;
+  padding: 6px 9px;
+  min-height: 30px;
+}
+#tools,
+#groups {
+  gap: 4px;
+}
+#tools button:not(.active),
+#groups button:not(.active) {
+  border-color: transparent;
+  background: transparent;
+  color: #c2c6cf;
+}
+#tools button:hover,
+#groups button:hover {
+  background: #282b32;
+}
+#clear {
+  color: #f1abb5;
+}
+#clear:hover {
+  background: #472729;
+}
+#redo,
+#pause {
+  min-width: 30px;
 }
 .canvas {
-  width: 93%;
-  max-width: 956px;
-  margin: 12px auto 32px;
+  width: 95%;
+  max-width: clamp(690px, 91vh, 980px);
+  margin: auto;
   container-type: inline-size;
+  padding: 22px 0 29px;
 }
 #board {
   position: relative;
@@ -234,394 +499,262 @@ dialog {
 .led:hover {
   filter: brightness(1.7);
 }
-.strip {
-  background: #191a20;
-  border-top: 1px solid var(--line);
-}
-#groups {
-  gap: 6px;
-}
-button.active,
-.strip button.active {
-  border-color: #b1e6738c;
-  background: #273021;
-  color: var(--lime);
-}
-#selected {
-  font: 13px monospace;
-  color: var(--lime);
-}
-.helper {
-  margin: 12px 4px 20px;
-}
-.panels {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 16px;
-}
-h2 {
-  font-size: 18px;
-  margin: 0;
-  letter-spacing: -0.3px;
-}
-#effects {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 20px 0;
-}
-#effects button {
-  padding: 10px 2px;
-  font-size: 13px;
-}
-#effects svg {
-  display: block;
-  width: 60px;
-  height: 28px;
-  margin: auto auto 6px;
-}
-#gradient {
-  height: 9px;
-  margin: 18px 0 12px;
-  border-radius: 8px;
-}
-#colors {
-  display: flex;
-  gap: 8px;
-}
-#colors label {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  flex: 1;
-  background: #202128;
-  padding: 6px;
-  border-radius: 8px;
-}
-input[type="color"] {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: none;
-  background: none;
-}
-input[type="text"] {
-  min-width: 0;
-  width: 72px;
-  background: none;
-  border: none;
-  padding: 0;
-  font: 13px monospace;
-}
-#sliders label {
-  display: grid;
-  grid-template-columns: 100px 1fr 52px;
-  align-items: center;
-  margin-top: 18px;
-  color: #c5c6cf;
-}
-input[type="range"] {
-  accent-color: var(--lime);
-  height: 5px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-output {
-  text-align: right;
-  font: 13px monospace;
-  color: white;
-}
-footer {
-  display: flex;
-  justify-content: space-between;
-  margin: 22px 0;
-  letter-spacing: 0.3px;
-}
-dialog::backdrop {
-  background: #000a;
-}
-@media (max-width: 940px) {
-  .panels {
-    grid-template-columns: 1fr;
-  }
-  .tag {
-    display: none;
-  }
-}
-@media (max-width: 600px) {
-  section {
-    padding: 12px;
-  }
-  .canvas {
-    width: 99%;
-  }
-  #colors label {
-    flex-direction: column;
-    padding: 3px;
-  }
-  #colors input {
-    text-align: center;
-  }
-  .heading {
-    margin-top: 12px;
-  }
-  #effects {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .brand {
-    font-size: 18px;
-  }
-  .line {
-    gap: 6px;
-  }
-  button,
-  select {
-    padding: 7px;
-  }
-  footer {
-    flex-direction: column;
-    gap: 8px;
-  }
-}
-
-[hidden] {
-  display: none !important;
-}
-:root {
-  font-family: Inter, system-ui, sans-serif;
-}
-body {
-  font-family: inherit;
-}
-.top {
-  border-bottom: 1px solid #ffffff0f;
-  background: #17181ed9;
-  gap: 6px;
-}
-.top button,
-.paintbar button,
-.paintbar select {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 34px;
-  font-size: 13px;
-  padding: 7px 10px;
-}
-.top svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#tools {
-  gap: 3px;
-}
-#tools button:not(.active) {
-  border-color: transparent;
-  background: transparent;
-}
-#tools button:hover {
-  background: #242730;
-  border-color: #494c55;
-}
-#clear {
-  color: #f4afb4;
-}
-#clear:hover {
-  background: #40252a;
-  border-color: #bc636f;
-}
-button {
-  transition:
-    background 0.14s,
-    border-color 0.14s,
-    color 0.14s;
-}
-button:focus-visible,
-select:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 2px;
-}
-.canvas {
-  margin: 23px auto 30px;
+#board {
+  background: linear-gradient(145deg, #40434e, #1a1b22 52%, #2d303a);
+  border-color: #5a5e69;
 }
 #board .key .led:before {
-  background: linear-gradient(#1b1c22cc, #101118a6);
+  background: linear-gradient(#1b1c22cf, #101118ab);
 }
 #board .key span {
-  color: color-mix(in srgb, var(--rgb), white 47%);
+  color: color-mix(in srgb, var(--rgb), white 58%);
+}
+#board.solid .key .led:before {
+  background: linear-gradient(#100f1422, #11131d51);
+  box-shadow: none;
+}
+#board.solid .key span {
+  color: white;
+  text-shadow: 0 1px 3px #000b;
 }
 #board[data-mode="erase"] .led {
   cursor: cell;
+}
+#board[data-mode="sample"] .led {
+  cursor: copy;
 }
 #board:not([data-mode="select"]) .led.chosen:not(:hover) {
   outline: 0;
 }
 #board .led:hover {
   z-index: 2;
-  outline: 2px solid #fff;
+  outline: 2px solid white;
 }
 #board .led.off {
-  background: #373945;
+  background: #333641;
   box-shadow: none;
 }
 #board .key .led.off:before {
   background: linear-gradient(#22232b, #17181e);
 }
+.strip,
 .paintbar {
-  background: #191a20;
-  gap: 8px;
-  padding: 11px 18px;
   border-top: 1px solid var(--line);
-}
-#target {
-  color: #e6e7ed;
-  font-size: 13px;
-}
-#brushDot {
-  height: 13px;
-  width: 13px;
-  border-radius: 50%;
-  box-shadow: 0 0 12px #fff2;
-}
-#swatches {
-  gap: 6px;
-  padding: 0 6px;
-}
-#swatches button {
-  border: 1px solid #ffffff38;
-  width: 19px;
-  height: 19px;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-}
-#swatches button:hover {
-  outline: 2px solid white;
-  outline-offset: 2px;
-}
-#preset {
-  width: 142px;
-}
-#fill {
-  color: var(--lime);
+  padding-block: 7px;
 }
 .strip {
-  padding: 10px 18px;
+  background: #17191f;
 }
-#count,
-#where {
-  letter-spacing: 0.3px;
+#target,
+.helper,
+.reaction,
+.response,
+#layers {
+  color: #bbbdc7;
+  font-size: 12px;
 }
-#effects {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+#brushDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
 }
-.response {
-  border-top: 1px solid var(--line);
-  margin-top: 22px;
-  padding-top: 16px;
-  font-size: 13px;
+#fill {
+  color: var(--gold);
+  margin-left: 6px;
 }
-.response .line + .line {
-  margin-top: 12px;
-  color: #cecfda;
+#selected {
+  font: 12px monospace;
 }
-.response label {
+#preset {
+  width: 158px;
+}
+.helper {
+  margin: 10px 3px 14px;
+  min-height: 16px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(302px, 1fr) minmax(465px, 1.7fr) minmax(
+      304px,
+      1.03fr
+    );
+  gap: 14px;
+}
+.panels section {
+  display: flex;
+  flex-direction: column;
+}
+.panels section > .line:first-child {
+  min-height: 33px;
+}
+#scheme {
+  max-width: 72%;
+  font-size: 12px;
+}
+#colors {
+  margin: 12px 0 8px;
+  gap: 5px;
+}
+#colors label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  background: #101115;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+#colors label.active {
+  border-color: var(--gold);
+}
+input[type="color"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  width: 20px;
+  height: 22px;
+  flex-shrink: 0;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+input[type="text"],
+input[type="number"] {
+  background: transparent;
+  border: 0;
+  font:
+    11px ui-monospace,
+    monospace;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  cursor: text;
+}
+#probe {
+  width: 65px;
+  background: #1a1a1d;
+  padding: 8px;
+}
+#gradient {
+  height: 4px;
+  border-radius: 3px;
+  margin-bottom: 12px;
+}
+#sv {
+  position: relative;
+  min-height: 115px;
+  flex: 1;
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: 8px;
+  background:
+    linear-gradient(transparent, #000),
+    linear-gradient(to right, #fff, hsl(var(--h) 100% 50%));
+}
+#sv i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 1px #0009,
+    0 1px 4px #0005;
+  pointer-events: none;
+}
+#hue {
+  appearance: none;
+  height: 10px;
+  border-radius: 9px;
+  margin: 14px 0;
+  background: linear-gradient(90deg, red, #ff0, lime, cyan, blue, magenta, red);
+}
+#hue::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px #0008;
+}
+#channels label {
   display: flex;
   align-items: center;
+  gap: 10px;
+  flex: 1;
+  background: #101216;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#channels input {
+  width: 100%;
+  text-align: right;
+  font-size: 12px;
+}
+#channels input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.palette h3 {
+  margin: 13px 0 8px;
+  font-size: 10px;
+}
+#swatches,
+#recent {
+  gap: 5px;
+  min-height: 20px;
+}
+#swatches button,
+#recent button {
+  padding: 0;
+  width: clamp(17px, 1.55vw, 22px);
+  aspect-ratio: 1;
+  border: 1px solid #ffffff24;
+  border-radius: 50%;
+}
+#swatches button:hover,
+#recent button:hover {
+  outline: 1px solid white;
+  outline-offset: 2px;
+}
+#recent span {
+  color: #8f93a0;
+  font-size: 11px;
+}
+.fx small {
+  background: #303239;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+#effects {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
+  margin: 12px 0;
+  flex: 1;
 }
-input[type="checkbox"] {
-  accent-color: var(--lime);
-  width: 16px;
-  height: 16px;
+#effects button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: clamp(10px, 0.94vw, 12px);
+  padding: 7px 1px;
+  min-height: 56px;
 }
-#power {
-  width: clamp(70px, 8vw, 130px);
-}
-#strength {
-  width: 35px;
-}
-#auto {
-  padding: 4px 7px;
-}
-@media (max-width: 600px) {
-  #effects {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  #effects button {
-    font-size: 11px;
-  }
-  .paintbar,
-  .top,
-  .strip {
-    padding: 9px;
-  }
-  .top button,
-  .paintbar button,
-  .paintbar select {
-    font-size: 12px;
-    padding: 6px;
-    gap: 4px;
-  }
-  #swatches {
-    gap: 5px;
-  }
-  #preset {
-    width: 106px;
-  }
-  #count {
-    display: none;
-  }
-}
-#layers {
-  margin-top: 22px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-  font-size: 13px;
-  color: #cecfda;
-}
-#blend {
-  font-size: 13px;
-  padding: 7px;
-}
-#opacity {
-  width: clamp(72px, 8vw, 130px);
-}
-#alpha {
-  width: 35px;
-}
-#board[data-mode="sample"] .led {
-  cursor: copy;
-}
-#board[data-mode="brush"] .led:hover {
-  outline: 2px solid var(--lime);
-}
-@media (max-width: 500px) {
-  #layers {
-    gap: 6px;
-  }
-  #blend {
-    max-width: 107px;
-  }
-  #opacity {
-    width: 60px;
-  }
-  #effects svg {
-    max-width: 95%;
-  }
-}
-#swatches button:last-child {
-  border-color: #656874;
-}
-.top button:disabled {
-  opacity: 0.42;
+#effects svg {
+  width: 52px;
+  max-width: 86%;
+  height: 24px;
+  stroke: none;
 }
 #effects button:hover svg rect {
   transform-box: fill-box;
@@ -646,43 +779,331 @@ input[type="checkbox"] {
     }
   }
 }
-@media (min-width: 941px) and (max-height: 960px) {
-  header .line {
-    min-height: 56px;
-    padding: 8px 0;
+.reaction {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: #eee;
+}
+#react {
+  min-width: 46%;
+}
+#demo {
+  color: var(--gold);
+}
+#sliders {
+  flex: 1;
+  display: grid;
+  gap: 13px;
+  margin: 15px 0;
+}
+#sliders label {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #c7c9d0;
+}
+#sliders output {
+  text-align: right;
+}
+#sliders input {
+  grid-column: 1/3;
+  grid-row: 2;
+}
+#directions {
+  gap: 4px;
+}
+#directions button {
+  padding: 5px;
+  flex: 1;
+}
+#layers,
+.response {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-top: 13px;
+}
+#layers {
+  display: grid;
+  grid-template-columns: 1fr 1fr 34px;
+}
+#layers select {
+  grid-column: 2/4;
+}
+#layers .push {
+  display: none;
+}
+#opacity {
+  grid-column: 1/3;
+}
+#alpha {
+  text-align: right;
+}
+.response label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.response .line + .line {
+  margin-top: 10px;
+}
+.response strong {
+  color: white;
+}
+#auto {
+  padding: 4px 6px;
+}
+#power {
+  width: 25%;
+}
+footer {
+  justify-content: space-between;
+  padding: 18px 2px;
+}
+dialog::backdrop {
+  background: #000a;
+}
+@media (max-width: 1180px) {
+  .tag,
+  .divider {
+    display: none;
   }
-  .heading {
-    margin: 13px 0;
+  .work {
+    grid-template-columns: 202px minmax(0, 1fr);
   }
-  .canvas {
-    max-width: clamp(710px, 95vh, 910px);
-    margin: 16px auto 23px;
+  .panels {
+    grid-template-columns: minmax(280px, 1fr) minmax(400px, 1.48fr) minmax(
+        273px,
+        1fr
+      );
+    gap: 9px;
   }
-  .top,
-  .paintbar,
-  .strip {
-    padding-block: 8px;
-  }
-  .helper {
-    margin: 9px 3px 13px;
-  }
-  .panels > section {
-    padding: 16px;
+  .panels section,
+  aside {
+    padding: 12px;
   }
   #effects {
-    margin: 13px 0;
-    gap: 6px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   #effects button {
-    padding: 6px 2px;
+    font-size: 11px;
   }
-  #sliders label {
-    margin-top: 13px;
+  #colors input[type="text"] {
+    font-size: 10px;
+  }
+  #count {
+    font-size: 9px;
+  }
+}
+@media (max-width: 1020px) {
+  .panels {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fx {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  #effects {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  header .push {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 15px;
+  }
+  .railBottom {
+    grid-column: 2;
+    grid-row: 1/5;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  #zones {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stage {
+    grid-row: 1;
+  }
+  #status {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  #effects {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #effects button {
+    font-size: 10px;
+  }
+  #model {
+    max-width: 61%;
+    font-size: 12px;
+  }
+  aside {
+    display: flex;
+  }
+  #channels label {
+    min-width: 0;
+  }
+  .top,
+  .strip,
+  .paintbar {
+    padding: 8px;
+    gap: 4px;
+  }
+  .canvas {
+    width: 99%;
+  }
+  #preset {
+    width: 125px;
+  }
+  #status {
+    display: block;
+  }
+  #effectName {
+    font-size: 10px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+}
+#effects button {
+  letter-spacing: -0.25px;
+}
+#effects button.active {
+  background: #ffcf5915;
+  box-shadow: inset 0 0 0 0.4px #ffcf5977;
+}
+#effects button.active svg {
+  filter: drop-shadow(0 0 4px #ffcf5933);
+}
+#board.solid .key .led:before {
+  background: linear-gradient(170deg, #20202b22, #0b0c1a6b);
+  border-bottom: 1px solid #06081744;
+}
+#board.solid .key span {
+  text-shadow: 0 1px 3px #010102d9;
+}
+#board.solid .key .led.off:before {
+  background: linear-gradient(#252833, #17181f);
+}
+@media (min-width: 1021px) and (max-height: 1050px) {
+  header {
+    margin-bottom: 10px;
+  }
+  header .line {
+    min-height: 54px;
+    padding: 7px 0;
+  }
+  .canvas {
+    padding: 14px 0 20px;
+    max-width: clamp(670px, 82vh, 900px);
+  }
+  .strip,
+  .paintbar,
+  .top {
+    padding: 6px 12px;
+  }
+  .panels section {
+    padding: 12px;
+  }
+  .helper {
+    margin: 8px 3px 10px;
+  }
+  #effects {
+    margin: 9px 0;
+    gap: 5px;
+  }
+  #effects button {
+    min-height: 47px;
+    padding: 4px 1px;
+    gap: 3px;
+  }
+  #effects svg {
+    height: 21px;
+  }
+  .reaction,
+  .response,
+  #layers {
+    padding-top: 9px;
   }
   #layers,
   .response {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 10px;
+  }
+  #sliders {
+    margin: 9px 0;
+    gap: 7px;
+  }
+  #sliders label {
+    gap: 1px;
+  }
+  #sv {
+    min-height: 86px;
+  }
+  #hue {
+    margin: 11px 0;
+  }
+  .palette h3 {
+    margin: 9px 0 5px;
+  }
+  #colors {
+    margin: 9px 0 6px;
+  }
+  #gradient {
+    margin-bottom: 9px;
+  }
+  #channels label {
+    padding: 4px 7px;
+  }
+  #zones {
+    margin: 6px 0;
+  }
+  #zones button {
+    padding: 4px 0;
+  }
+  #layers select {
+    padding: 5px;
+  }
+}
+@media (min-width: 1021px) and (max-height: 840px) {
+  .canvas {
+    max-width: clamp(610px, 81vh, 685px);
+  }
+  aside {
+    gap: 6px;
+    padding: 10px 13px;
+  }
+  .railBottom {
+    padding-top: 9px;
+  }
+  .master {
+    padding-top: 9px;
+  }
+  #stack {
+    max-height: 115px;
+  }
+  #count {
+    font-size: 9px;
+  }
+  #layers,
+  .response {
+    margin-top: 8px;
+  }
+  .response .line + .line {
+    margin-top: 6px;
   }
 }
 </style>
@@ -695,120 +1116,191 @@ input[type="checkbox"] {
           height="34"
           viewBox="0 0 36 34"
           fill="none"
-          stroke="#c1fc6b"
+          stroke="#ffcf59"
           stroke-width="3.5"
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
         <b class="brand">PRISM</b><span class="tag">RGB STUDIO</span>
+
+        <div class="divider"></div>
+        <select id="model" aria-label="Модель">
+          <option value="68">MADE68 Ultra V2</option>
+          <option value="79">Centauri80 · 1 LED пробела</option>
+          <option value="81">Centauri80 · 3 LED пробела</option>
+        </select>
         <div class="push"></div>
         <select id="profile" aria-label="Профиль"></select>
         <button id="save">+ Профиль</button>
         <button id="files" title="Импорт и экспорт">•••</button>
-      </div>
-    </header>
-    <main class="wrap">
-      <div class="line heading">
-        <div>
-          <small>MELGEEK &nbsp; / &nbsp; USB</small>
-          <select id="model" aria-label="Модель">
-            <option value="68">MADE68 Ultra V2</option>
-            <option value="79">Centauri80 · 1 LED пробела</option>
-            <option value="81">Centauri80 · 3 LED пробела</option>
-          </select>
-        </div>
-        <div class="push"></div>
+
+        <div class="divider"></div>
         <span id="status">Предпросмотр</span>
         <button id="connect" class="primary">Подключить USB</button>
       </div>
+    </header>
+    <main class="wrap">
       <div id="msg" role="status" hidden></div>
-      <section class="stage">
-        <div class="line top">
-          <div id="tools" class="line" role="group" aria-label="Инструменты">
-            <button id="select" title="Выделить клавиши">
-              <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
-              >Выбор
-            </button>
-            <button id="brush" title="Рисовать цветом или эффектом">
+      <div class="work">
+        <aside>
+          <div class="line">
+            <h2>
               <svg viewBox="0 0 24 24">
                 <path
-                  d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+                  d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"
                 /></svg
-              >Кисть
-            </button>
-            <button id="erase" title="Стереть мазки и показать фон">
-              <svg viewBox="0 0 24 24">
-                <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
-              >Ластик
-            </button>
+              >Слои
+            </h2>
+            <div class="push"></div>
             <button
-              id="sample"
-              aria-label="Пипетка"
-              title="Скопировать цвет, эффект и реакцию"
+              id="newLayer"
+              title="Добавить слой"
+              aria-label="Добавить слой"
             >
-              <svg viewBox="0 0 24 24">
-                <path d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10" />
-              </svg>
+              ＋
             </button>
           </div>
-          <button id="clear" title="Очистить всё полотно">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg
-            >Очистить всё
-          </button>
-          <div class="push"></div>
-          <button id="hive">Карта Hive</button
-          ><input id="cache" type="file" hidden /><button id="cal">
-            Калибровка
-          </button>
-          <button id="undo" title="Отменить последнее изменение">
-            ↶ Отменить
-          </button>
-          <button id="redo" aria-label="Повторить" title="Повторить">↷</button
-          ><button id="pause" aria-label="Пауза">Ⅱ</button>
-        </div>
-        <div id="tune" hidden>
-          Тест LED <input type="number" id="probe" min="0" value="0" />
-          <button id="prev">−</button><button id="next">+</button> Нажмите на
-          схеме тот LED, который светится на клавиатуре.
-          <button id="reset">Сброс карты</button>
-        </div>
-        <div class="canvas"><div id="board"></div></div>
-        <div class="line paintbar">
-          <span id="brushDot"></span><span id="target"></span>
-          <div id="swatches" class="line"></div>
-          <button id="fill">Залить выбор</button>
-          <div class="push"></div>
-          <button id="background" title="Показать или скрыть фон">
-            Фон включён
-          </button>
-          <button id="base" title="Настроить подсветку под рисунком">
-            Настроить фон
-          </button>
-          <select id="preset" aria-label="Готовые пресеты">
-            <option value="">Пресеты</option>
-          </select>
-        </div>
-        <div class="line strip">
-          <div id="groups" class="line"></div>
-          <div class="push"></div>
-          <span id="selected"></span>
-        </div>
-      </section>
+          <div id="stack"></div>
+          <div class="baseRow">
+            <button id="base">Фон</button
+            ><button id="background" title="Показать или скрыть фон"></button>
+          </div>
+          <div class="line layerOps">
+            <button id="raise" title="Выше">↑</button
+            ><button id="lower" title="Ниже">↓</button
+            ><button id="rename" title="Переименовать">Имя</button
+            ><button id="copyLayer" title="Дублировать">
+              <svg viewBox="0 0 24 24">
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M6 16H3V3h13v3" />
+              </svg></button
+            ><button id="deleteLayer" title="Удалить слой">−</button>
+          </div>
+          <div class="railBottom">
+            <div class="line">
+              <h3>Зоны</h3>
+              <div class="push"></div>
+              <small id="count"></small>
+            </div>
+            <div id="zones"></div>
+            <div class="master">
+              <label for="master">Общая яркость</label
+              ><output id="masterVal"></output>
+            </div>
+            <input id="master" type="range" min="0" max="100" value="100" />
+          </div>
+        </aside>
+        <section class="stage">
+          <div class="line top">
+            <div id="tools" class="line" role="group" aria-label="Инструменты">
+              <button id="select" title="Выделить клавиши">
+                <svg viewBox="0 0 24 24"><path d="M4 3l15 9-7 1-3 7z" /></svg
+                >Выбор
+              </button>
+              <button id="brush" title="Рисовать цветом или эффектом">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M9 13L18 3Q22 1 21 5L12 16M5 16q2-6 7 0-1 6-10 5 3-2 3-5Z"
+                  /></svg
+                >Кисть
+              </button>
+              <button id="erase" title="Стереть мазки и показать фон">
+                <svg viewBox="0 0 24 24">
+                  <path d="M10 19H7l-4-4L15 3l6 6-10 10h10M8 10l7 7" /></svg
+                >Ластик
+              </button>
+              <button
+                id="sample"
+                aria-label="Пипетка"
+                title="Скопировать цвет, эффект и реакцию"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M14 5l4-3 4 4-4 4m-6-5 7 7M14 7 3 18l-1 4 5-1L17 10"
+                  />
+                </svg>
+              </button>
+            </div>
+            <button id="clear" title="Очистить всё полотно">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"
+                /></svg
+              >Очистить всё
+            </button>
+            <div class="push"></div>
+            <button id="hive">Карта Hive</button
+            ><input id="cache" type="file" hidden /><button id="cal">
+              Калибровка
+            </button>
+            <button id="undo" title="Отменить последнее изменение">
+              ↶ Отменить
+            </button>
+            <button id="redo" aria-label="Повторить" title="Повторить">↷</button
+            ><button id="pause" aria-label="Пауза">Ⅱ</button>
+          </div>
+          <div id="tune" hidden>
+            Тест LED <input type="number" id="probe" min="0" value="0" />
+            <button id="prev">−</button><button id="next">+</button> Нажмите на
+            схеме тот LED, который светится на клавиатуре.
+            <button id="reset">Сброс карты</button>
+          </div>
+          <div class="canvas"><div id="board" class="solid"></div></div>
+
+          <div class="line strip">
+            <div id="groups" class="line"></div>
+            <div class="push"></div>
+            <span id="selected"></span>
+          </div>
+          <div class="line paintbar">
+            <span id="brushDot"></span><span id="target"></span>
+            <button id="fill">Залить</button>
+            <div class="push"></div>
+            <button id="renderMode" title="Переключить вид клавиш">
+              Заливка
+            </button>
+            <select id="preset" aria-label="Готовые пресеты">
+              <option value="">Пресеты</option>
+            </select>
+          </div>
+        </section>
+      </div>
       <div class="line helper">
-        <span id="hint"
-          >Проведите по клавишам для выделения · Shift добавляет · Alt
-          убирает</span
-        >
+        <span id="hint"></span>
         <div class="push"></div>
-        <span id="count"></span><span id="where"></span>
+        <span id="where"></span>
       </div>
       <div class="panels">
-        <section>
+        <section class="palette">
+          <div class="line">
+            <h2>Цвет</h2>
+            <div class="push"></div>
+            <select id="scheme" aria-label="Палитра"></select>
+          </div>
+          <div id="colors"></div>
+          <div id="gradient"></div>
+          <div id="sv" aria-label="Насыщенность и яркость" tabindex="0">
+            <i></i>
+          </div>
+          <input
+            type="range"
+            id="hue"
+            min="0"
+            max="359"
+            aria-label="Цветовой тон"
+          />
+          <div id="channels"></div>
+          <h3>Быстрые цвета</h3>
+          <div id="swatches" class="line"></div>
+          <h3>Недавние</h3>
+          <div id="recent" class="line"></div>
+        </section>
+        <section class="fx">
           <div class="line">
             <h2>Эффекты</h2>
+            <small>30</small>
             <div class="push"></div>
-            <small id="effectName"></small>
+            <span id="effectName"></span>
           </div>
           <div id="effects"></div>
           <div class="line reaction">
@@ -818,15 +1310,14 @@ input[type="checkbox"] {
             ><button id="demo">Тест</button>
           </div>
         </section>
-        <section>
+        <section class="params">
           <div class="line">
-            <h2>Палитра</h2>
+            <h2>Параметры</h2>
             <div class="push"></div>
-            <select id="scheme"></select>
+            <button id="reverse" title="Развернуть движение">⇄ Реверс</button>
           </div>
-          <div id="gradient"></div>
-          <div id="colors"></div>
           <div id="sliders"></div>
+          <div id="directions" class="line"></div>
           <div class="line" id="layers">
             <label for="blend">Наложение</label
             ><select id="blend">
@@ -868,7 +1359,7 @@ input[type="checkbox"] {
         </section>
       </div>
       <footer>
-        PRISM &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; Неофициальный редактор MelGeek
+        PRISM &nbsp; / &nbsp; 0.4 &nbsp; · &nbsp; Неофициальный редактор MelGeek
         <span id="storage">Автосохранение на устройстве</span>
       </footer>
     </main>
@@ -912,6 +1403,16 @@ const effects = [
   "Глитч",
   "Блики",
   "Молния",
+  "Ротор",
+  "Гало",
+  "Ступени",
+  "Прилив",
+  "Шахматы",
+  "Кардио",
+  "Лазурь",
+  "Созвездие",
+  "Цикл",
+  "Ленты",
 ];
 const reactions = [
   "Без реакции",
@@ -1088,7 +1589,7 @@ function prepare(s) {
   };
 }
 function color(s, l, id, seconds, hits) {
-  const t = seconds * (s.speed / 180),
+  const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - 8,
     y = l.y - 2.5,
     k = 1 / (3 + s.size * 0.23);
@@ -1210,6 +1711,66 @@ function color(s, l, id, seconds, hits) {
       const intensity = Math.exp(-bolt * 2.1) * (0.5 + 0.5 * wave(t * 5));
       g = 0.25 + 0.75 * intensity;
       f = 0.6 * intensity;
+      break;
+    }
+    case 20: {
+      const blades = (Math.atan2(y, x) / Math.PI) * 2 + s.angle / 360 - t;
+      g = 0.12 + 0.88 * wave(blades) ** 3;
+      f = blades * 0.25 + dist * k;
+      break;
+    }
+    case 21: {
+      const d = Math.hypot(u - Math.sin(t * 4) * 0.36, v);
+      g = 0.04 + 0.96 * Math.exp(-Math.abs(d - 0.25) * 16);
+      f = d + t * 0.3;
+      break;
+    }
+    case 22: {
+      const step = Math.floor(u * 12) / 12;
+      f = step - Math.floor(t * 12) / 12;
+      g = 0.18 + 0.82 * (1 - frac(f)) ** 2;
+      break;
+    }
+    case 23: {
+      const crest = wave(t + v * 0.7);
+      f = u + 0.13 * Math.cos(t * 9 + v * 5);
+      g = 0.13 + 0.87 * clamp((crest - Math.abs(u)) * 5);
+      break;
+    }
+    case 24: {
+      const tile = (Math.floor(u * 9) + Math.floor(v * 9)) * 0.5;
+      f = tile + t * 0.15;
+      g = 0.1 + 0.9 * wave(tile + t);
+      break;
+    }
+    case 25: {
+      const head = frac(t * 0.8) * 2 - 1;
+      const peak = 0.2 * Math.sin(u * 19) * Math.exp(-u * u * 45);
+      g =
+        0.055 +
+        0.945 * Math.exp(-Math.abs(v - peak) * 17 - Math.abs(head - u) * 3);
+      f = 0.5 * (u - head);
+      break;
+    }
+    case 26: {
+      const tide = Math.cos(u * 7 - t * 3) + Math.sin(v * 13 + t * 6);
+      f = 0.14 * tide + 0.19;
+      g = 0.4 + 0.6 * wave(tide * 0.44);
+      break;
+    }
+    case 27: {
+      const sparkle = wave(seed * 7 + (0.35 + seed) * t);
+      g = 0.035 + 0.965 * sparkle ** (16 + s.size * 0.35);
+      f = seed;
+      break;
+    }
+    case 28:
+      f = t;
+      break;
+    case 29: {
+      const strip = v + 0.18 * Math.sin(t * 5 + u * 7);
+      g = 0.08 + 0.92 * wave(strip * 3) ** 4;
+      f = strip - u * 0.3 - t * 0.18;
       break;
     }
     case 10:
@@ -1816,6 +2377,467 @@ class RGBLink {
 }
 </script>
     <script>"use strict";
+const limitLayers = 8;
+const emptyLayer = (n, name) => ({
+  name,
+  enabled: true,
+  pixels: Array(n).fill(null),
+});
+const activeLayer = () => profile().stack[profile().active];
+function upgrade(p, n) {
+  if (p.stack === undefined) {
+    if (p.paint === undefined) {
+      p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
+      p.settings = p.settings.map((s) =>
+        s?.part === "ink"
+          ? { ...s, fx: 9, react: 0, level: 5, part: "back" }
+          : s,
+      );
+      p.background = true;
+    }
+    p.stack = [{ name: "Слой 1", enabled: true, pixels: p.paint }];
+    delete p.paint;
+    p.master = 100;
+    p.disabled = [];
+    p.active = 0;
+  }
+  if (
+    !Array.isArray(p.stack) ||
+    !p.stack.length ||
+    p.stack.length > limitLayers ||
+    !Number.isInteger(p.active) ||
+    !p.stack[p.active] ||
+    typeof p.background !== "boolean" ||
+    !Number.isInteger(p.master) ||
+    p.master < 0 ||
+    p.master > 100 ||
+    !Array.isArray(p.disabled) ||
+    !p.disabled.every((z) =>
+      ["Клавиши", "Панель", "Слева", "Справа"].includes(z),
+    ) ||
+    !p.stack.every(
+      (l) =>
+        l &&
+        typeof l.name === "string" &&
+        l.name.length <= 40 &&
+        typeof l.enabled === "boolean" &&
+        Array.isArray(l.pixels) &&
+        l.pixels.length === n,
+    )
+  )
+    throw Error("Некорректные слои");
+  return [
+    ...p.settings,
+    ...p.stack.flatMap((l) => l.pixels.filter((s) => s !== null)),
+  ];
+}
+function visible(i, top = profile().stack.length - 1) {
+  const p = profile();
+  for (let j = top; j >= 0; j--) {
+    const layer = p.stack[j];
+    if (layer.enabled && layer.pixels[i]) return layer.pixels[i];
+  }
+  return p.background ? p.settings[i] : null;
+}
+function compile(i) {
+  const p = profile();
+  let cfg = p.background ? prepare(p.settings[i]) : null;
+  for (const layer of p.stack) {
+    const s = layer.pixels[i];
+    if (!layer.enabled || !s) continue;
+    const next = prepare(s);
+    if (
+      cfg &&
+      ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
+    )
+      next.under = cfg;
+    cfg = next;
+  }
+  compiled[i] = cfg;
+}
+function renderPixel(cfg, i) {
+  if (!cfg) return [0, 0, 0];
+  const rgb = color(cfg, board.lamps[i], i, clock, hits);
+  return cfg.under || (cfg.opacity ?? 100) < 100
+    ? composite(renderPixel(cfg.under, i), rgb, cfg.blend, cfg.opacity ?? 100)
+    : rgb;
+}
+function activate(index) {
+  profile().active = index;
+  tool = "select";
+  const own = all.filter((i) => activeLayer().pixels[i]);
+  if (own.length) selected = new Set(own);
+  refresh();
+}
+function stackAction(action) {
+  const p = profile(),
+    i = p.active,
+    src = activeLayer();
+  if ((action === "new" || action === "copy") && p.stack.length >= limitLayers)
+    return;
+  if (action === "delete" && p.stack.length === 1) return;
+  if (
+    (action === "raise" && i === p.stack.length - 1) ||
+    (action === "lower" && i === 0)
+  )
+    return;
+  let name;
+  if (action === "rename") {
+    name = prompt("Название слоя", src.name)?.trim().slice(0, 40);
+    if (!name) return;
+  }
+  checkpoint();
+  switch (action) {
+    case "new":
+      p.stack.push(emptyLayer(all.length, "Слой " + (p.stack.length + 1)));
+      activate(p.stack.length - 1);
+      break;
+    case "copy":
+      p.stack.splice(i + 1, 0, {
+        ...structuredClone(src),
+        name: (src.name + " · копия").slice(0, 40),
+      });
+      activate(i + 1);
+      break;
+    case "rename":
+      src.name = name;
+      refresh();
+      break;
+    case "delete":
+      p.stack.splice(i, 1);
+      activate(Math.max(0, i - 1));
+      break;
+    default: {
+      const dest = i + (action === "raise" ? 1 : -1);
+      p.stack.splice(i, 1);
+      p.stack.splice(dest, 0, src);
+      p.active = dest;
+      refresh();
+    }
+  }
+}
+function setupStudio() {
+  for (const [id, action] of Object.entries({
+    newLayer: "new",
+    copyLayer: "copy",
+    rename: "rename",
+    deleteLayer: "delete",
+    raise: "raise",
+    lower: "lower",
+  }))
+    $(id).onclick = () => stackAction(action);
+  let adjusting = false;
+  $("master").oninput = (e) => {
+    if (!adjusting) checkpoint();
+    adjusting = true;
+    profile().master = +e.target.value;
+    $("masterVal").value = profile().master + "%";
+    store();
+  };
+  $("master").onchange = () => (adjusting = false);
+  try {
+    if (localStorage.getItem("prism.render") === "outline") {
+      $("board").classList.remove("solid");
+      $("renderMode").textContent = "Контур";
+    }
+  } catch {}
+  $("renderMode").onclick = () => {
+    const full = $("board").classList.toggle("solid");
+    $("renderMode").textContent = full ? "Заливка" : "Контур";
+    try {
+      localStorage.setItem("prism.render", full ? "solid" : "outline");
+    } catch {}
+  };
+  $("reverse").onclick = () => edit({ reverse: !config().reverse });
+  for (const [i, symbol] of [..."→↘↓↙←↖↑↗"].entries()) {
+    const b = add($("directions"), "button", symbol);
+    b.title = i * 45 + "°";
+    b.onclick = () => edit({ angle: i * 45 });
+  }
+  initPicker();
+}
+function renderRail() {
+  const p = profile();
+  $("master").value = p.master;
+  $("masterVal").value = p.master + "%";
+  $("newLayer").disabled = $("copyLayer").disabled =
+    p.stack.length >= limitLayers;
+  $("raise").disabled = p.active === p.stack.length - 1;
+  $("lower").disabled = p.active === 0;
+  $("deleteLayer").disabled = p.stack.length === 1;
+  const stack = $("stack");
+  const sig = JSON.stringify([
+    p.active,
+    tool === "base",
+    ...p.stack.map((l) => [
+      l.name,
+      l.enabled,
+      l.pixels.filter(Boolean).length,
+      l.pixels.find(Boolean)?.colors,
+    ]),
+  ]);
+  if (stack.signature !== sig) {
+    const reveal = stack.activeIndex !== p.active;
+    stack.activeIndex = p.active;
+    stack.signature = sig;
+    stack.replaceChildren();
+    p.stack.forEach((layer, i) => {
+      const r = add(stack, "div", "", "layerRow");
+      r.classList.toggle("picked", tool !== "base" && p.active === i);
+      const b = add(r, "button", "", "layerName");
+      const sw = add(b, "i");
+      sw.style.background = layer.enabled
+        ? "linear-gradient(135deg," +
+          (layer.pixels.find(Boolean)?.colors || ["#424452", "#232530"]).join(
+            ",",
+          ) +
+          ")"
+        : "#272932";
+      add(b, "span", layer.name);
+      b.title = layer.name;
+      add(b, "small", layer.pixels.filter(Boolean).length);
+      b.onclick = () => activate(i);
+      const eye = add(r, "button", "", "eye");
+      eye.innerHTML =
+        '<svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
+        (layer.enabled ? "" : '<path d="M3 3l18 18"/>') +
+        "</svg>";
+      eye.title = (layer.enabled ? "Скрыть " : "Показать ") + layer.name;
+      eye.setAttribute("aria-label", eye.title);
+      eye.onclick = () => {
+        checkpoint();
+        activeToggle(i);
+        refresh();
+      };
+      stack.prepend(r);
+    });
+    if (reveal) {
+      const picked = stack.querySelector(".picked");
+      if (picked) {
+        const y =
+          picked.getBoundingClientRect().top -
+          stack.getBoundingClientRect().top;
+        if (y < 0 || y + picked.offsetHeight > stack.clientHeight)
+          stack.scrollTop += y;
+      }
+    }
+  }
+  const zones = $("zones");
+  const keys = [...new Set(board.lamps.map((l) => l.zone))];
+  const key = keys.join() + ":" + p.disabled.join();
+  if (zones.signature !== key) {
+    zones.signature = key;
+    zones.replaceChildren();
+    for (const zone of keys) {
+      const btn = add(zones, "button", zone);
+      btn.setAttribute("role", "switch");
+      btn.setAttribute("aria-checked", !p.disabled.includes(zone));
+      add(btn, "i");
+      btn.onclick = () => {
+        checkpoint();
+        const state = profile();
+        state.disabled = state.disabled.includes(zone)
+          ? state.disabled.filter((z) => z !== zone)
+          : [...state.disabled, zone];
+        sync();
+        store();
+      };
+    }
+  }
+  const s = config();
+  $("reverse").classList.toggle("active", !!s.reverse);
+  Array.from($("directions").children).forEach((el, i) =>
+    el.classList.toggle("active", s.angle % 360 === 45 * i),
+  );
+  syncPicker(s);
+}
+function activeToggle(i) {
+  profile().stack[i].enabled = !profile().stack[i].enabled;
+}
+let stopIndex = 0,
+  hue = 175,
+  recent = [],
+  dragging = false,
+  remembered = null;
+function hsv(hex) {
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/../g)
+    .map((s) => parseInt(s, 16) / 255);
+  const max = Math.max(r, g, b),
+    d = max - Math.min(r, g, b);
+  return [
+    !d
+      ? hue
+      : ((max === r
+          ? (g - b) / d
+          : max === g
+            ? 2 + (b - r) / d
+            : 4 + (r - g) / d) *
+          60 +
+          360) %
+        360,
+    max ? d / max : 0,
+    max,
+  ];
+}
+function hexOf(rgb) {
+  return (
+    "#" +
+    rgb
+      .map((v) =>
+        Math.max(0, Math.min(255, Math.round(v)))
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+function fromHSV(h, s, v) {
+  return hexOf(
+    [5, 3, 1].map((n) => {
+      const k = (n + h / 60) % 6;
+      return 255 * v * (1 - s * Math.max(0, Math.min(1, k, 4 - k)));
+    }),
+  );
+}
+function saveRecent(hex) {
+  if (!validHex(hex)) return;
+  recent = [hex, ...recent.filter((c) => c !== hex)].slice(0, 9);
+  try {
+    localStorage.setItem("prism.recent", JSON.stringify(recent));
+  } catch {}
+  drawRecent();
+}
+function drawRecent() {
+  $("recent").replaceChildren();
+  for (const hex of recent) {
+    const b = add($("recent"), "button");
+    b.style.background = hex;
+    b.title = hex;
+    b.onclick = () => paintColor(hex, true);
+  }
+  if (!recent.length)
+    add($("recent"), "span", "Здесь появятся выбранные цвета");
+}
+function paintColor(hex, record) {
+  const colors = config().colors.slice();
+  colors[stopIndex] = hex;
+  edit({ colors }, record);
+}
+function initPicker() {
+  try {
+    const values = JSON.parse(localStorage.getItem("prism.recent"));
+    if (Array.isArray(values)) recent = values.filter(validHex).slice(0, 9);
+  } catch {}
+  drawRecent();
+  Array.from($("colors").children).forEach((el, i) => {
+    const [picker, field] = el.children;
+    const activateStop = () => {
+      stopIndex = i;
+      syncPicker(config());
+    };
+    el.onpointerdown = activateStop;
+    field.onfocus = activateStop;
+    picker.onchange = () => saveRecent(picker.value);
+    field.addEventListener("change", () => saveRecent(config().colors[i]));
+  });
+  for (const [i, name] of [..."RGB"].entries()) {
+    const label = add($("channels"), "label", name);
+    const input = add(label, "input");
+    input.type = "number";
+    input.min = 0;
+    input.max = 255;
+    input.ariaLabel = name;
+    input.onchange = () => {
+      const rgb = config()
+        .colors[stopIndex].slice(1)
+        .match(/../g)
+        .map((h) => parseInt(h, 16));
+      rgb[i] = +input.value;
+      const hex = hexOf(rgb);
+      paintColor(hex, true);
+      saveRecent(hex);
+    };
+    input.onkeydown = (e) => {
+      if (e.key === "Enter") input.blur();
+    };
+  }
+  const area = $("sv");
+  function move(e, record) {
+    const box = area.getBoundingClientRect();
+    const s = clamp((e.clientX - box.x) / box.width),
+      v = clamp(1 - (e.clientY - box.y) / box.height);
+    remembered = [s, v];
+    paintColor(fromHSV(hue, s, v), record);
+  }
+  area.onpointerdown = (e) => {
+    if (e.button) return;
+    dragging = true;
+    area.setPointerCapture(e.pointerId);
+    move(e, true);
+  };
+  area.onpointermove = (e) => {
+    if (dragging) move(e, false);
+  };
+  area.onlostpointercapture = () => {
+    dragging = false;
+    saveRecent(config().colors[stopIndex]);
+  };
+  area.onkeydown = (e) => {
+    if (!e.key.startsWith("Arrow")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const [, s, v] = hsv(config().colors[stopIndex]);
+    const step = e.shiftKey ? 0.1 : 0.01;
+    paintColor(
+      fromHSV(
+        hue,
+        clamp(
+          s +
+            (e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0),
+        ),
+        clamp(
+          v + (e.key === "ArrowUp" ? step : e.key === "ArrowDown" ? -step : 0),
+        ),
+      ),
+      true,
+    );
+  };
+  let moving = false;
+  $("hue").oninput = (e) => {
+    const [, s, v] = hsv(config().colors[stopIndex]);
+    hue = +e.target.value;
+    dragging = true;
+    remembered = [s, v];
+    paintColor(fromHSV(hue, s, v), !moving);
+    dragging = false;
+    moving = true;
+  };
+  $("hue").onchange = () => {
+    moving = false;
+    saveRecent(config().colors[stopIndex]);
+  };
+}
+function syncPicker(s) {
+  const hex = s.colors[stopIndex];
+  const [h, sat, val] = hsv(hex);
+  if (!dragging) hue = h;
+  $("hue").value = Math.round(hue);
+  $("sv").style.setProperty("--h", hue);
+  const marker = $("sv").firstElementChild;
+  marker.style.left = 100 * (dragging ? remembered[0] : sat) + "%";
+  marker.style.top = 100 * (1 - (dragging ? remembered[1] : val)) + "%";
+  marker.style.background = hex;
+  Array.from($("colors").children).forEach((l, i) =>
+    l.classList.toggle("active", i === stopIndex),
+  );
+  Array.from($("channels").querySelectorAll("input")).forEach(
+    (el, i) => (el.value = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)),
+  );
+}
+</script>
+    <script>"use strict";
 const $ = (id) => document.getElementById(id);
 const add = (root, tag, txt = "", cls = "") => {
   const el = document.createElement(tag);
@@ -1879,7 +2901,10 @@ $("cache").onchange = async (e) => {
 const fresh = () => ({
   name: "Основной",
   background: true,
-  paint: board.lamps.map(() => null),
+  stack: [emptyLayer(board.lamps.length, "Слой 1")],
+  active: 0,
+  master: 100,
+  disabled: [],
   settings: board.lamps.map(() => structuredClone(defaults)),
   map: board.lamps.map((_, i) => i),
 });
@@ -1900,20 +2925,7 @@ function validate(p) {
     p.settings.length !== n
   )
     throw Error("Проверьте профиль и раскладку");
-  if (p.paint === undefined) {
-    p.paint = p.settings.map((s) => (s?.part === "ink" ? s : null));
-    p.settings = p.settings.map((s) =>
-      s?.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
-    );
-    p.background = true;
-  }
-  if (
-    !Array.isArray(p.paint) ||
-    p.paint.length !== n ||
-    typeof p.background !== "boolean"
-  )
-    throw Error("Некорректные слои");
-  for (const s of [...p.settings, ...p.paint.filter((v) => v !== null)]) {
+  for (const s of upgrade(p, n)) {
     const limits = {
       speed: 100,
       level: 100,
@@ -1924,6 +2936,7 @@ function validate(p) {
     };
     if (
       !s ||
+      (s.reverse !== undefined && typeof s.reverse !== "boolean") ||
       (s.blend !== undefined &&
         !["normal", "screen", "add"].includes(s.blend)) ||
       (s.opacity !== undefined &&
@@ -2006,23 +3019,12 @@ let tool = "select",
 let demoBrush = null;
 const brushTools = ["brush", "erase", "sample"];
 const toolsList = ["select", ...brushTools, "base"];
-const visible = (i) =>
-  profile().paint[i] ?? (profile().background ? profile().settings[i] : null);
 const source = (i) =>
-  tool === "base" ? profile().settings[i] : (visible(i) ?? brush);
+  tool === "base"
+    ? profile().settings[i]
+    : (activeLayer().pixels[i] ?? visible(i, profile().active - 1) ?? brush);
 const config = () =>
   brushTools.includes(tool) ? brush : source(selected.values().next().value);
-function compile(i) {
-  const s = visible(i);
-  compiled[i] = s ? prepare(s) : null;
-  if (
-    s &&
-    profile().paint[i] &&
-    profile().background &&
-    ((s.opacity ?? 100) < 100 || s.blend === "screen" || s.blend === "add")
-  )
-    compiled[i].under = prepare(profile().settings[i]);
-}
 function refresh() {
   compiled = Array(all.length);
   all.forEach(compile);
@@ -2081,7 +3083,10 @@ function edit(changes, record = true) {
     const s = { ...source(i), ...changes };
 
     if (tool === "base") profile().settings[i] = s;
-    else profile().paint[i] = s;
+    else {
+      activeLayer().enabled = true;
+      activeLayer().pixels[i] = s;
+    }
     compile(i);
   }
   sync();
@@ -2102,7 +3107,8 @@ function changeTool(id) {
   select(id === "base" ? all : [...selected]);
 }
 function setPaint(i, s) {
-  profile().paint[i] = s ? structuredClone(s) : null;
+  if (s) activeLayer().enabled = true;
+  activeLayer().pixels[i] = s ? structuredClone(s) : null;
   compile(i);
 }
 function paintSelection(s) {
@@ -2120,7 +3126,7 @@ function syncCanvas() {
   }
   $("board").dataset.mode = tool;
   const on = profile().background;
-  $("background").textContent = on ? "Фон включён" : "Без фона";
+  $("background").textContent = on ? "Вкл" : "Выкл";
   $("background").setAttribute("aria-pressed", on);
   $("background").classList.toggle("active", on);
   $("preset").options[0].textContent = profile().piece || "Пресеты";
@@ -2131,7 +3137,7 @@ function syncCanvas() {
     tool === "base"
       ? "Фон · все LED"
       : brushTools.includes(tool)
-        ? "Мазки · " + profile().paint.filter(Boolean).length + " LED"
+        ? "Мазки · " + activeLayer().pixels.filter(Boolean).length + " LED"
         : selected.size === 1
           ? board.lamps[[...selected][0]].name +
             " · LED " +
@@ -2167,7 +3173,10 @@ function setupCanvas() {
     if (paused) $("pause").click();
     if (testing) $("cal").click();
     checkpoint();
-    profile().paint = all.map(() => null);
+    profile().stack = [emptyLayer(all.length, "Слой 1")];
+    profile().active = 0;
+    profile().disabled = [];
+    profile().master = 100;
     profile().settings = all.map(() => structuredClone(defaults));
     profile().background = false;
     delete profile().piece;
@@ -2204,6 +3213,9 @@ function setupCanvas() {
       };
 
       edit(changes);
+      saveRecent(hex);
+      stopIndex = 0;
+      syncPicker(config());
     };
   }
   for (const [label, list] of [
@@ -2222,14 +3234,17 @@ function setupCanvas() {
     if (testing) $("cal").click();
     checkpoint();
     const settings = recipe(board, item);
-    profile().paint = settings.map((s) => (s.part === "ink" ? s : null));
+    profile().stack = [emptyLayer(all.length, item.name)];
+    profile().active = 0;
+    profile().disabled = [];
+    activeLayer().pixels = settings.map((s) => (s.part === "ink" ? s : null));
     profile().settings = settings.map((s) =>
       s.part === "ink" ? { ...s, fx: 9, react: 0, level: 5, part: "back" } : s,
     );
     profile().background = true;
     profile().piece = item.name;
     tool = "select";
-    const ink = all.filter((i) => profile().paint[i]);
+    const ink = all.filter((i) => activeLayer().pixels[i]);
     selected = new Set(ink.length ? ink : all);
     refresh();
     e.target.value = "";
@@ -2513,6 +3528,16 @@ function setupEditor() {
         6 + 18 * frac(Math.sin(j * 6) * 123),
         7 + 17 * wave(j / 9) ** 5,
         5 + 19 * wave(j / 6),
+        5 + 19 * wave(j / 5),
+        4 + 20 * Math.abs(Math.sin(j * 0.26)),
+        5 + (j % 5) * 4,
+        4 + 19 * wave(Math.abs(j - 7) / 9),
+        j % 2 ? 7 : 23,
+        6 + 17 * wave(j / 4) ** 2,
+        7 + 16 * wave(j / 11),
+        6 + 16 * frac(Math.sin(j * 45) * 842),
+        5 + 17 * wave(j / 7),
+        7 + 15 * Math.abs(Math.sin(j * 0.66)),
       ][i];
       const hue = [
         168 + j * 8,
@@ -2535,6 +3560,16 @@ function setupEditor() {
         170 + j * 9,
         205,
         248 - j * 4,
+        178 + j * 4,
+        24 + j * 2,
+        300 - j * 6,
+        190 + j * 4,
+        96 + j * 3,
+        348 + j * 2,
+        222 - j * 5,
+        54 + j * 5,
+        j * 23,
+        230 + j * 6,
       ][i];
       const y = i === 7 ? (j * 7) % 18 : 14 - h / 2;
       lines +=
@@ -2549,12 +3584,18 @@ function setupEditor() {
         ',90%,68%)"/>';
     }
     b.innerHTML = '<svg viewBox="0 0 60 28">' + lines + "</svg>" + name;
-    b.onclick = () => edit({ fx: i, only: false });
+    b.onclick = () => {
+      if (i === 9) stopIndex = 0;
+      edit({ fx: i, only: false });
+    };
   });
   $("scheme").add(new Option("Своя палитра", ""));
   $("scheme").options[0].disabled = true;
   for (const name in presets) $("scheme").add(new Option(name, name));
-  $("scheme").onchange = (e) => edit({ colors: presets[e.target.value] });
+  $("scheme").onchange = (e) => {
+    edit({ colors: presets[e.target.value] });
+    saveRecent(config().colors[stopIndex]);
+  };
   reactions.forEach((name, i) => $("react").add(new Option(name, i)));
   $("react").onchange = (e) => {
     const react = +e.target.value;
@@ -2631,6 +3672,7 @@ function setupEditor() {
 }
 function sync() {
   syncCanvas();
+  renderRail();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -2707,7 +3749,7 @@ $("upload").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    if (file.size > 500000) throw Error("Файл слишком большой");
+    if (file.size > 1800000) throw Error("Файл слишком большой");
     const data = JSON.parse(await file.text());
     if (data.model !== model) throw Error("Выберите соответствующую раскладку");
     profiles.push({ ...validate(data.profile), workbench: false });
@@ -2801,15 +3843,11 @@ function frame(now) {
       ? map[i] === id
         ? [200, 200, 200]
         : [0, 0, 0]
-      : cfg
-        ? color(cfg, board.lamps[i], i, clock, hits)
-        : [0, 0, 0];
-    if (!testing && cfg && ((cfg.opacity ?? 100) < 100 || cfg.under)) {
-      const lower = cfg.under
-        ? color(cfg.under, board.lamps[i], i, clock, hits)
-        : [0, 0, 0];
-      rgb = composite(lower, rgb, cfg.blend, cfg.opacity ?? 100);
-    }
+      : profile().disabled.includes(board.lamps[i].zone)
+        ? [0, 0, 0]
+        : renderPixel(cfg, i);
+    if (!testing && profile().master !== 100)
+      rgb = rgb.map((v) => Math.round((v * profile().master) / 100));
     data[map[i]] = rgb;
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
@@ -2830,6 +3868,7 @@ document.addEventListener("click", (e) => {
 });
 setupCanvas();
 setupEditor();
+setupStudio();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;
