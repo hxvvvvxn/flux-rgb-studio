@@ -82,7 +82,7 @@ const assert = require("node:assert/strict");
       await p.click("#undo");
       await p.click("#cal");
       assert.equal(await p.locator("#library").count(), 0);
-      assert.equal(await p.locator("#react option").count(), 31);
+      assert.equal(await p.locator("#react option").count(), 34);
       await p.click("#clear");
       await p.waitForFunction(
         () =>
@@ -286,12 +286,12 @@ const assert = require("node:assert/strict");
     await p.locator("#directions button").nth(2).click();
     assert(
       await p.evaluate(
-        () => config().fx === 49 && config().angle === 90 && config().reverse,
+        () => config().fx === 53 && config().angle === 90 && config().reverse,
       ),
     );
     await p.reload();
     assert.equal(await p.locator("#stack .layerRow").count(), 2);
-    assert(await p.evaluate((i) => activeLayer().pixels[i].fx === 49, w));
+    assert(await p.evaluate((i) => activeLayer().pixels[i].fx === 53, w));
     const v3 = await p.evaluate(() => {
       const old = structuredClone(profile());
       old.name = "0.3";
@@ -348,7 +348,7 @@ const assert = require("node:assert/strict");
     await p.click("#centerReset");
     assert(await p.evaluate(() => config().center === null));
     await p.click("#reactionTab");
-    assert.equal(await p.locator("#reactGrid button").count(), 30);
+    assert.equal(await p.locator("#reactGrid button").count(), 33);
     await p.locator("#reactGrid button").nth(1).click();
     await p.selectOption("#trigger", "release");
     await p.check("#only");
@@ -578,7 +578,7 @@ const assert = require("node:assert/strict");
     await p.selectOption("#model", "79");
     await p.click("#clear");
     await p.click("#catalogOpen");
-    assert.equal(await p.locator("#choices button").count(), 11);
+    assert.equal(await p.locator("#choices button").count(), 9);
     await p.fill("#query", "вихрь");
     await p.locator("#choices button").first().hover();
     await p.waitForFunction(

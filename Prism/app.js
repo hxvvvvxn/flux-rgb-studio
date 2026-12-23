@@ -502,7 +502,8 @@ function setupCanvas() {
     };
   }
   for (const [label, list] of [
-    ["Из ролика · RGB", reel],
+    ["Захват RGB", pullScenes],
+    ["Из ролика · RGB", firstReel],
     ["Маршруты", trails],
     ["Сцены", scenes],
     ["Рисунки", pictures],
@@ -530,14 +531,20 @@ function setupCanvas() {
     profile().disabled = profile().disabled.filter((z) => z !== "Клавиши");
     activeLayer().pixels = settings.map((s) => (s.part === "ink" ? s : null));
     profile().settings = settings.map((s) =>
-      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 0, part: "back" } : s,
+      s.part === "ink"
+        ? { ...s, fx: 9, react: 0, only: false, level: 0, part: "back" }
+        : s,
     );
-    profile().background = true;
+    profile().background = !item.pull;
     profile().piece = item.name;
     tool = "select";
     const ink = all.filter((i) => activeLayer().pixels[i]);
     selected = new Set(ink.length ? ink : all);
     refresh();
+    if (item.pull) {
+      tab(!!item.react);
+      if (item.react) notifyUser("Зажмите одну или две клавиши и отпустите");
+    }
     e.target.value = "";
   };
 }
@@ -913,8 +920,7 @@ function setupEditor() {
   reactions.forEach((name, i) => $("react").add(new Option(name, i)));
   $("react").onchange = (e) => {
     const react = +e.target.value;
-    if ([10, 11].includes(config().fx)) edit({ fx: 9, react, only: !!react });
-    else edit(react ? { react } : { react, only: false });
+    edit(reactChange(config(), react));
   };
   $("only").onchange = (e) => {
     const only = e.target.checked;
@@ -1167,7 +1173,10 @@ function frame(now, timer = false) {
           y: preview.y,
           ids: [preview.origin],
           time: clock - ((clock - preview.start) % 2),
-          up: clock - ((clock - preview.start) % 2) + 0.32,
+          up:
+            clock -
+            ((clock - preview.start) % 2) +
+            (preview.hold ? 1.08 : 0.32),
         },
       ]
     : hits;

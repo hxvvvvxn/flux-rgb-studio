@@ -71,6 +71,10 @@ const reelEffects = [
   "Полярный свет",
   "Сверхновая",
   "Глубина",
+  "Близнецы",
+  "Лагуна",
+  "Змейка RGB",
+  "Накат",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -114,6 +118,9 @@ const reactions = [
   "Цепная молния",
   "Чернила",
   "Призрачный след",
+  "Притяжение",
+  "Струна RGB",
+  "Занавес",
 ];
 const defaults = {
   fx: 0,
@@ -276,6 +283,72 @@ function spectrum(phase) {
   const h = frac(phase) * 6;
   return [0, 4, 2].map((n) => 255 * clamp(Math.abs(((h + n) % 6) - 3) - 1));
 }
+function anchoredRGB(s, phase) {
+  const weights = spectrum(phase);
+  return [0, 1, 2].map((c) =>
+    Math.min(
+      255,
+      s.rgb.reduce((sum, stop, i) => sum + (stop[c] * weights[i]) / 255, 0),
+    ),
+  );
+}
+
+// Moving fronts grow from a press, stay live while held and retract from
+// the radius actually reached. A quick tap still produces a short pulse.
+function pullColor(s, mode, l, seconds, hits, k, base) {
+  const rate = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
+  let best = -Infinity,
+    intensity = 0,
+    phase = 0;
+  for (const h of hits) {
+    const delay = s.trigger === "hold" ? 0.16 : 0;
+    const start = s.trigger === "release" ? h.up : h.time + delay;
+    if (
+      start == null ||
+      seconds < start ||
+      (delay && h.up != null && h.up < start)
+    )
+      continue;
+    const age = (seconds - start) * rate;
+    const duration =
+      s.trigger === "release"
+        ? 0.58
+        : h.up == null
+          ? Infinity
+          : Math.max(0.23, (h.up - start) * rate);
+    const back = Math.max(0, age - duration);
+    const reach = Math.min(18, Math.min(age, duration) * 31) - back * 26;
+    if (reach < -1) continue;
+    const x = l.x - h.x,
+      y = l.y - h.y;
+    const along = x * s.cos + y * s.sin,
+      across = y * s.cos - x * s.sin;
+    let d = Math.hypot(x, y),
+      gain = 1;
+    if (mode === 32) {
+      // At zero degrees the adjacent rows must stay exactly as painted.
+      gain = clamp(1 - Math.abs(across) * 1.65);
+      d = Math.abs(along);
+    } else if (mode === 33) {
+      d = Math.abs(along) + 0.16 * Math.abs(across);
+    }
+    const a = gain * clamp(0.74 + (reach - d) * 0.82);
+    // Voronoi split for held chords, avoiding an order-dependent wash to white.
+    const score = a * 32 - d;
+    if (!a || score <= best) continue;
+    best = score;
+    intensity = a;
+    const path = mode === 32 ? along : d;
+    phase = 0.83 + path * k - (age - 2 * back) * (s.reverse ? -0.84 : 0.84);
+  }
+  if (!intensity) return base;
+  return mix(
+    base,
+    s.accentRGB || spectrum(phase),
+    (intensity * (s.power ?? 100)) / 100,
+  );
+}
+
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
@@ -289,6 +362,45 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 50: {
+      // Two moving centres form a saddle where the circular waves meet.
+      const orbit = t * 3.2;
+      const a = (3.85 + 0.8 * Math.sin(orbit)) * k;
+      const b = Math.cos(orbit) * k;
+      const left = Math.hypot(u + a, v - b),
+        right = Math.hypot(u - a, v + b);
+      f =
+        Math.min(left, right) -
+        0.8 * Math.max(0, 0.12 - Math.abs(left - right)) ** 2 -
+        2.4 * t;
+      rgb = anchoredRGB(s, f);
+      break;
+    }
+    case 51: {
+      const current = v * 0.86 + 0.06 * Math.sin(5 * u + 4 * t);
+      const tide = 0.5 + 0.5 * Math.sin(6 * current - 2.7 * t);
+      rgb = mix(mix(s.rgb[0], s.rgb[1], tide), s.rgb[2], tide ** 5);
+      break;
+    }
+    case 52: {
+      // A rainbow streak changes lane outside the board, never mid-row.
+      const step = t * 2.7;
+      const lane = [0, -1, 1, -2, 2, -1][Math.floor(frac(step / 6) * 6)];
+      const dir = frac(step / 2) < 0.5 ? 1 : -1;
+      const head = frac(step) * 29 - 11;
+      const tail = head - (dir * u) / k;
+      const band = clamp(1 - Math.abs(v / k - lane) * 1.6);
+      const alpha = band * clamp(1 + tail) * clamp((1 - tail * k) * 3);
+      rgb = mix(palette(s.rgb, step / 3), spectrum(0.68 - tail * k), alpha);
+      break;
+    }
+    case 53: {
+      const pivot = 4 * k * Math.sin(4 * t);
+      const bow = Math.hypot(u - pivot, 1.8 * v + 2 * k);
+      f = 0.48 * u + 0.63 * bow - 1.65 * t;
+      rgb = anchoredRGB(s, f);
+      break;
+    }
     case 46: {
       // Distort a narrow reflection with two moving waves.
       const surface =
@@ -412,13 +524,7 @@ function color(s, l, id, seconds, hits) {
           0.14 * Math.cos(u * 5 - t * 4) -
           t;
       // The three editable swatches are anchors at red, green and blue.
-      const weights = spectrum(f);
-      rgb = [0, 1, 2].map((c) =>
-        Math.min(
-          255,
-          s.rgb.reduce((sum, stop, i) => sum + (stop[c] * weights[i]) / 255, 0),
-        ),
-      );
+      rgb = anchoredRGB(s, f);
       break;
     }
     case 30:
@@ -651,7 +757,9 @@ function color(s, l, id, seconds, hits) {
   rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
-  if (mode)
+  if (mode >= 31 && mode <= 33)
+    rgb = pullColor(s, mode, l, seconds, hits, k, rgb);
+  else if (mode)
     for (let index = 0; index < hits.length; index++) {
       const h = hits[index];
       const start = s.trigger === "release" ? h.up : h.time;

@@ -197,8 +197,10 @@ function livePointer(e) {
   return false;
 }
 function reactChange(s, react) {
-  if (s.fx === 10 || s.fx === 11) return { fx: 9, react, only: !!react };
-  return react ? { react } : { react, only: false };
+  const change = react ? { react } : { react, only: false };
+  if (react === 32 && s.react !== react) change.angle = 0;
+  if (s.fx === 10 || s.fx === 11) return { ...change, fx: 9, only: !!react };
+  return change;
 }
 function endPreview() {
   clearTimeout(previewTimer);
@@ -235,6 +237,7 @@ function tryMode(b, id, isReaction) {
         mask: mask.length === all.length ? null : mask,
         start: clock,
         example: isReaction || id === 10 || id === 11,
+        hold: isReaction && id >= 31,
       };
       $("tryName").textContent =
         "Проба · " + (isReaction ? reactions[id] : fxName(id));
@@ -273,6 +276,10 @@ function syncLive() {
   $("decay").value = s.decay ?? 100;
   $("decayVal").value = (s.decay ?? 100) + "%";
   $("trigger").value = s.trigger || "press";
+  $("demo").title =
+    s.react >= 31
+      ? "Зажмите клавиши в окне редактора для непрерывного движения"
+      : "Проверить отклик";
   $("centerReset").hidden = !s.center;
   $("origin").textContent = s.center ? "◎ Свой центр" : "◎ Центр";
   const reaction = [10, 11].includes(s.fx) ? s.fx - 9 : s.react;

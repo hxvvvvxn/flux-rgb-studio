@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 1.0</title>
+    <title>PRISM Studio · 1.1</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -4279,10 +4279,10 @@ body[data-finish] .layerRow .layerName small {
 }
 @media (min-width: 1240px) and (min-height: 700px) {
   #effects {
-    grid-template-columns: repeat(11, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
   #reactGrid {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-columns: repeat(11, minmax(0, 1fr));
   }
 }
 @media (max-width: 1440px) {
@@ -4385,7 +4385,7 @@ body[data-finish] .layerRow .layerName small {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 1.0</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 1.1</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -4752,8 +4752,8 @@ body[data-finish] .layerRow .layerName small {
                 </button>
 
                 <button class="active" id="motionTab">
-                  Эффекты <small>44</small></button
-                ><button id="reactionTab">Отклик <small>30</small></button
+                  Эффекты <small>48</small></button
+                ><button id="reactionTab">Отклик <small>33</small></button
                 ><button id="timeOpen">Таймлайн</button>
               </div>
               <div class="push"></div>
@@ -4782,8 +4782,8 @@ body[data-finish] .layerRow .layerName small {
               </div>
               <div id="choices"></div>
               <small
-                >Наведите для примерки. Нажатие заменит полотно в профиле ·
-                Ctrl+Z отменяет.</small
+                >Клик заменит полотно. В подборках из видео Alt + клик добавит
+                слой на выделение. Ctrl+Z отменяет.</small
               >
             </section>
             <section id="timeline" hidden>
@@ -4971,7 +4971,7 @@ body[data-finish] .layerRow .layerName small {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 1.0</small>
+        ><small>PRISM · 1.1</small>
       </div>
     </main>
     <dialog id="naming">
@@ -5201,7 +5201,7 @@ body[data-finish] .layerRow .layerName small {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 1.0 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 1.1 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -5301,6 +5301,10 @@ const reelEffects = [
   "Полярный свет",
   "Сверхновая",
   "Глубина",
+  "Близнецы",
+  "Лагуна",
+  "Змейка RGB",
+  "Накат",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -5344,6 +5348,9 @@ const reactions = [
   "Цепная молния",
   "Чернила",
   "Призрачный след",
+  "Притяжение",
+  "Струна RGB",
+  "Занавес",
 ];
 const defaults = {
   fx: 0,
@@ -5506,6 +5513,72 @@ function spectrum(phase) {
   const h = frac(phase) * 6;
   return [0, 4, 2].map((n) => 255 * clamp(Math.abs(((h + n) % 6) - 3) - 1));
 }
+function anchoredRGB(s, phase) {
+  const weights = spectrum(phase);
+  return [0, 1, 2].map((c) =>
+    Math.min(
+      255,
+      s.rgb.reduce((sum, stop, i) => sum + (stop[c] * weights[i]) / 255, 0),
+    ),
+  );
+}
+
+// Moving fronts grow from a press, stay live while held and retract from
+// the radius actually reached. A quick tap still produces a short pulse.
+function pullColor(s, mode, l, seconds, hits, k, base) {
+  const rate = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
+  let best = -Infinity,
+    intensity = 0,
+    phase = 0;
+  for (const h of hits) {
+    const delay = s.trigger === "hold" ? 0.16 : 0;
+    const start = s.trigger === "release" ? h.up : h.time + delay;
+    if (
+      start == null ||
+      seconds < start ||
+      (delay && h.up != null && h.up < start)
+    )
+      continue;
+    const age = (seconds - start) * rate;
+    const duration =
+      s.trigger === "release"
+        ? 0.58
+        : h.up == null
+          ? Infinity
+          : Math.max(0.23, (h.up - start) * rate);
+    const back = Math.max(0, age - duration);
+    const reach = Math.min(18, Math.min(age, duration) * 31) - back * 26;
+    if (reach < -1) continue;
+    const x = l.x - h.x,
+      y = l.y - h.y;
+    const along = x * s.cos + y * s.sin,
+      across = y * s.cos - x * s.sin;
+    let d = Math.hypot(x, y),
+      gain = 1;
+    if (mode === 32) {
+      // At zero degrees the adjacent rows must stay exactly as painted.
+      gain = clamp(1 - Math.abs(across) * 1.65);
+      d = Math.abs(along);
+    } else if (mode === 33) {
+      d = Math.abs(along) + 0.16 * Math.abs(across);
+    }
+    const a = gain * clamp(0.74 + (reach - d) * 0.82);
+    // Voronoi split for held chords, avoiding an order-dependent wash to white.
+    const score = a * 32 - d;
+    if (!a || score <= best) continue;
+    best = score;
+    intensity = a;
+    const path = mode === 32 ? along : d;
+    phase = 0.83 + path * k - (age - 2 * back) * (s.reverse ? -0.84 : 0.84);
+  }
+  if (!intensity) return base;
+  return mix(
+    base,
+    s.accentRGB || spectrum(phase),
+    (intensity * (s.power ?? 100)) / 100,
+  );
+}
+
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
@@ -5519,6 +5592,45 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 50: {
+      // Two moving centres form a saddle where the circular waves meet.
+      const orbit = t * 3.2;
+      const a = (3.85 + 0.8 * Math.sin(orbit)) * k;
+      const b = Math.cos(orbit) * k;
+      const left = Math.hypot(u + a, v - b),
+        right = Math.hypot(u - a, v + b);
+      f =
+        Math.min(left, right) -
+        0.8 * Math.max(0, 0.12 - Math.abs(left - right)) ** 2 -
+        2.4 * t;
+      rgb = anchoredRGB(s, f);
+      break;
+    }
+    case 51: {
+      const current = v * 0.86 + 0.06 * Math.sin(5 * u + 4 * t);
+      const tide = 0.5 + 0.5 * Math.sin(6 * current - 2.7 * t);
+      rgb = mix(mix(s.rgb[0], s.rgb[1], tide), s.rgb[2], tide ** 5);
+      break;
+    }
+    case 52: {
+      // A rainbow streak changes lane outside the board, never mid-row.
+      const step = t * 2.7;
+      const lane = [0, -1, 1, -2, 2, -1][Math.floor(frac(step / 6) * 6)];
+      const dir = frac(step / 2) < 0.5 ? 1 : -1;
+      const head = frac(step) * 29 - 11;
+      const tail = head - (dir * u) / k;
+      const band = clamp(1 - Math.abs(v / k - lane) * 1.6);
+      const alpha = band * clamp(1 + tail) * clamp((1 - tail * k) * 3);
+      rgb = mix(palette(s.rgb, step / 3), spectrum(0.68 - tail * k), alpha);
+      break;
+    }
+    case 53: {
+      const pivot = 4 * k * Math.sin(4 * t);
+      const bow = Math.hypot(u - pivot, 1.8 * v + 2 * k);
+      f = 0.48 * u + 0.63 * bow - 1.65 * t;
+      rgb = anchoredRGB(s, f);
+      break;
+    }
     case 46: {
       // Distort a narrow reflection with two moving waves.
       const surface =
@@ -5642,13 +5754,7 @@ function color(s, l, id, seconds, hits) {
           0.14 * Math.cos(u * 5 - t * 4) -
           t;
       // The three editable swatches are anchors at red, green and blue.
-      const weights = spectrum(f);
-      rgb = [0, 1, 2].map((c) =>
-        Math.min(
-          255,
-          s.rgb.reduce((sum, stop, i) => sum + (stop[c] * weights[i]) / 255, 0),
-        ),
-      );
+      rgb = anchoredRGB(s, f);
       break;
     }
     case 30:
@@ -5881,7 +5987,9 @@ function color(s, l, id, seconds, hits) {
   rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
-  if (mode)
+  if (mode >= 31 && mode <= 33)
+    rgb = pullColor(s, mode, l, seconds, hits, k, rgb);
+  else if (mode)
     for (let index = 0; index < hits.length; index++) {
       const h = hits[index];
       const start = s.trigger === "release" ? h.up : h.time;
@@ -6399,7 +6507,31 @@ const scenes = [
 }));
 
 const fullRGB = ["#ff0000", "#00ff00", "#0000ff"];
-const reel = [
+// The second collection is also listed in the global preset search.
+// Reactive scenes live on a removable layer, including their optional fill.
+const pullScenes = [
+  ["Радужный захват", 9, 0, 37, 21, 31],
+  ["Световая штора", 9, 0, 45, 28, 33],
+  ["Струна в темноте", 9, 0, 48, 34, 32],
+  ["Бирюзовый след", 9, 0, 55, 24, 32, ["#00ebff", "#1c55ff", "#ee29ff"]],
+  ["Фуксия и неон", 9, 0, 40, 30, 32, ["#ec00ff", "#ff2851", "#4b00ff"]],
+  ["Два ядра", 50, 0, 57, 14],
+  ["Синяя лагуна", 51, 0, 51, 24, 0, ["#0823ff", "#007bff", "#00fffb"]],
+  ["Бегущая радуга", 52, 0, 61, 20, 0, ["#00eaea", "#ff00ea", "#3524ff"]],
+  ["Радужный прибой", 53, 12, 59, 38],
+].map(([name, fx, angle, speed, size, react = 0, colors]) => ({
+  name,
+  fx,
+  angle,
+  speed,
+  size,
+  react,
+  colors: colors ?? fullRGB,
+  only: !!react && !colors,
+  reel: true,
+  pull: true,
+}));
+const firstReel = [
   ["Синий всплеск", 9, 0, 45, 46, 22, ["#002aff", "#00cfff", "#002aff"]],
   ["Розовая дымка", 9, 0, 52, 55, 22, ["#ea00b0", "#ff28fe", "#8c00ff"]],
   ["Вспышка фуксии", 9, 0, 36, 45, 23, ["#ff00dc", "#fa22ff", "#9200ff"]],
@@ -6421,6 +6553,8 @@ const reel = [
   colors,
   reel: true,
 }));
+
+const reel = [...pullScenes, ...firstReel];
 
 function artPixels(board, rows) {
   const pixels = new Map();
@@ -6485,6 +6619,17 @@ function recipe(board, item) {
     }
     const { angle, speed, size, react } = item;
     const s = { ...base, angle, speed, size, react };
+    if (item.pull)
+      return {
+        ...s,
+        ...(s.fx === 52
+          ? { center: [8, board.keys.find((k) => k.code === "KeyG").y + 0.5] }
+          : {}),
+        only: item.only,
+        level: 100,
+        part: "ink",
+        blend: item.only ? "screen" : "normal",
+      };
     if (item.reel)
       return { ...s, only: !!react, level: 100, part: edge ? "edge" : "back" };
     if (edge) return { ...s, fx: item.rim, angle: 0, level: 66, part: "edge" };
@@ -7547,8 +7692,10 @@ function livePointer(e) {
   return false;
 }
 function reactChange(s, react) {
-  if (s.fx === 10 || s.fx === 11) return { fx: 9, react, only: !!react };
-  return react ? { react } : { react, only: false };
+  const change = react ? { react } : { react, only: false };
+  if (react === 32 && s.react !== react) change.angle = 0;
+  if (s.fx === 10 || s.fx === 11) return { ...change, fx: 9, only: !!react };
+  return change;
 }
 function endPreview() {
   clearTimeout(previewTimer);
@@ -7585,6 +7732,7 @@ function tryMode(b, id, isReaction) {
         mask: mask.length === all.length ? null : mask,
         start: clock,
         example: isReaction || id === 10 || id === 11,
+        hold: isReaction && id >= 31,
       };
       $("tryName").textContent =
         "Проба · " + (isReaction ? reactions[id] : fxName(id));
@@ -7623,6 +7771,10 @@ function syncLive() {
   $("decay").value = s.decay ?? 100;
   $("decayVal").value = (s.decay ?? 100) + "%";
   $("trigger").value = s.trigger || "press";
+  $("demo").title =
+    s.react >= 31
+      ? "Зажмите клавиши в окне редактора для непрерывного движения"
+      : "Проверить отклик";
   $("centerReset").hidden = !s.center;
   $("origin").textContent = s.center ? "◎ Свой центр" : "◎ Центр";
   const reaction = [10, 11].includes(s.fx) ? s.fx - 9 : s.react;
@@ -8110,10 +8262,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v6.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v7.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v6 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v6."));
+  if (v6 !== null) return v6;
   const v5 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v5."));
   if (v5 !== null) return v5;
   const v4 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v4."));
@@ -8136,7 +8290,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v[23456]\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[234567]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -8534,14 +8688,27 @@ function setupCase() {
   });
 }
 
+function collectionLayer(item) {
+  const settings = recipe(board, item);
+  const layer = emptyLayer(all.length, item.name);
+  for (const i of selected)
+    layer.pixels[i] = {
+      ...settings[i],
+      blend: settings[i].only ? "screen" : "normal",
+    };
+  return layer;
+}
+
 function setupCatalog() {
   const categories = [
-    ["Из ролика", reel],
+    ["Захват RGB", pullScenes],
+    ["Из ролика", firstReel],
     ["Сцены", scenes],
     ["Рисунки", pictures],
     ["Маршруты", trails],
   ];
   const stock = categories.flatMap((c) => c[1]);
+  const starIndex = categories.length;
   categories.push(["★", []], ["Недавние", []]);
   let category = 0;
   function show(on) {
@@ -8554,8 +8721,8 @@ function setupCatalog() {
     endPreview();
     const favorites = readNames("stars");
     for (const [idx, names] of [
-      [4, favorites],
-      [5, readNames("history")],
+      [starIndex, favorites],
+      [starIndex + 1, readNames("history")],
     ]) {
       const list = names
         .map((n) => stock.find((item) => item.name === n))
@@ -8610,27 +8777,58 @@ function setupCatalog() {
       add(
         btn,
         "small",
-        item.reel && item.react ? "При нажатии" : fxName(item.fx),
+        item.pull && item.react
+          ? reactions[item.react]
+          : item.reel && item.react
+            ? "При нажатии"
+            : fxName(item.fx),
       );
+      if (item.reel)
+        btn.title = "Alt + клик — на новый слой в пределах выделения";
       btn.classList.toggle("active", profile().piece === item.name);
       btn.onpointerenter = (e) => {
         if (e.pointerType === "touch" || testing || paused) return;
         endPreview();
-        const origin = board.keys.find((k) => k.code === "KeyG").ids[0];
+        const layer = item.reel && wantsLayer(e) ? collectionLayer(item) : null;
+        const origin =
+          layer && selected.size !== all.length
+            ? selected.values().next().value
+            : board.keys.find((k) => k.code === "KeyG").ids[0];
         preview = {
-          cfg: recipe(board, item).map(prepare),
+          cfg: layer
+            ? layer.pixels.map(
+                (s, i) => s && { ...prepare(s), under: compiled[i] },
+              )
+            : recipe(board, item).map(prepare),
           origin,
           ...board.lamps[origin],
           start: clock,
           example: !!item.react,
+          hold: item.pull && !!item.react,
         };
       };
       btn.onpointerleave = endPreview;
-      btn.onclick = () => {
+      btn.onclick = (event) => {
         show(false);
+        if (item.reel && wantsLayer(event)) {
+          if (profile().stack.length >= limitLayers)
+            return notifyUser(
+              "Уже 8 слоёв. Удалите один, чтобы добавить новый.",
+            );
+          if (testing) $("cal").click();
+          const layer = collectionLayer(item);
+          checkpoint();
+          rememberPreset(item.name);
+          profile().stack.push(layer);
+          activate(profile().stack.length - 1);
+          tab(!!item.react);
+          if (item.react) $("demo").click();
+          return;
+        }
         $("preset").value = item.name;
         $("preset").dispatchEvent(new Event("change"));
-        if (item.reel && item.react) notifyUser("Нажмите клавишу для вспышки");
+        if (item.reel && !item.pull && item.react)
+          notifyUser("Нажмите клавишу для вспышки");
       };
     }
   }
@@ -8860,7 +9058,7 @@ function layerStyle(s, id, reaction) {
     ...defaults,
     colors: s.colors.some((c) => c !== "#000000") ? s.colors : defaults.colors,
     speed: s.speed || defaults.speed,
-    angle: s.angle,
+    angle: reaction && id === 32 ? 0 : s.angle,
     size: s.size,
     level: s.level || 90,
     ...(reaction
@@ -8924,7 +9122,15 @@ function effectTile(b, id, name, reaction) {
   const ctx = canvas.getContext("2d");
   function render(t) {
     ctx.clearRect(0, 0, 156, 52);
-    const hits = [{ time: 0, up: 0.22, x: 8, y: 2.5, ids: [38, 39] }];
+    const hits = [
+      {
+        time: 0,
+        up: reaction && id >= 31 ? 0.92 : 0.22,
+        x: 8,
+        y: 2.5,
+        ids: [38, 39],
+      },
+    ];
     for (let x = 0; x < 26; x++) {
       let rgb = [0, 0, 0];
       for (let y = 0; y < 3; y++) {
@@ -8990,7 +9196,7 @@ function catalogShape(btn, item) {
       c.fill();
     }
   }
-  draw(item.react && item.reel ? 0.15 : 0.76);
+  draw(item.react && item.reel ? (item.pull ? 0.22 : 0.15) : 0.76);
   btn.addEventListener("pointerenter", () => {
     const start = performance.now();
     let last = -100;
@@ -9283,6 +9489,10 @@ function fxPalette(id) {
       ["#142088", "#00ffc5", "#be4aff"],
       ["#ffffff", "#ffd344", "#fb2456"],
       ["#020839", "#0358a7", "#51fff7"],
+      fullRGB,
+      ["#0823ff", "#007bff", "#00fffb"],
+      ["#00eaea", "#ff00ea", "#3524ff"],
+      fullRGB,
     ][id - 42] || fullRGB
   );
 }
@@ -10298,7 +10508,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 1.0 · последняя версия";
+        : "PRISM 1.1 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -10844,7 +11054,8 @@ function setupCanvas() {
     };
   }
   for (const [label, list] of [
-    ["Из ролика · RGB", reel],
+    ["Захват RGB", pullScenes],
+    ["Из ролика · RGB", firstReel],
     ["Маршруты", trails],
     ["Сцены", scenes],
     ["Рисунки", pictures],
@@ -10872,14 +11083,20 @@ function setupCanvas() {
     profile().disabled = profile().disabled.filter((z) => z !== "Клавиши");
     activeLayer().pixels = settings.map((s) => (s.part === "ink" ? s : null));
     profile().settings = settings.map((s) =>
-      s.part === "ink" ? { ...s, fx: 9, react: 0, level: 0, part: "back" } : s,
+      s.part === "ink"
+        ? { ...s, fx: 9, react: 0, only: false, level: 0, part: "back" }
+        : s,
     );
-    profile().background = true;
+    profile().background = !item.pull;
     profile().piece = item.name;
     tool = "select";
     const ink = all.filter((i) => activeLayer().pixels[i]);
     selected = new Set(ink.length ? ink : all);
     refresh();
+    if (item.pull) {
+      tab(!!item.react);
+      if (item.react) notifyUser("Зажмите одну или две клавиши и отпустите");
+    }
     e.target.value = "";
   };
 }
@@ -11255,8 +11472,7 @@ function setupEditor() {
   reactions.forEach((name, i) => $("react").add(new Option(name, i)));
   $("react").onchange = (e) => {
     const react = +e.target.value;
-    if ([10, 11].includes(config().fx)) edit({ fx: 9, react, only: !!react });
-    else edit(react ? { react } : { react, only: false });
+    edit(reactChange(config(), react));
   };
   $("only").onchange = (e) => {
     const only = e.target.checked;
@@ -11509,7 +11725,10 @@ function frame(now, timer = false) {
           y: preview.y,
           ids: [preview.origin],
           time: clock - ((clock - preview.start) % 2),
-          up: clock - ((clock - preview.start) % 2) + 0.32,
+          up:
+            clock -
+            ((clock - preview.start) % 2) +
+            (preview.hold ? 1.08 : 0.32),
         },
       ]
     : hits;

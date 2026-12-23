@@ -140,10 +140,10 @@ assert(
   ),
 );
 console.log(
-  "Layout, 4650 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 5508 effect combinations, RGB reports, Hive and device filters OK",
 );
 
-assert.equal(reactions.length, 31);
+assert.equal(reactions.length, 34);
 assert.deepEqual(
   composite([20, 40, 60], [60, 80, 100], "normal", 50),
   [40, 60, 80],
@@ -169,7 +169,7 @@ for (let react = 1; react < reactions.length; react++) {
     reactions[react],
   );
 }
-console.log("30 reactive modes and 3 blend modes OK");
+console.log("33 reactive modes and 3 blend modes OK");
 const stroke = { ...key, time: 0, ids: [20], up: null };
 for (const trigger of ["press", "hold", "release"]) {
   const s = prepare({ ...defaults, fx: 9, react: 2, trigger, only: true });
@@ -181,7 +181,7 @@ for (const trigger of ["press", "hold", "release"]) {
   assert(at(0.31));
 }
 console.log("Press, hold and release timing OK");
-assert.equal(reel.length, 11);
+assert.equal(reel.length, 20);
 for (const id of ["68", "79", "81"]) {
   const board = layout(id);
   const seen = new Set();
@@ -191,9 +191,9 @@ for (const id of ["68", "79", "81"]) {
     const draw = (time, events = []) =>
       cfg.flatMap((s, i) => color(s, board.lamps[i], i, time, events));
     const initial = draw(0),
-      event = [{ ...origin, ids: [20], time: 0 }];
+      event = [{ ...origin, ids: [20], time: 0, up: 0.5 }];
     const frame = draw(0.14, event);
-    if (item.react) {
+    if (item.react && item.only !== false) {
       assert(initial.every((v) => v === 0));
       assert(draw(3, event).every((v) => v === 0));
     }
@@ -206,7 +206,7 @@ for (const id of ["68", "79", "81"]) {
     assert(color(cfg, board.lamps[0], 0, 0, []).every((v) => v === 0));
   }
 }
-console.log("Reel: 33 unique-per-layout motion/press tests and true black OK");
+console.log("Reel: 60 unique-per-layout motion/press tests and true black OK");
 assert.deepEqual(
   composite([20, 60, 200], [90, 30, 55], "difference", 100),
   [70, 30, 145],
@@ -220,3 +220,42 @@ assert.deepEqual(
   [20, 0, 100],
 );
 console.log("Lighten, multiply and difference OK");
+
+for (const model of ["68", "79", "81"]) {
+  const b = layout(model);
+  const event = (code, time = 0) => {
+    const ids = b.keys.find((q) => q.code === code).ids;
+    return { ...b.lamps[ids[0]], time, ids, up: null };
+  };
+  const left = event("KeyA"),
+    right = event("KeyL", 0.12);
+  for (const react of [31, 32, 33]) {
+    const s = prepare({ ...defaults, fx: 9, react, only: true, angle: 0 });
+    const at = (lamp, seconds, h = [left], cfg = s) =>
+      color(cfg, lamp, lamp.ids[0], seconds, h);
+    const lit = (c) => c.some(Boolean);
+    assert(!lit(at(right, 0.03)));
+    assert(lit(at(right, 8)));
+    assert.notDeepEqual(at(left, 1), at(left, 1.3));
+    assert.deepEqual(at(left, 1, [left, right]), at(left, 1));
+    assert.deepEqual(at(right, 1, [left, right]), at(right, 1, [right]));
+    assert(!lit(at(right, 1.39, [{ ...left, up: 1 }])));
+    assert(lit(at(left, 1.39, [{ ...left, up: 1 }])));
+    assert(!lit(at(left, 2, [{ ...left, up: 1 }])));
+    const hold = { ...s, trigger: "hold" };
+    assert(!lit(at(left, 0.4, [{ ...left, up: 0.1 }], hold)));
+    assert(lit(at(left, 5, [left], hold)));
+    const release = { ...s, trigger: "release" };
+    assert(!lit(at(left, 1, [left], release)));
+    assert(lit(at(left, 1.1, [{ ...left, up: 1 }], release)));
+    if (react === 32) {
+      const row = event("KeyQ");
+      assert(!lit(at(row, 1)));
+      const fill = { ...s, only: false };
+      assert.deepEqual(at(row, 1, [left], fill), at(row, 1, [], fill));
+    }
+  }
+}
+console.log(
+  "RGB pull: propagation, independent held keys, retraction, triggers and isolated rows OK",
+);

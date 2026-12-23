@@ -148,7 +148,7 @@ function layerStyle(s, id, reaction) {
     ...defaults,
     colors: s.colors.some((c) => c !== "#000000") ? s.colors : defaults.colors,
     speed: s.speed || defaults.speed,
-    angle: s.angle,
+    angle: reaction && id === 32 ? 0 : s.angle,
     size: s.size,
     level: s.level || 90,
     ...(reaction
@@ -212,7 +212,15 @@ function effectTile(b, id, name, reaction) {
   const ctx = canvas.getContext("2d");
   function render(t) {
     ctx.clearRect(0, 0, 156, 52);
-    const hits = [{ time: 0, up: 0.22, x: 8, y: 2.5, ids: [38, 39] }];
+    const hits = [
+      {
+        time: 0,
+        up: reaction && id >= 31 ? 0.92 : 0.22,
+        x: 8,
+        y: 2.5,
+        ids: [38, 39],
+      },
+    ];
     for (let x = 0; x < 26; x++) {
       let rgb = [0, 0, 0];
       for (let y = 0; y < 3; y++) {
@@ -278,7 +286,7 @@ function catalogShape(btn, item) {
       c.fill();
     }
   }
-  draw(item.react && item.reel ? 0.15 : 0.76);
+  draw(item.react && item.reel ? (item.pull ? 0.22 : 0.15) : 0.76);
   btn.addEventListener("pointerenter", () => {
     const start = performance.now();
     let last = -100;

@@ -136,13 +136,47 @@ const assert = require("node:assert/strict");
     await click("clipStop");
     await click("catalogOpen");
     await p.locator("#choices .star").first().click();
-    await p.locator("#categories button").nth(4).click();
+    await p.locator("#categories button").nth(5).click();
     assert.equal(await p.locator("#choices button").count(), 1);
     await p.click("#choices button");
     await click("catalogOpen");
     await p.locator("#categories button").last().click();
     assert.equal(await p.locator("#choices button").count(), 1);
     await click("catalogClose");
+    assert(
+      await p.evaluate(
+        () => !profile().background && config().react === 31 && config().only,
+      ),
+    );
+    await p.keyboard.down("g");
+    await p.keyboard.down("j");
+    await p.waitForFunction(
+      () => pressed.size === 2 && leds.every((el) => el.rgb !== "rgb(0,0,0)"),
+    );
+    await p.keyboard.up("j");
+    await p.keyboard.up("g");
+    await p.waitForFunction(() => leds.every((el) => el.rgb === "rgb(0,0,0)"));
+    await p.getByText("WASD", { exact: true }).click();
+    await click("catalogOpen");
+    await p
+      .locator("#choices button")
+      .first()
+      .click({ modifiers: ["Alt"] });
+    assert(
+      await p.evaluate(
+        () =>
+          profile().stack.length === 2 &&
+          activeLayer().pixels.filter(Boolean).length === 4,
+      ),
+    );
+    await click("undo");
+    assert(
+      await p.evaluate(
+        () =>
+          profile().stack.length === 1 &&
+          validate(structuredClone(profile())).piece === "Радужный захват",
+      ),
+    );
     await click("studioOpen");
     await p.click('#themes [data-theme="ivory"]');
     await p.fill("#gameName", "game.exe");

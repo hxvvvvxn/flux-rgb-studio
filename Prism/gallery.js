@@ -195,7 +195,31 @@ const scenes = [
 }));
 
 const fullRGB = ["#ff0000", "#00ff00", "#0000ff"];
-const reel = [
+// The second collection is also listed in the global preset search.
+// Reactive scenes live on a removable layer, including their optional fill.
+const pullScenes = [
+  ["Радужный захват", 9, 0, 37, 21, 31],
+  ["Световая штора", 9, 0, 45, 28, 33],
+  ["Струна в темноте", 9, 0, 48, 34, 32],
+  ["Бирюзовый след", 9, 0, 55, 24, 32, ["#00ebff", "#1c55ff", "#ee29ff"]],
+  ["Фуксия и неон", 9, 0, 40, 30, 32, ["#ec00ff", "#ff2851", "#4b00ff"]],
+  ["Два ядра", 50, 0, 57, 14],
+  ["Синяя лагуна", 51, 0, 51, 24, 0, ["#0823ff", "#007bff", "#00fffb"]],
+  ["Бегущая радуга", 52, 0, 61, 20, 0, ["#00eaea", "#ff00ea", "#3524ff"]],
+  ["Радужный прибой", 53, 12, 59, 38],
+].map(([name, fx, angle, speed, size, react = 0, colors]) => ({
+  name,
+  fx,
+  angle,
+  speed,
+  size,
+  react,
+  colors: colors ?? fullRGB,
+  only: !!react && !colors,
+  reel: true,
+  pull: true,
+}));
+const firstReel = [
   ["Синий всплеск", 9, 0, 45, 46, 22, ["#002aff", "#00cfff", "#002aff"]],
   ["Розовая дымка", 9, 0, 52, 55, 22, ["#ea00b0", "#ff28fe", "#8c00ff"]],
   ["Вспышка фуксии", 9, 0, 36, 45, 23, ["#ff00dc", "#fa22ff", "#9200ff"]],
@@ -217,6 +241,8 @@ const reel = [
   colors,
   reel: true,
 }));
+
+const reel = [...pullScenes, ...firstReel];
 
 function artPixels(board, rows) {
   const pixels = new Map();
@@ -281,6 +307,17 @@ function recipe(board, item) {
     }
     const { angle, speed, size, react } = item;
     const s = { ...base, angle, speed, size, react };
+    if (item.pull)
+      return {
+        ...s,
+        ...(s.fx === 52
+          ? { center: [8, board.keys.find((k) => k.code === "KeyG").y + 0.5] }
+          : {}),
+        only: item.only,
+        level: 100,
+        part: "ink",
+        blend: item.only ? "screen" : "normal",
+      };
     if (item.reel)
       return { ...s, only: !!react, level: 100, part: edge ? "edge" : "back" };
     if (edge) return { ...s, fx: item.rim, angle: 0, level: 66, part: "edge" };

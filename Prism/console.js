@@ -251,14 +251,27 @@ function setupCase() {
   });
 }
 
+function collectionLayer(item) {
+  const settings = recipe(board, item);
+  const layer = emptyLayer(all.length, item.name);
+  for (const i of selected)
+    layer.pixels[i] = {
+      ...settings[i],
+      blend: settings[i].only ? "screen" : "normal",
+    };
+  return layer;
+}
+
 function setupCatalog() {
   const categories = [
-    ["Из ролика", reel],
+    ["Захват RGB", pullScenes],
+    ["Из ролика", firstReel],
     ["Сцены", scenes],
     ["Рисунки", pictures],
     ["Маршруты", trails],
   ];
   const stock = categories.flatMap((c) => c[1]);
+  const starIndex = categories.length;
   categories.push(["★", []], ["Недавние", []]);
   let category = 0;
   function show(on) {
@@ -271,8 +284,8 @@ function setupCatalog() {
     endPreview();
     const favorites = readNames("stars");
     for (const [idx, names] of [
-      [4, favorites],
-      [5, readNames("history")],
+      [starIndex, favorites],
+      [starIndex + 1, readNames("history")],
     ]) {
       const list = names
         .map((n) => stock.find((item) => item.name === n))
@@ -327,27 +340,58 @@ function setupCatalog() {
       add(
         btn,
         "small",
-        item.reel && item.react ? "При нажатии" : fxName(item.fx),
+        item.pull && item.react
+          ? reactions[item.react]
+          : item.reel && item.react
+            ? "При нажатии"
+            : fxName(item.fx),
       );
+      if (item.reel)
+        btn.title = "Alt + клик — на новый слой в пределах выделения";
       btn.classList.toggle("active", profile().piece === item.name);
       btn.onpointerenter = (e) => {
         if (e.pointerType === "touch" || testing || paused) return;
         endPreview();
-        const origin = board.keys.find((k) => k.code === "KeyG").ids[0];
+        const layer = item.reel && wantsLayer(e) ? collectionLayer(item) : null;
+        const origin =
+          layer && selected.size !== all.length
+            ? selected.values().next().value
+            : board.keys.find((k) => k.code === "KeyG").ids[0];
         preview = {
-          cfg: recipe(board, item).map(prepare),
+          cfg: layer
+            ? layer.pixels.map(
+                (s, i) => s && { ...prepare(s), under: compiled[i] },
+              )
+            : recipe(board, item).map(prepare),
           origin,
           ...board.lamps[origin],
           start: clock,
           example: !!item.react,
+          hold: item.pull && !!item.react,
         };
       };
       btn.onpointerleave = endPreview;
-      btn.onclick = () => {
+      btn.onclick = (event) => {
         show(false);
+        if (item.reel && wantsLayer(event)) {
+          if (profile().stack.length >= limitLayers)
+            return notifyUser(
+              "Уже 8 слоёв. Удалите один, чтобы добавить новый.",
+            );
+          if (testing) $("cal").click();
+          const layer = collectionLayer(item);
+          checkpoint();
+          rememberPreset(item.name);
+          profile().stack.push(layer);
+          activate(profile().stack.length - 1);
+          tab(!!item.react);
+          if (item.react) $("demo").click();
+          return;
+        }
         $("preset").value = item.name;
         $("preset").dispatchEvent(new Event("change"));
-        if (item.reel && item.react) notifyUser("Нажмите клавишу для вспышки");
+        if (item.reel && !item.pull && item.react)
+          notifyUser("Нажмите клавишу для вспышки");
       };
     }
   }
