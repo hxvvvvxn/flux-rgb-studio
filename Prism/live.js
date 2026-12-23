@@ -220,7 +220,7 @@ function tryMode(b, id, isReaction) {
           ? previewLayer(id, isReaction, i)
           : brushTools.includes(tool)
             ? prepare({ ...s, ...change })
-            : composeAt(i, { ...s, ...change }, tool === "base");
+            : composeAt(i, applyEdit(i, change), tool === "base");
       }
       const origin =
         mask.length === all.length

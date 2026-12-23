@@ -67,6 +67,10 @@ const reelEffects = [
   "Жидкий RGB",
   "Гроза",
   "Кибердождь",
+  "Жидкий металл",
+  "Полярный свет",
+  "Сверхновая",
+  "Глубина",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -107,6 +111,9 @@ const reactions = [
   "Гравитация",
   "Ударная волна",
   "Тепловая карта",
+  "Цепная молния",
+  "Чернила",
+  "Призрачный след",
 ];
 const defaults = {
   fx: 0,
@@ -282,6 +289,57 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 46: {
+      // Distort a narrow reflection with two moving waves.
+      const surface =
+        Math.sin(8 * u + 2 * t + Math.cos(10 * v - 4 * t)) +
+        0.55 * Math.cos(21 * v + 7 * u + 3 * t);
+      const n = 0.5 + 0.5 * Math.sin(surface * 2.7 + t);
+      rgb = mix(
+        mix(s.rgb[0], s.rgb[1], n ** 2),
+        s.rgb[2],
+        Math.exp(-((n - 0.84) ** 2) * 420),
+      );
+      break;
+    }
+    case 47: {
+      const wind =
+        0.11 * Math.sin(9 * u + t * 2) + 0.06 * Math.sin(16 * u - t * 4);
+      const z = v - wind;
+      g = clamp(
+        Math.exp(-Math.abs(z) * 7) * (0.68 + 0.32 * wave(u * 14 + t)) +
+          0.48 * Math.exp(-Math.abs(z + 0.19) * 16),
+      );
+      f = 0.18 + u * 0.36 + z * 0.68 - t * 0.12;
+      break;
+    }
+    case 48: {
+      const phase = frac(t * 0.76),
+        r = dist * k,
+        a = Math.atan2(v, u);
+      const flash = Math.exp(-r * 13 - phase * 8);
+      const ring = Math.exp(-((r - 1.09 * phase) ** 2) * 210);
+      const rays =
+        wave(2 * a + 0.13 * Math.sin(8 * a) + t) *
+        Math.exp(-Math.abs(r - phase * 0.7) * 9);
+      g = clamp(flash + ring + 0.68 * rays) * clamp((1 - phase) * 2.1);
+      f = 0.67 * phase + r * 0.28;
+      break;
+    }
+    case 49: {
+      const swell =
+        Math.sin(u * 11 + v * 5 + t * 4) + Math.cos(v * 17 - u * 7 - t * 3);
+      const caustic = Math.abs(
+        Math.sin(v * 18 + t * 2 + 0.72 * swell) + Math.cos(12 * u - t * 3),
+      );
+      rgb = mix(
+        mix(s.rgb[0], s.rgb[1], clamp(0.34 - v + 0.13 * swell)),
+        s.rgb[2],
+        0.83 * Math.exp(-caustic * 6),
+      );
+      g = clamp(0.75 - v * 0.9);
+      break;
+    }
     case 42: {
       const r = dist * k,
         a = Math.atan2(v, u) / Math.PI;
@@ -594,7 +652,8 @@ function color(s, l, id, seconds, hits) {
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
   if (mode)
-    for (const h of hits) {
+    for (let index = 0; index < hits.length; index++) {
+      const h = hits[index];
       const start = s.trigger === "release" ? h.up : h.time;
       if (start == null || seconds < start) continue;
       const factor = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
@@ -763,6 +822,42 @@ function color(s, l, id, seconds, hits) {
         heat += Math.exp(-age * 0.6);
         a = clamp(heat);
         tint = mix([30, 140, 255], [255, 50, 12], clamp((heat - 0.75) / 2.25));
+      }
+      if (mode === 28) {
+        const prev = hits[index - 1];
+        a = Math.exp(-d * d * 3 - age * 5);
+        if (prev && h.time - prev.time <= 1.2) {
+          const vx = prev.x - h.x,
+            vy = prev.y - h.y;
+          const along = clamp((vx * dx + vy * dy) / (vx * vx + vy * vy || 1));
+          const jitter =
+            0.48 *
+            Math.sin(along * 19 + Math.floor(age * 18)) *
+            Math.sin(Math.PI * along);
+          const delta = Math.hypot(dx - along * vx, dy - along * vy + jitter);
+          a = Math.max(
+            a,
+            Math.exp(-delta * delta * 3.4 - age * 3.4) *
+              clamp(age * 28 + along * 6 - 4.8),
+          );
+        }
+        tint = mix([255, 255, 255], s.rgb[1], clamp(age * 2.4));
+      }
+      if (mode === 29) {
+        const radius =
+          (0.25 + age * 4.5) *
+          (1 + 0.24 * Math.cos(5 * angle + age) + 0.14 * Math.sin(9 * angle));
+        a = clamp(1.3 - d / (radius + 0.1)) * clamp(1.3 - age * 0.88);
+        tint = palette(s.rgb, d * k * 0.6 + age * 0.16);
+      }
+      if (mode === 30) {
+        const drift = age * (1.6 + s.size * 0.024) * (s.reverse ? -1 : 1);
+        const delta = Math.hypot(dx - drift * s.cos, dy - drift * s.sin);
+        a = clamp(
+          Math.exp(-delta * delta * 2 - age * 1.6) +
+            0.55 * Math.exp(-d * 3 - age * 2.5),
+        );
+        tint = mix(s.rgb[0], s.rgb[2], clamp(age));
       }
       if (a > 0.005) {
         const fallback =

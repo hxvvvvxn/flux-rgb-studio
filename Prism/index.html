@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 0.9</title>
+    <title>PRISM Studio · 1.0</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="desktop.css" />
     <link rel="stylesheet" href="pro.css" />
+    <link rel="stylesheet" href="finish.css" />
   </head>
   <body>
     <header>
@@ -25,7 +26,7 @@
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">RGB STUDIO</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 1.0</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -322,7 +323,19 @@
               >
                 Чёрный</button
               ><button id="muteSelection"></button>
-              <button id="fill">Залить</button>
+              <button
+                id="ramp"
+                aria-label="Градиент выделения"
+                title="Залить выделение градиентом из трёх цветов"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 4v16M7 4v16M12 4v16M18 4v16M22 4v16"
+                    stroke-width="2"
+                  />
+                  <path d="M5 4v16M9 4v16" stroke-width="2" />
+                </svg></button
+              ><button id="fill">Залить</button>
               <div class="line" id="clipboard">
                 <button
                   id="copyKeys"
@@ -380,8 +393,8 @@
                 </button>
 
                 <button class="active" id="motionTab">
-                  Эффекты <small>40</small></button
-                ><button id="reactionTab">Отклик <small>27</small></button
+                  Эффекты <small>44</small></button
+                ><button id="reactionTab">Отклик <small>30</small></button
                 ><button id="timeOpen">Таймлайн</button>
               </div>
               <div class="push"></div>
@@ -599,7 +612,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 0.9</small>
+        ><small>PRISM · 1.0</small>
       </div>
     </main>
     <dialog id="naming">
@@ -677,6 +690,12 @@
         <div class="push"></div>
         <button id="undoPath">↶ Назад</button
         ><button id="clearPath">Очистить</button>
+      </div>
+      <div class="line" id="routeEdit">
+        <button id="flipRoute">Развернуть</button
+        ><button id="shiftRoute">Сместить старт</button
+        ><button id="reflectRoute">Отразить</button
+        ><label><input id="showOrder" type="checkbox" /> Порядок LED</label>
       </div>
       <div class="canvas" id="pathCanvas"></div>
       <div id="routeModes"></div>
@@ -799,8 +818,38 @@
         ><input type="checkbox" id="syncCase" />Включать зоны корпуса в
         синхронизацию и таймлайн</label
       >
+      <details id="duet">
+        <summary>Вторая клавиатура</summary>
+        <div class="line">
+          <select id="targetModel" aria-label="Вторая модель"></select
+          ><button id="pair">Подключить</button>
+        </div>
+        <small id="pairState" role="status"
+          >Сначала подключите основную клавиатуру по USB.</small
+        >
+      </details>
+      <details id="nativeControls" hidden>
+        <summary>Windows и обновления</summary>
+        <label
+          ><input id="launchLogin" type="checkbox" />Запускать при входе в
+          Windows</label
+        >
+        <label
+          ><input id="autoUpdate" type="checkbox" />Проверять новые версии при
+          запуске</label
+        >
+        <div class="line">
+          <button id="checkUpdate">Проверить GitHub</button
+          ><button id="openUpdate" hidden>Скачать ZIP</button>
+        </div>
+        <small id="updateStatus" role="status">PRISM 1.0 · Windows x64</small>
+      </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
+        <label hidden id="pulseLabel"
+          ><input id="gamePulse" type="checkbox" />Фоновый отклик на активность
+          в привязанных играх</label
+        >
         <label
           ><input type="checkbox" id="autoGames" />Переключать профиль по имени
           активного EXE</label
@@ -829,6 +878,7 @@
     <script src="console.js"></script>
     <script src="desktop.js"></script>
     <script src="pro.js"></script>
+    <script src="finish.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

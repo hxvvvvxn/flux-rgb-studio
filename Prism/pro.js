@@ -49,6 +49,10 @@ function fxPalette(id) {
       ["#00ffe1", "#5328ff", "#ff4999"],
       ["#131542", "#817cff", "#e0ffff"],
       ["#05ffac", "#9242ff", "#eafffc"],
+      ["#0c1828", "#8eacc8", "#fff6de"],
+      ["#142088", "#00ffc5", "#be4aff"],
+      ["#ffffff", "#ffd344", "#fb2456"],
+      ["#020839", "#0358a7", "#51fff7"],
     ][id - 42] || fullRGB
   );
 }
@@ -697,6 +701,7 @@ function setupSources() {
       const row = add(root, "div", "", "line");
       add(row, "span", item.exe + " → " + item.name);
       add(row, "button", "Удалить").onclick = () => {
+        if (item.exe === gameNameActive) gameActivity("");
         list.splice(list.indexOf(item), 1);
         save();
         drawRules();
@@ -716,7 +721,10 @@ function setupSources() {
   $("autoGames").onchange = (e) => {
     auto = e.target.checked;
     save();
-    if (!auto) restoreOriginal();
+    if (!auto) {
+      gameActivity("");
+      restoreOriginal();
+    }
   };
   $("bindGame").onclick = () => {
     const exe = $("gameName").value.trim().toLowerCase();
@@ -747,12 +755,14 @@ function setupSources() {
     const layout = board,
       list = rules[key()] || [];
     if (!list.length) {
+      gameActivity("");
       restoreOriginal();
       return;
     }
     busy = true;
     try {
       const exe = (await pc.foreground()).toLowerCase();
+      if (!exe) gameActivity("");
       if (
         !auto ||
         layout !== board ||
@@ -769,6 +779,7 @@ function setupSources() {
           ? rule.index
           : profiles.findIndex((p) => p.name === rule.name)
         : -1;
+      gameActivity(i < 0 ? "" : exe);
       if (i < 0) {
         restoreOriginal();
         return;

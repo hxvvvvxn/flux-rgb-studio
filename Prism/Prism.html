@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 0.9</title>
+    <title>PRISM Studio · 1.0</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -3951,6 +3951,426 @@ body[data-finish="titanium"]
   border-color: #6b9dbb;
 }
 </style>
+    <style>/* Studio 1.0 — quiet rails and a separate, illuminated work surface. */
+body {
+  --paper: #1b1c1e;
+  --bed: #151618;
+  --stroke: #343638;
+  --ink: #eeece5;
+  --caption: #a9aaac;
+  --hot: #ff9a68;
+  --selected: #3b2b23;
+  --halo: 0.22;
+  --gold: var(--hot);
+  --muted: var(--caption);
+  --surface: var(--paper);
+  --line: var(--stroke);
+  --soft: color-mix(in srgb, var(--paper), var(--ink) 6%);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+body[data-finish="titanium"] {
+  --paper: #22292f;
+  --bed: #151d25;
+  --stroke: #394654;
+  --ink: #f3f6fa;
+  --caption: #b9c9d6;
+  --hot: #a1daf6;
+  --selected: #274257;
+}
+body[data-finish="ivory"] {
+  --paper: #faf8f2;
+  --bed: #e6e3da;
+  --ink: #332f2c;
+  --caption: #716b65;
+  --stroke: #dad6cc;
+  --hot: #ae4623;
+  --selected: #f9ddc9;
+  --halo: 0.12;
+}
+body[data-finish] header {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--stroke);
+}
+header .line > svg {
+  border-radius: 11px;
+  background: linear-gradient(125deg, #ffc887, #ff8151);
+  box-shadow:
+    inset 0 1px #ffecd7,
+    0 1px 3px #0003;
+}
+header .brand {
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+header .tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+body[data-finish] header button.primary,
+body[data-finish] .primary {
+  color: #20211e;
+  background: var(--hot);
+  box-shadow: inset 0 1px #ffffff42;
+  letter-spacing: 0.01em;
+  font-weight: 650;
+}
+body[data-finish="ivory"] .primary,
+body[data-finish="ivory"] header button.primary {
+  color: white;
+}
+body[data-finish] :is(#model, #profile, #find) {
+  background-color: var(--bed);
+  border-color: var(--stroke);
+  color: var(--ink);
+  border-radius: 9px;
+}
+body[data-finish] .work :is(aside, .panels) {
+  background: var(--paper);
+  border-color: var(--stroke);
+  color: var(--ink);
+}
+body[data-finish] .work .desk .stage {
+  background: var(--bed);
+}
+body[data-finish] .stage .top {
+  background: color-mix(in srgb, var(--paper), var(--bed) 40%);
+  border-color: var(--stroke);
+}
+body[data-finish] .stage .top #tools {
+  background: var(--bed);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  border-radius: 10px;
+}
+body[data-finish] .stage #tools button.active {
+  background: var(--soft);
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 1px 4px #0002;
+  color: var(--ink);
+}
+body[data-finish] #tools button.active svg {
+  color: var(--hot);
+}
+body[data-finish] .stage .bench {
+  background:
+    radial-gradient(
+      ellipse at 50% 46%,
+      color-mix(in srgb, var(--bed), var(--ink) 10%),
+      transparent 74%
+    ),
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--caption) 11%, transparent) 0.8px,
+        transparent 1px
+      )
+      center/18px 18px;
+  isolation: isolate;
+}
+#board {
+  border-radius: 1.75cqw;
+  border: 1px solid #969798;
+  background: linear-gradient(
+    150deg,
+    #838584,
+    #333639 32%,
+    #23252a 63%,
+    #606367
+  );
+  box-shadow:
+    inset 0 0.11cqw 0.13cqw #fff6,
+    inset 0 -0.16cqw 0.15cqw #121416,
+    0 0.33cqw #424348,
+    0 0.6cqw #202123,
+    0 0.78cqw #101114,
+    0 1.5cqw 2cqw #0009;
+}
+#board .key {
+  background: #121315;
+  box-shadow: 0 0.17cqw 0.14cqw #000b;
+}
+#board .key .led:not(.off) {
+  box-shadow: 0 0 0.6cqw color-mix(in srgb, var(--rgb) 42%, transparent);
+}
+#board.solid .key .led:not(.off):before {
+  background: linear-gradient(167deg, #ffffff06, #090e2759 65%, #07091c85);
+  box-shadow:
+    inset 0 0.11cqw 0.14cqw #ffffff4d,
+    inset 0 -0.14cqw 0.11cqw #0002,
+    0 0.22cqw 0.1cqw #090b18aa;
+}
+#board:not(.solid) .key .led:not(.off):before {
+  background: linear-gradient(152deg, #36383cf2, #1a1b20f8);
+  box-shadow:
+    inset 0 0.09cqw 0.13cqw #fff3,
+    inset 0 -0.13cqw 0.14cqw #0003;
+}
+body[data-finish="ivory"] #board {
+  background: linear-gradient(135deg, #fffdfa, #bdb7aa 50%, #eee9df);
+  border-color: #bdb9ac;
+  box-shadow:
+    0 0.32cqw #bdb8ae,
+    0 0.58cqw #938f86,
+    0 1.6cqw 2cqw #312a233b,
+    inset 0 0.15cqw white;
+}
+body[data-finish="ivory"] #board .key .led.off:before {
+  background: linear-gradient(160deg, #faf7ed, #dad7cf);
+  border-color: #fffdf9;
+}
+body[data-finish="ivory"] #board .key:not(:has(.led:not(.off))) span {
+  color: #584f49;
+  text-shadow: none;
+}
+body[data-finish="ivory"] #board .key .led.off {
+  background: #a9a59b;
+}
+body[data-finish] .desk .fx {
+  background: var(--paper);
+  border-top: 1px solid var(--stroke);
+}
+body[data-finish] :is(#effects, #reactGrid) button {
+  background: color-mix(in srgb, var(--paper), var(--ink) 4%);
+  border-color: color-mix(in srgb, var(--stroke), transparent 25%);
+  color: var(--ink);
+  border-radius: 9px;
+  min-width: 0;
+}
+body[data-finish] :is(#effects, #reactGrid) button:hover {
+  border-color: var(--caption);
+  background: var(--soft);
+}
+body[data-finish] :is(#effects, #reactGrid) button.active,
+body[data-finish] #stack .picked {
+  background: var(--selected);
+  color: var(--hot);
+  border-color: var(--hot);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hot) 10%, transparent);
+}
+body[data-finish] .fx:has(#catalog[hidden]) #fxTabs button.active,
+body[data-finish] #fxTabs #catalogOpen[aria-expanded="true"] {
+  background: none;
+  color: var(--ink);
+  border-bottom-color: var(--hot);
+}
+body[data-finish] :is(#quick, #stack) button:not(:hover):not(.active) {
+  background: transparent;
+  border-color: transparent;
+}
+body[data-finish]
+  :is(#quick button.active, #quick button:hover, .layerRow:hover) {
+  background: var(--soft);
+  color: var(--ink);
+}
+#quick button,
+.layerRow {
+  border-radius: 8px;
+}
+.layerName i {
+  border-radius: 5px;
+  box-shadow: inset 0 1px 1px #fff3;
+}
+.layerName span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-finish] .layerRow .layerName small {
+  color: var(--caption);
+}
+#board.isolated {
+  outline: 2px solid var(--hot);
+  outline-offset: 0.45cqw;
+}
+#ramp svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+}
+#ramp {
+  padding-inline: 4px;
+}
+#status.duo:before {
+  content: "×2 ";
+  color: var(--mint);
+  font-weight: 700;
+}
+#studioOpen.available:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hot);
+}
+#routeEdit {
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+#routeEdit label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#routeEdit button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+#pathCanvas.numbered .key:has(.led:not([data-order=""])) span {
+  opacity: 0;
+}
+#pathCanvas.numbered .key .led:not([data-order=""]):after {
+  content: attr(data-order);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: white;
+  text-shadow: 0 1px 3px black;
+  font: bold 1.4cqw system-ui;
+}
+#studioDialog {
+  max-height: 88dvh;
+  overflow: auto;
+  width: min(500px, 94vw);
+}
+#studioDialog > * {
+  flex-shrink: 0;
+}
+#studioDialog details {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+#studioDialog details summary {
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+#studioDialog details[open] > *:not(summary) {
+  margin-top: 12px;
+}
+#studioDialog details small {
+  display: block;
+}
+#targetModel {
+  min-width: 0;
+  flex: 1;
+}
+#themes button:before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 6px;
+  box-shadow: 0 0 0 1px #8887;
+  background: #262829;
+}
+#themes [data-theme="ivory"]:before {
+  background: #f6f1e4;
+}
+#themes [data-theme="titanium"]:before {
+  background: #8da4b8;
+}
+@media (min-width: 1240px) and (min-height: 700px) {
+  #effects {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+  }
+  #reactGrid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1440px) {
+  #ramp {
+    min-width: 20px;
+    padding: 3px;
+  }
+  #target {
+    display: none;
+  }
+  .stage .paintbar {
+    gap: 2px;
+  }
+  #effects button,
+  #reactGrid button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1190px) {
+  #studioOpen {
+    padding-inline: 5px;
+  }
+  #profile {
+    max-width: 122px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work button,
+  header button {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      box-shadow 0.15s;
+  }
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  dialog[open],
+  #casePanel:not([hidden]),
+  #catalog:not([hidden]),
+  #timeline:not([hidden]) {
+    animation: appear 0.17s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+.layerRow .padlock,
+.layerRow .eye {
+  width: 24px;
+  padding: 4px;
+  min-width: 24px;
+  justify-content: center;
+}
+.layerRow .padlock svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+.layerRow .padlock[aria-pressed="true"] {
+  color: var(--hot);
+}
+.layerRow:not(:hover) .padlock[aria-pressed="false"]:not(:focus-visible) {
+  opacity: 0.42;
+}
+.layerName span[data-group] {
+  display: grid;
+  text-align: left;
+  overflow: hidden;
+}
+.layerName span[data-group]:before {
+  content: attr(data-group);
+  color: var(--caption);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>
   </head>
   <body>
     <header>
@@ -3965,7 +4385,7 @@ body[data-finish="titanium"]
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">RGB STUDIO</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 1.0</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -4262,7 +4682,19 @@ body[data-finish="titanium"]
               >
                 Чёрный</button
               ><button id="muteSelection"></button>
-              <button id="fill">Залить</button>
+              <button
+                id="ramp"
+                aria-label="Градиент выделения"
+                title="Залить выделение градиентом из трёх цветов"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 4v16M7 4v16M12 4v16M18 4v16M22 4v16"
+                    stroke-width="2"
+                  />
+                  <path d="M5 4v16M9 4v16" stroke-width="2" />
+                </svg></button
+              ><button id="fill">Залить</button>
               <div class="line" id="clipboard">
                 <button
                   id="copyKeys"
@@ -4320,8 +4752,8 @@ body[data-finish="titanium"]
                 </button>
 
                 <button class="active" id="motionTab">
-                  Эффекты <small>40</small></button
-                ><button id="reactionTab">Отклик <small>27</small></button
+                  Эффекты <small>44</small></button
+                ><button id="reactionTab">Отклик <small>30</small></button
                 ><button id="timeOpen">Таймлайн</button>
               </div>
               <div class="push"></div>
@@ -4539,7 +4971,7 @@ body[data-finish="titanium"]
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 0.9</small>
+        ><small>PRISM · 1.0</small>
       </div>
     </main>
     <dialog id="naming">
@@ -4617,6 +5049,12 @@ body[data-finish="titanium"]
         <div class="push"></div>
         <button id="undoPath">↶ Назад</button
         ><button id="clearPath">Очистить</button>
+      </div>
+      <div class="line" id="routeEdit">
+        <button id="flipRoute">Развернуть</button
+        ><button id="shiftRoute">Сместить старт</button
+        ><button id="reflectRoute">Отразить</button
+        ><label><input id="showOrder" type="checkbox" /> Порядок LED</label>
       </div>
       <div class="canvas" id="pathCanvas"></div>
       <div id="routeModes"></div>
@@ -4739,8 +5177,38 @@ body[data-finish="titanium"]
         ><input type="checkbox" id="syncCase" />Включать зоны корпуса в
         синхронизацию и таймлайн</label
       >
+      <details id="duet">
+        <summary>Вторая клавиатура</summary>
+        <div class="line">
+          <select id="targetModel" aria-label="Вторая модель"></select
+          ><button id="pair">Подключить</button>
+        </div>
+        <small id="pairState" role="status"
+          >Сначала подключите основную клавиатуру по USB.</small
+        >
+      </details>
+      <details id="nativeControls" hidden>
+        <summary>Windows и обновления</summary>
+        <label
+          ><input id="launchLogin" type="checkbox" />Запускать при входе в
+          Windows</label
+        >
+        <label
+          ><input id="autoUpdate" type="checkbox" />Проверять новые версии при
+          запуске</label
+        >
+        <div class="line">
+          <button id="checkUpdate">Проверить GitHub</button
+          ><button id="openUpdate" hidden>Скачать ZIP</button>
+        </div>
+        <small id="updateStatus" role="status">PRISM 1.0 · Windows x64</small>
+      </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
+        <label hidden id="pulseLabel"
+          ><input id="gamePulse" type="checkbox" />Фоновый отклик на активность
+          в привязанных играх</label
+        >
         <label
           ><input type="checkbox" id="autoGames" />Переключать профиль по имени
           активного EXE</label
@@ -4829,6 +5297,10 @@ const reelEffects = [
   "Жидкий RGB",
   "Гроза",
   "Кибердождь",
+  "Жидкий металл",
+  "Полярный свет",
+  "Сверхновая",
+  "Глубина",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -4869,6 +5341,9 @@ const reactions = [
   "Гравитация",
   "Ударная волна",
   "Тепловая карта",
+  "Цепная молния",
+  "Чернила",
+  "Призрачный след",
 ];
 const defaults = {
   fx: 0,
@@ -5044,6 +5519,57 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 46: {
+      // Distort a narrow reflection with two moving waves.
+      const surface =
+        Math.sin(8 * u + 2 * t + Math.cos(10 * v - 4 * t)) +
+        0.55 * Math.cos(21 * v + 7 * u + 3 * t);
+      const n = 0.5 + 0.5 * Math.sin(surface * 2.7 + t);
+      rgb = mix(
+        mix(s.rgb[0], s.rgb[1], n ** 2),
+        s.rgb[2],
+        Math.exp(-((n - 0.84) ** 2) * 420),
+      );
+      break;
+    }
+    case 47: {
+      const wind =
+        0.11 * Math.sin(9 * u + t * 2) + 0.06 * Math.sin(16 * u - t * 4);
+      const z = v - wind;
+      g = clamp(
+        Math.exp(-Math.abs(z) * 7) * (0.68 + 0.32 * wave(u * 14 + t)) +
+          0.48 * Math.exp(-Math.abs(z + 0.19) * 16),
+      );
+      f = 0.18 + u * 0.36 + z * 0.68 - t * 0.12;
+      break;
+    }
+    case 48: {
+      const phase = frac(t * 0.76),
+        r = dist * k,
+        a = Math.atan2(v, u);
+      const flash = Math.exp(-r * 13 - phase * 8);
+      const ring = Math.exp(-((r - 1.09 * phase) ** 2) * 210);
+      const rays =
+        wave(2 * a + 0.13 * Math.sin(8 * a) + t) *
+        Math.exp(-Math.abs(r - phase * 0.7) * 9);
+      g = clamp(flash + ring + 0.68 * rays) * clamp((1 - phase) * 2.1);
+      f = 0.67 * phase + r * 0.28;
+      break;
+    }
+    case 49: {
+      const swell =
+        Math.sin(u * 11 + v * 5 + t * 4) + Math.cos(v * 17 - u * 7 - t * 3);
+      const caustic = Math.abs(
+        Math.sin(v * 18 + t * 2 + 0.72 * swell) + Math.cos(12 * u - t * 3),
+      );
+      rgb = mix(
+        mix(s.rgb[0], s.rgb[1], clamp(0.34 - v + 0.13 * swell)),
+        s.rgb[2],
+        0.83 * Math.exp(-caustic * 6),
+      );
+      g = clamp(0.75 - v * 0.9);
+      break;
+    }
     case 42: {
       const r = dist * k,
         a = Math.atan2(v, u) / Math.PI;
@@ -5356,7 +5882,8 @@ function color(s, l, id, seconds, hits) {
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
   if (mode)
-    for (const h of hits) {
+    for (let index = 0; index < hits.length; index++) {
+      const h = hits[index];
       const start = s.trigger === "release" ? h.up : h.time;
       if (start == null || seconds < start) continue;
       const factor = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
@@ -5525,6 +6052,42 @@ function color(s, l, id, seconds, hits) {
         heat += Math.exp(-age * 0.6);
         a = clamp(heat);
         tint = mix([30, 140, 255], [255, 50, 12], clamp((heat - 0.75) / 2.25));
+      }
+      if (mode === 28) {
+        const prev = hits[index - 1];
+        a = Math.exp(-d * d * 3 - age * 5);
+        if (prev && h.time - prev.time <= 1.2) {
+          const vx = prev.x - h.x,
+            vy = prev.y - h.y;
+          const along = clamp((vx * dx + vy * dy) / (vx * vx + vy * vy || 1));
+          const jitter =
+            0.48 *
+            Math.sin(along * 19 + Math.floor(age * 18)) *
+            Math.sin(Math.PI * along);
+          const delta = Math.hypot(dx - along * vx, dy - along * vy + jitter);
+          a = Math.max(
+            a,
+            Math.exp(-delta * delta * 3.4 - age * 3.4) *
+              clamp(age * 28 + along * 6 - 4.8),
+          );
+        }
+        tint = mix([255, 255, 255], s.rgb[1], clamp(age * 2.4));
+      }
+      if (mode === 29) {
+        const radius =
+          (0.25 + age * 4.5) *
+          (1 + 0.24 * Math.cos(5 * angle + age) + 0.14 * Math.sin(9 * angle));
+        a = clamp(1.3 - d / (radius + 0.1)) * clamp(1.3 - age * 0.88);
+        tint = palette(s.rgb, d * k * 0.6 + age * 0.16);
+      }
+      if (mode === 30) {
+        const drift = age * (1.6 + s.size * 0.024) * (s.reverse ? -1 : 1);
+        const delta = Math.hypot(dx - drift * s.cos, dy - drift * s.sin);
+        a = clamp(
+          Math.exp(-delta * delta * 2 - age * 1.6) +
+            0.55 * Math.exp(-d * 3 - age * 2.5),
+        );
+        tint = mix(s.rgb[0], s.rgb[2], clamp(age));
       }
       if (a > 0.005) {
         const fallback =
@@ -6097,6 +6660,7 @@ class RGBLink {
         d[4] !== 0 ||
         d[2] < 4 ||
         d[2] > 56 ||
+        8 + d[2] > d.length ||
         d[3] ||
         checksum(d.slice(8, 8 + d[2])) !== (d[6] | (d[7] << 8))
       )
@@ -6107,6 +6671,22 @@ class RGBLink {
         this.onError(new Error("Контроллер отклонил кадр · " + code));
     };
   }
+  async timed(action) {
+    let timer;
+    try {
+      return await Promise.race([
+        action,
+        new Promise((_, reject) => {
+          timer = setTimeout(
+            () => reject(Error("Нет ответа USB · переподключите клавиатуру")),
+            1000,
+          );
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async command(cmd, value) {
     let timer;
     const ack = new Promise((resolve) => {
@@ -6114,7 +6694,7 @@ class RGBLink {
       timer = setTimeout(() => resolve(null), 900);
     });
     try {
-      await this.device.sendReport(0, packet(cmd, [value]));
+      await this.timed(this.device.sendReport(0, packet(cmd, [value])));
       const code = await ack;
       if (code === null && this.model !== "68")
         throw Error("Нет подтверждения от Centauri80. Поток остановлен.");
@@ -6128,35 +6708,67 @@ class RGBLink {
     if (!compatible(this.device, this.model))
       throw Error("Неизвестная ревизия. Запись отключена.");
     await this.device.open();
+    if (this.closing) {
+      await this.device.close();
+      throw Error("Подключение отменено");
+    }
     this.device.addEventListener("inputreport", this.receive);
     this.claimed = true;
     await this.command(133, 1);
+    if (this.closing) return;
     await this.command(131, this.model === "68" || housing ? 7 : 1);
-    this.running = true;
+    this.running = !this.closing;
   }
   draw(frame) {
-    if (!this.running || this.pending) return;
+    if (!this.running) return;
+    // At most one frame on the wire and the newest pending state. Never queue stale frames.
+    if (this.pending) {
+      this.latest = frame;
+      return;
+    }
+    const now = performance.now();
+    if (
+      this.previous?.length === frame.length &&
+      now - this.sent < 500 &&
+      frame.every((c, i) => c.every((v, k) => v === this.previous[i][k]))
+    )
+      return;
     this.pending = this.write(frame)
+      .then(() => {
+        this.previous = frame;
+        this.sent = performance.now();
+      })
       .catch((e) => {
         if (this.running) this.onError(e);
       })
-      .finally(() => (this.pending = null));
+      .finally(() => {
+        this.pending = null;
+        const next = this.latest;
+        this.latest = null;
+        if (next) this.draw(next);
+      });
   }
   async write(frame) {
     for (const bytes of packets(frame)) {
       if (!this.running) return;
-      await this.device.sendReport(0, bytes);
+      await this.timed(this.device.sendReport(0, bytes));
     }
   }
-  async stop() {
+  stop() {
+    return (this.closing ??= this.release());
+  }
+  async release() {
     this.running = false;
+    this.latest = null;
+    this.awaiting?.finish(0);
     this.device.removeEventListener("inputreport", this.receive);
     await this.pending;
     if (!this.device.opened) return;
     try {
-      if (this.claimed) await this.device.sendReport(0, packet(133, [0]));
+      if (this.claimed)
+        await this.timed(this.device.sendReport(0, packet(133, [0])));
     } finally {
-      await this.device.close();
+      await this.timed(this.device.close());
     }
   }
 }
@@ -6297,7 +6909,11 @@ function composeAt(i, override = null, onBase = false) {
 }
 function renderPixel(cfg, i, events = hits) {
   if (!cfg) return [0, 0, 0];
-  const rgb = color(cfg, board.lamps[i], i, clock, events);
+  // Prepared settings are replaced on edit. Flat swatches can reuse their idle RGB.
+  const flat = cfg.fx === 9 && (!events.length || !cfg.react);
+  const rgb = flat
+    ? (cfg.idle ??= color(cfg, board.lamps[i], i, clock, []))
+    : color(cfg, board.lamps[i], i, clock, events);
   return cfg.under || (cfg.opacity ?? 100) < 100
     ? composite(
         renderPixel(cfg.under, i, events),
@@ -6452,19 +7068,33 @@ function renderRail() {
           ) +
           ")"
         : "#272932";
-      add(
+      const name = add(
         b,
         "span",
         (layer === solo() ? "S · " : "") +
-          (layer.locked ? "◇ " : "") +
           (layer.mask ? "◩ " : "") +
           layer.name,
       );
+      if (layer.group) name.dataset.group = layer.group;
       b.title = [layer.group, layer.name, layer.locked ? "Заблокирован" : ""]
         .filter(Boolean)
         .join(" · ");
       add(b, "small", layer.pixels.filter(Boolean).length);
       b.onclick = () => activate(i);
+      const lock = add(r, "button", "", "padlock");
+      lock.innerHTML =
+        '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="' +
+        (layer.locked ? "M8 10V7a4 4 0 0 1 8 0v3" : "M8 10V7a4 4 0 0 1 8 0") +
+        '"/></svg>';
+      lock.title =
+        (layer.locked ? "Разблокировать " : "Заблокировать ") + layer.name;
+      lock.setAttribute("aria-label", lock.title);
+      lock.setAttribute("aria-pressed", !!layer.locked);
+      lock.onclick = () => {
+        checkpoint();
+        layer.locked = !layer.locked;
+        refresh();
+      };
       const eye = add(r, "button", "", "eye");
       eye.innerHTML =
         '<svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
@@ -6472,9 +7102,21 @@ function renderRail() {
         "</svg>";
       eye.title = (layer.enabled ? "Скрыть " : "Показать ") + layer.name;
       eye.setAttribute("aria-label", eye.title);
-      eye.onclick = () => {
+      eye.title +=
+        " · Shift для соло" + (layer.group ? " · Alt для группы" : "");
+      eye.onclick = (event) => {
+        if (event.shiftKey) {
+          soloLayer = solo() === layer ? null : layer;
+          refresh();
+          return;
+        }
         checkpoint();
-        activeToggle(i);
+        soloLayer = null;
+        if (layer.group && event.altKey) {
+          const on = !layer.enabled;
+          for (const other of p.stack)
+            if (other.group === layer.group) other.enabled = on;
+        } else activeToggle(i);
         refresh();
       };
       bindLayerRow(r, b, i);
@@ -6928,7 +7570,7 @@ function tryMode(b, id, isReaction) {
           ? previewLayer(id, isReaction, i)
           : brushTools.includes(tool)
             ? prepare({ ...s, ...change })
-            : composeAt(i, { ...s, ...change }, tool === "base");
+            : composeAt(i, applyEdit(i, change), tool === "base");
       }
       const origin =
         mask.length === all.length
@@ -7253,6 +7895,7 @@ function refreshPath() {
   pathPreviewTime = 0;
   pathNodes.forEach((node, i) => {
     node.classList.toggle("off", !nodes.has(i) && !$("pathMix").checked);
+    node.dataset.order = nodes.has(i) ? String(nodes.get(i) + 1) : "";
     node.classList.toggle("head", i === route[0]);
     node.classList.toggle("tail", i === route[len - 1]);
     node.title =
@@ -7467,10 +8110,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v5.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v6.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v5 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v5."));
+  if (v5 !== null) return v5;
   const v4 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v4."));
   if (v4 !== null) return v4;
   const v3 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v3."));
@@ -7491,7 +8136,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v[2345]\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v[23456]\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -8634,6 +9279,10 @@ function fxPalette(id) {
       ["#00ffe1", "#5328ff", "#ff4999"],
       ["#131542", "#817cff", "#e0ffff"],
       ["#05ffac", "#9242ff", "#eafffc"],
+      ["#0c1828", "#8eacc8", "#fff6de"],
+      ["#142088", "#00ffc5", "#be4aff"],
+      ["#ffffff", "#ffd344", "#fb2456"],
+      ["#020839", "#0358a7", "#51fff7"],
     ][id - 42] || fullRGB
   );
 }
@@ -9282,6 +9931,7 @@ function setupSources() {
       const row = add(root, "div", "", "line");
       add(row, "span", item.exe + " → " + item.name);
       add(row, "button", "Удалить").onclick = () => {
+        if (item.exe === gameNameActive) gameActivity("");
         list.splice(list.indexOf(item), 1);
         save();
         drawRules();
@@ -9301,7 +9951,10 @@ function setupSources() {
   $("autoGames").onchange = (e) => {
     auto = e.target.checked;
     save();
-    if (!auto) restoreOriginal();
+    if (!auto) {
+      gameActivity("");
+      restoreOriginal();
+    }
   };
   $("bindGame").onclick = () => {
     const exe = $("gameName").value.trim().toLowerCase();
@@ -9332,12 +9985,14 @@ function setupSources() {
     const layout = board,
       list = rules[key()] || [];
     if (!list.length) {
+      gameActivity("");
       restoreOriginal();
       return;
     }
     busy = true;
     try {
       const exe = (await pc.foreground()).toLowerCase();
+      if (!exe) gameActivity("");
       if (
         !auto ||
         layout !== board ||
@@ -9354,6 +10009,7 @@ function setupSources() {
           ? rule.index
           : profiles.findIndex((p) => p.name === rule.name)
         : -1;
+      gameActivity(i < 0 ? "" : exe);
       if (i < 0) {
         restoreOriginal();
         return;
@@ -9370,6 +10026,318 @@ function setupSources() {
       busy = false;
     }
   }, 1200);
+}
+</script>
+    <script>"use strict";
+let pairLink = null,
+  pairMap = [],
+  pairBusy = false;
+function pairOptions() {
+  const root = $("targetModel");
+  if (root.dataset.main !== model) {
+    root.dataset.main = model;
+    root.replaceChildren(
+      ...Array.from($("model").options)
+        .filter((opt) => (model === "68") !== (opt.value === "68"))
+        .map((opt) => new Option(opt.textContent, opt.value)),
+    );
+  }
+  $("pair").disabled = pairBusy || !link?.running;
+  root.disabled = pairBusy || !!pairLink;
+  $("pair").textContent = pairLink ? "Отключить" : "Подключить";
+  $("status").classList.toggle("duo", !!pairLink?.running);
+}
+function makePairMap(target) {
+  const other = layout(target);
+  let mapped = false;
+  if (target !== "68") {
+    const raw = localStorage.getItem("prism.hive." + target);
+    if (raw) {
+      const shell = shellMap(JSON.parse(raw));
+      if (shell.model !== target)
+        throw Error("Карта Hive не совпадает с моделью");
+      mapped = true;
+      other.lamps.push(...shell.lamps);
+    }
+  }
+  const bankId =
+    "prism.v1." +
+    target +
+    (mapped ? "." + (other.lamps.length - Number(target)) : "");
+  const bank = readBank(bankId);
+  const state = bank ? checkBank(bankId, JSON.parse(bank)) : null;
+  const p = state?.profiles[state.current];
+  const indexes = [];
+  const sourceKeys = new Map(board.keys.map((k) => [k.code, k]));
+  const targetKeys = new Map();
+  for (const k of other.keys)
+    k.ids.forEach((id, j) => {
+      const from = sourceKeys.get(k.code)?.ids;
+      if (from)
+        targetKeys.set(
+          id,
+          from[
+            Math.min(
+              from.length - 1,
+              Math.floor(((j + 0.5) * from.length) / k.ids.length),
+            )
+          ],
+        );
+    });
+  other.lamps.forEach((lamp, i) => {
+    let src = targetKeys.get(i);
+    if (src === undefined) {
+      let best = Infinity;
+      board.lamps.forEach((l, j) => {
+        if (l.zone !== lamp.zone) return;
+        const d = Math.hypot(l.x - lamp.x, l.y - lamp.y);
+        if (d < best) {
+          best = d;
+          src = j;
+        }
+      });
+    }
+    // Preserve the second device's calibration and explicit exclusions.
+    const off =
+      p?.blackout ||
+      p?.offKeys?.includes(i) ||
+      p?.disabled.includes(lamp.zone) ||
+      p?.shell?.[caseZones.indexOf(lamp.zone)]?.mode === "off";
+    indexes[p?.map[i] ?? i] = off ? -1 : (src ?? -1);
+  });
+  return { indexes, mapped };
+}
+async function stopPair(reason) {
+  const old = pairLink;
+  pairLink = null;
+  pairMap = [];
+  if (old) {
+    pairBusy = true;
+    pairOptions();
+    try {
+      await old.stop();
+    } catch {
+      reason = "Переподключите вторую клавиатуру по USB";
+    }
+    pairBusy = false;
+  }
+  $("pairState").textContent =
+    reason ||
+    (link
+      ? "Выберите вторую клавиатуру."
+      : "Сначала подключите основную клавиатуру по USB.");
+  pairOptions();
+}
+async function connectPair() {
+  if (pairBusy || !link?.running) return;
+  if (pairLink) return stopPair();
+  const primary = link,
+    target = $("targetModel").value;
+  pairBusy = true;
+  pairOptions();
+  try {
+    const { indexes, mapped } = makePairMap(target);
+    const devices = await navigator.hid.requestDevice({
+      filters: [0x3854, 0x306f].map((vendorId) => ({
+        vendorId,
+        usagePage: 0xff60,
+        usage: 97,
+      })),
+    });
+    if (link !== primary || !devices.length) return;
+    const device = devices.find(
+      (d) => d !== primary.device && compatible(d, target),
+    );
+    if (!device)
+      throw Error("Выберите другую модель с подходящим USB-интерфейсом");
+    if (
+      target !== "68" &&
+      !confirm(
+        "Centauri80 · экспериментальный RGB. Проверьте раскладку и число LED под пробелом. Подключить?",
+      )
+    )
+      return;
+    const peer = (pairLink = new RGBLink(device, target, (err) => {
+      if (pairLink === peer) stopPair(err.message);
+    }));
+    pairMap = indexes;
+    await peer.start(mapped);
+    if (pairLink !== peer || link !== primary) return;
+    $("pairState").textContent =
+      "Синхронизация · " +
+      indexes.filter((n) => n >= 0).length +
+      " из " +
+      indexes.length +
+      " LED. Общие клавиши связаны по расположению и имени.";
+  } catch (e) {
+    await stopPair(e.message);
+  } finally {
+    pairBusy = false;
+    pairOptions();
+  }
+}
+const darkPixel = [0, 0, 0];
+function drawPair(data, map) {
+  if (pairLink?.running)
+    pairLink.draw(
+      pairMap.map((src) => (testing || src < 0 ? darkPixel : data[map[src]])),
+    );
+}
+function paintRamp() {
+  if (locked()) return;
+  const s = prepare(config()),
+    ids = [...selected];
+  const project = (i) => board.lamps[i].x * s.cos + board.lamps[i].y * s.sin;
+  const values = ids.map(project),
+    lo = Math.min(...values),
+    hi = Math.max(...values);
+  if (hi - lo < 0.001)
+    return notifyUser("Выберите несколько LED или измените угол градиента");
+  checkpoint();
+  for (const i of ids) {
+    let t = (project(i) - lo) / (hi - lo);
+    if (s.reverse) t = 1 - t;
+    const v =
+      t < 0.5
+        ? mix(s.rgb[0], s.rgb[1], t * 2)
+        : mix(s.rgb[1], s.rgb[2], t * 2 - 1);
+    const next = {
+      ...defaults,
+      fx: 9,
+      react: 0,
+      colors: [hexOf(v), ...s.colors.slice(1)],
+      level: s.level || 100,
+    };
+    if (tool === "base") profile().settings[i] = next;
+    else setPaint(i, next);
+  }
+  if (tool !== "base") tool = "select";
+  refresh();
+}
+function syncFinish() {
+  $("ramp").disabled =
+    selected.size < 2 || (tool !== "base" && !!activeLayer().locked);
+  $("layerOptions").title =
+    "Свойства слоя · " + (activeLayer().group || "без группы");
+  $("board").classList.toggle("isolated", !!solo());
+}
+function setupFinish() {
+  $("ramp").onclick = paintRamp;
+  $("pair").onclick = connectPair;
+  $("studioOpen").addEventListener("click", () => {
+    pairOptions();
+    if (!pairLink)
+      $("pairState").textContent = link?.running
+        ? "Выберите вторую модель. Несопоставленные зоны останутся тёмными."
+        : "Сначала подключите основную клавиатуру по USB.";
+  });
+  $("flipRoute").onclick = () => changePath([...route].reverse());
+  $("shiftRoute").onclick = () => {
+    if (route.length) changePath([...route.slice(1), route[0]]);
+  };
+  $("reflectRoute").onclick = () => {
+    const map = mirrorMap();
+    changePath(route.map((i) => map[i]));
+  };
+  $("showOrder").onchange = (e) =>
+    $("pathCanvas").classList.toggle("numbered", e.target.checked);
+  setupSystem();
+}
+function setupSystem() {
+  const pc = window.prismPC;
+  if (!pc?.system) return;
+  $("nativeControls").hidden = false;
+  $("pulseLabel").hidden = false;
+  $("gamePulse").checked = readFlag("pulse");
+  $("gamePulse").onchange = (e) => {
+    saveLocal("pulse", e.target.checked);
+    if (!e.target.checked) gameActivity("");
+  };
+  pc.onPulse(() => {
+    if (
+      !gameNameActive ||
+      !$("gamePulse").checked ||
+      document.hasFocus() ||
+      paused ||
+      testing ||
+      profile().blackout ||
+      liveSource ||
+      profile().clip?.playing
+    )
+      return;
+    const keys = board.keys.filter((k) =>
+      k.ids.some(
+        (id) => compiled[id]?.react || [10, 11].includes(compiled[id]?.fx),
+      ),
+    );
+    if (keys.length) hit(keys[Math.floor(Math.random() * keys.length)].ids);
+  });
+  const status = $("updateStatus");
+  const login = $("launchLogin");
+  const loginState = async (value) => {
+    login.disabled = true;
+    try {
+      login.checked = await pc.system("login", value);
+      if (value !== undefined && value !== login.checked)
+        status.textContent = "Проверьте автозапуск в параметрах Windows";
+    } catch {
+      status.textContent = "Автозапуск недоступен";
+    } finally {
+      login.disabled = false;
+    }
+  };
+  loginState();
+  login.onchange = () => loginState(login.checked);
+  $("autoUpdate").checked = readFlag("updates");
+  $("autoUpdate").onchange = (e) => saveLocal("updates", e.target.checked);
+  async function check() {
+    $("checkUpdate").disabled = true;
+    $("openUpdate").hidden = true;
+    status.textContent = "Проверка GitHub…";
+    try {
+      const version = await pc.system("update");
+      status.textContent = version
+        ? "Доступна версия " + version
+        : "PRISM 1.0 · последняя версия";
+      $("openUpdate").hidden = !version;
+      $("studioOpen").classList.toggle("available", !!version);
+    } catch {
+      status.textContent =
+        "Не удалось проверить версию. Проверьте подключение к GitHub.";
+    } finally {
+      $("checkUpdate").disabled = false;
+    }
+  }
+  $("checkUpdate").onclick = check;
+  if ($("autoUpdate").checked) check();
+  $("openUpdate").onclick = async () => {
+    $("openUpdate").disabled = true;
+    try {
+      status.textContent = "Загрузка и проверка архива…";
+      status.textContent = (await pc.system("download"))
+        ? "Архив проверен. Распакуйте в новую папку."
+        : "Загрузка отменена";
+    } catch {
+      status.textContent = "Не удалось загрузить и проверить архив";
+    } finally {
+      $("openUpdate").disabled = false;
+    }
+  };
+}
+function readFlag(key) {
+  try {
+    return localStorage.getItem("prism." + key) === "true";
+  } catch {
+    return false;
+  }
+}
+let gameNameActive = "";
+function gameActivity(exe) {
+  const next = $("gamePulse").checked ? exe : "";
+  if (next || next !== gameNameActive) {
+    gameNameActive = next;
+    window.prismPC?.pulse?.(next);
+  }
 }
 </script>
     <script>"use strict";
@@ -9683,6 +10651,21 @@ function restore(from, to) {
 }
 $("undo").onclick = () => restore(historyStack, redoStack);
 $("redo").onclick = () => restore(redoStack, historyStack);
+function applyEdit(i, changes) {
+  const s = { ...source(i), ...changes };
+  // A reaction added directly to an empty pixel should not paint a permanent base.
+  if (
+    changes.react &&
+    tool !== "base" &&
+    !activeLayer().pixels[i] &&
+    (!profile().background || profile().active > 0)
+  ) {
+    s.only = true;
+    s.fx = 9;
+    s.blend = "screen";
+  }
+  return s;
+}
 function edit(changes, record = true) {
   demoBrush = null;
   if (brushTools.includes(tool)) {
@@ -9695,7 +10678,7 @@ function edit(changes, record = true) {
   if (record) checkpoint();
   if (tool !== "base") ensureLayer();
   for (const i of selected) {
-    const s = { ...source(i), ...changes };
+    const s = applyEdit(i, changes);
     if (
       s.part === "back" &&
       s.level === 0 &&
@@ -10349,6 +11332,7 @@ function sync() {
   renderRail();
   syncDesktop();
   syncPro();
+  syncFinish();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -10435,9 +11419,10 @@ async function disconnect(error) {
   if (!link) return;
   const old = link;
   link = null;
+  const secondary = stopPair();
   $("connect").disabled = true;
   try {
-    await old.stop();
+    await Promise.all([old.stop(), secondary]);
   } catch {
     error = Error("Не удалось вернуть штатный режим. Переподключите USB.");
   }
@@ -10489,7 +11474,9 @@ $("connect").onclick = async () => {
     )
       return;
     link = new RGBLink(device, model, disconnect);
-    await link.start(!!housing);
+    const opened = link;
+    await opened.start(!!housing);
+    if (link !== opened) return;
     $("status").classList.add("live");
     $("status").textContent = desc;
     $("connect").textContent = "Отключить";
@@ -10503,6 +11490,7 @@ $("connect").onclick = async () => {
   }
 };
 navigator.hid?.addEventListener("disconnect", (e) => {
+  if (pairLink?.device === e.device) stopPair("Вторая клавиатура отключена");
   if (link?.device === e.device) disconnect(Error("Клавиатура отключена"));
 });
 window.addEventListener("pagehide", () => disconnect());
@@ -10560,6 +11548,7 @@ function frame(now, timer = false) {
   updateStrip(now);
   animateTiles(now);
   link?.draw(data);
+  drawPair(data, map);
 }
 document.addEventListener("click", (e) => {
   if (e.detail && e.target.closest("button")) document.activeElement?.blur();
@@ -10573,6 +11562,7 @@ setupRoutes();
 setupBackups();
 setupDesktop();
 setupPro();
+setupFinish();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

@@ -62,6 +62,7 @@ class RGBLink {
         d[4] !== 0 ||
         d[2] < 4 ||
         d[2] > 56 ||
+        8 + d[2] > d.length ||
         d[3] ||
         checksum(d.slice(8, 8 + d[2])) !== (d[6] | (d[7] << 8))
       )
@@ -72,6 +73,22 @@ class RGBLink {
         this.onError(new Error("Контроллер отклонил кадр · " + code));
     };
   }
+  async timed(action) {
+    let timer;
+    try {
+      return await Promise.race([
+        action,
+        new Promise((_, reject) => {
+          timer = setTimeout(
+            () => reject(Error("Нет ответа USB · переподключите клавиатуру")),
+            1000,
+          );
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async command(cmd, value) {
     let timer;
     const ack = new Promise((resolve) => {
@@ -79,7 +96,7 @@ class RGBLink {
       timer = setTimeout(() => resolve(null), 900);
     });
     try {
-      await this.device.sendReport(0, packet(cmd, [value]));
+      await this.timed(this.device.sendReport(0, packet(cmd, [value])));
       const code = await ack;
       if (code === null && this.model !== "68")
         throw Error("Нет подтверждения от Centauri80. Поток остановлен.");
@@ -93,35 +110,67 @@ class RGBLink {
     if (!compatible(this.device, this.model))
       throw Error("Неизвестная ревизия. Запись отключена.");
     await this.device.open();
+    if (this.closing) {
+      await this.device.close();
+      throw Error("Подключение отменено");
+    }
     this.device.addEventListener("inputreport", this.receive);
     this.claimed = true;
     await this.command(133, 1);
+    if (this.closing) return;
     await this.command(131, this.model === "68" || housing ? 7 : 1);
-    this.running = true;
+    this.running = !this.closing;
   }
   draw(frame) {
-    if (!this.running || this.pending) return;
+    if (!this.running) return;
+    // At most one frame on the wire and the newest pending state. Never queue stale frames.
+    if (this.pending) {
+      this.latest = frame;
+      return;
+    }
+    const now = performance.now();
+    if (
+      this.previous?.length === frame.length &&
+      now - this.sent < 500 &&
+      frame.every((c, i) => c.every((v, k) => v === this.previous[i][k]))
+    )
+      return;
     this.pending = this.write(frame)
+      .then(() => {
+        this.previous = frame;
+        this.sent = performance.now();
+      })
       .catch((e) => {
         if (this.running) this.onError(e);
       })
-      .finally(() => (this.pending = null));
+      .finally(() => {
+        this.pending = null;
+        const next = this.latest;
+        this.latest = null;
+        if (next) this.draw(next);
+      });
   }
   async write(frame) {
     for (const bytes of packets(frame)) {
       if (!this.running) return;
-      await this.device.sendReport(0, bytes);
+      await this.timed(this.device.sendReport(0, bytes));
     }
   }
-  async stop() {
+  stop() {
+    return (this.closing ??= this.release());
+  }
+  async release() {
     this.running = false;
+    this.latest = null;
+    this.awaiting?.finish(0);
     this.device.removeEventListener("inputreport", this.receive);
     await this.pending;
     if (!this.device.opened) return;
     try {
-      if (this.claimed) await this.device.sendReport(0, packet(133, [0]));
+      if (this.claimed)
+        await this.timed(this.device.sendReport(0, packet(133, [0])));
     } finally {
-      await this.device.close();
+      await this.timed(this.device.close());
     }
   }
 }

@@ -134,7 +134,11 @@ function composeAt(i, override = null, onBase = false) {
 }
 function renderPixel(cfg, i, events = hits) {
   if (!cfg) return [0, 0, 0];
-  const rgb = color(cfg, board.lamps[i], i, clock, events);
+  // Prepared settings are replaced on edit. Flat swatches can reuse their idle RGB.
+  const flat = cfg.fx === 9 && (!events.length || !cfg.react);
+  const rgb = flat
+    ? (cfg.idle ??= color(cfg, board.lamps[i], i, clock, []))
+    : color(cfg, board.lamps[i], i, clock, events);
   return cfg.under || (cfg.opacity ?? 100) < 100
     ? composite(
         renderPixel(cfg.under, i, events),
@@ -289,19 +293,33 @@ function renderRail() {
           ) +
           ")"
         : "#272932";
-      add(
+      const name = add(
         b,
         "span",
         (layer === solo() ? "S · " : "") +
-          (layer.locked ? "◇ " : "") +
           (layer.mask ? "◩ " : "") +
           layer.name,
       );
+      if (layer.group) name.dataset.group = layer.group;
       b.title = [layer.group, layer.name, layer.locked ? "Заблокирован" : ""]
         .filter(Boolean)
         .join(" · ");
       add(b, "small", layer.pixels.filter(Boolean).length);
       b.onclick = () => activate(i);
+      const lock = add(r, "button", "", "padlock");
+      lock.innerHTML =
+        '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="' +
+        (layer.locked ? "M8 10V7a4 4 0 0 1 8 0v3" : "M8 10V7a4 4 0 0 1 8 0") +
+        '"/></svg>';
+      lock.title =
+        (layer.locked ? "Разблокировать " : "Заблокировать ") + layer.name;
+      lock.setAttribute("aria-label", lock.title);
+      lock.setAttribute("aria-pressed", !!layer.locked);
+      lock.onclick = () => {
+        checkpoint();
+        layer.locked = !layer.locked;
+        refresh();
+      };
       const eye = add(r, "button", "", "eye");
       eye.innerHTML =
         '<svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
@@ -309,9 +327,21 @@ function renderRail() {
         "</svg>";
       eye.title = (layer.enabled ? "Скрыть " : "Показать ") + layer.name;
       eye.setAttribute("aria-label", eye.title);
-      eye.onclick = () => {
+      eye.title +=
+        " · Shift для соло" + (layer.group ? " · Alt для группы" : "");
+      eye.onclick = (event) => {
+        if (event.shiftKey) {
+          soloLayer = solo() === layer ? null : layer;
+          refresh();
+          return;
+        }
         checkpoint();
-        activeToggle(i);
+        soloLayer = null;
+        if (layer.group && event.altKey) {
+          const on = !layer.enabled;
+          for (const other of p.stack)
+            if (other.group === layer.group) other.enabled = on;
+        } else activeToggle(i);
         refresh();
       };
       bindLayerRow(r, b, i);

@@ -1,0 +1,419 @@
+/* Studio 1.0 — quiet rails and a separate, illuminated work surface. */
+body {
+  --paper: #1b1c1e;
+  --bed: #151618;
+  --stroke: #343638;
+  --ink: #eeece5;
+  --caption: #a9aaac;
+  --hot: #ff9a68;
+  --selected: #3b2b23;
+  --halo: 0.22;
+  --gold: var(--hot);
+  --muted: var(--caption);
+  --surface: var(--paper);
+  --line: var(--stroke);
+  --soft: color-mix(in srgb, var(--paper), var(--ink) 6%);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+body[data-finish="titanium"] {
+  --paper: #22292f;
+  --bed: #151d25;
+  --stroke: #394654;
+  --ink: #f3f6fa;
+  --caption: #b9c9d6;
+  --hot: #a1daf6;
+  --selected: #274257;
+}
+body[data-finish="ivory"] {
+  --paper: #faf8f2;
+  --bed: #e6e3da;
+  --ink: #332f2c;
+  --caption: #716b65;
+  --stroke: #dad6cc;
+  --hot: #ae4623;
+  --selected: #f9ddc9;
+  --halo: 0.12;
+}
+body[data-finish] header {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--stroke);
+}
+header .line > svg {
+  border-radius: 11px;
+  background: linear-gradient(125deg, #ffc887, #ff8151);
+  box-shadow:
+    inset 0 1px #ffecd7,
+    0 1px 3px #0003;
+}
+header .brand {
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+header .tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+body[data-finish] header button.primary,
+body[data-finish] .primary {
+  color: #20211e;
+  background: var(--hot);
+  box-shadow: inset 0 1px #ffffff42;
+  letter-spacing: 0.01em;
+  font-weight: 650;
+}
+body[data-finish="ivory"] .primary,
+body[data-finish="ivory"] header button.primary {
+  color: white;
+}
+body[data-finish] :is(#model, #profile, #find) {
+  background-color: var(--bed);
+  border-color: var(--stroke);
+  color: var(--ink);
+  border-radius: 9px;
+}
+body[data-finish] .work :is(aside, .panels) {
+  background: var(--paper);
+  border-color: var(--stroke);
+  color: var(--ink);
+}
+body[data-finish] .work .desk .stage {
+  background: var(--bed);
+}
+body[data-finish] .stage .top {
+  background: color-mix(in srgb, var(--paper), var(--bed) 40%);
+  border-color: var(--stroke);
+}
+body[data-finish] .stage .top #tools {
+  background: var(--bed);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  border-radius: 10px;
+}
+body[data-finish] .stage #tools button.active {
+  background: var(--soft);
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 1px 4px #0002;
+  color: var(--ink);
+}
+body[data-finish] #tools button.active svg {
+  color: var(--hot);
+}
+body[data-finish] .stage .bench {
+  background:
+    radial-gradient(
+      ellipse at 50% 46%,
+      color-mix(in srgb, var(--bed), var(--ink) 10%),
+      transparent 74%
+    ),
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--caption) 11%, transparent) 0.8px,
+        transparent 1px
+      )
+      center/18px 18px;
+  isolation: isolate;
+}
+#board {
+  border-radius: 1.75cqw;
+  border: 1px solid #969798;
+  background: linear-gradient(
+    150deg,
+    #838584,
+    #333639 32%,
+    #23252a 63%,
+    #606367
+  );
+  box-shadow:
+    inset 0 0.11cqw 0.13cqw #fff6,
+    inset 0 -0.16cqw 0.15cqw #121416,
+    0 0.33cqw #424348,
+    0 0.6cqw #202123,
+    0 0.78cqw #101114,
+    0 1.5cqw 2cqw #0009;
+}
+#board .key {
+  background: #121315;
+  box-shadow: 0 0.17cqw 0.14cqw #000b;
+}
+#board .key .led:not(.off) {
+  box-shadow: 0 0 0.6cqw color-mix(in srgb, var(--rgb) 42%, transparent);
+}
+#board.solid .key .led:not(.off):before {
+  background: linear-gradient(167deg, #ffffff06, #090e2759 65%, #07091c85);
+  box-shadow:
+    inset 0 0.11cqw 0.14cqw #ffffff4d,
+    inset 0 -0.14cqw 0.11cqw #0002,
+    0 0.22cqw 0.1cqw #090b18aa;
+}
+#board:not(.solid) .key .led:not(.off):before {
+  background: linear-gradient(152deg, #36383cf2, #1a1b20f8);
+  box-shadow:
+    inset 0 0.09cqw 0.13cqw #fff3,
+    inset 0 -0.13cqw 0.14cqw #0003;
+}
+body[data-finish="ivory"] #board {
+  background: linear-gradient(135deg, #fffdfa, #bdb7aa 50%, #eee9df);
+  border-color: #bdb9ac;
+  box-shadow:
+    0 0.32cqw #bdb8ae,
+    0 0.58cqw #938f86,
+    0 1.6cqw 2cqw #312a233b,
+    inset 0 0.15cqw white;
+}
+body[data-finish="ivory"] #board .key .led.off:before {
+  background: linear-gradient(160deg, #faf7ed, #dad7cf);
+  border-color: #fffdf9;
+}
+body[data-finish="ivory"] #board .key:not(:has(.led:not(.off))) span {
+  color: #584f49;
+  text-shadow: none;
+}
+body[data-finish="ivory"] #board .key .led.off {
+  background: #a9a59b;
+}
+body[data-finish] .desk .fx {
+  background: var(--paper);
+  border-top: 1px solid var(--stroke);
+}
+body[data-finish] :is(#effects, #reactGrid) button {
+  background: color-mix(in srgb, var(--paper), var(--ink) 4%);
+  border-color: color-mix(in srgb, var(--stroke), transparent 25%);
+  color: var(--ink);
+  border-radius: 9px;
+  min-width: 0;
+}
+body[data-finish] :is(#effects, #reactGrid) button:hover {
+  border-color: var(--caption);
+  background: var(--soft);
+}
+body[data-finish] :is(#effects, #reactGrid) button.active,
+body[data-finish] #stack .picked {
+  background: var(--selected);
+  color: var(--hot);
+  border-color: var(--hot);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hot) 10%, transparent);
+}
+body[data-finish] .fx:has(#catalog[hidden]) #fxTabs button.active,
+body[data-finish] #fxTabs #catalogOpen[aria-expanded="true"] {
+  background: none;
+  color: var(--ink);
+  border-bottom-color: var(--hot);
+}
+body[data-finish] :is(#quick, #stack) button:not(:hover):not(.active) {
+  background: transparent;
+  border-color: transparent;
+}
+body[data-finish]
+  :is(#quick button.active, #quick button:hover, .layerRow:hover) {
+  background: var(--soft);
+  color: var(--ink);
+}
+#quick button,
+.layerRow {
+  border-radius: 8px;
+}
+.layerName i {
+  border-radius: 5px;
+  box-shadow: inset 0 1px 1px #fff3;
+}
+.layerName span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-finish] .layerRow .layerName small {
+  color: var(--caption);
+}
+#board.isolated {
+  outline: 2px solid var(--hot);
+  outline-offset: 0.45cqw;
+}
+#ramp svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+}
+#ramp {
+  padding-inline: 4px;
+}
+#status.duo:before {
+  content: "×2 ";
+  color: var(--mint);
+  font-weight: 700;
+}
+#studioOpen.available:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hot);
+}
+#routeEdit {
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+#routeEdit label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#routeEdit button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+#pathCanvas.numbered .key:has(.led:not([data-order=""])) span {
+  opacity: 0;
+}
+#pathCanvas.numbered .key .led:not([data-order=""]):after {
+  content: attr(data-order);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: white;
+  text-shadow: 0 1px 3px black;
+  font: bold 1.4cqw system-ui;
+}
+#studioDialog {
+  max-height: 88dvh;
+  overflow: auto;
+  width: min(500px, 94vw);
+}
+#studioDialog > * {
+  flex-shrink: 0;
+}
+#studioDialog details {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+#studioDialog details summary {
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+#studioDialog details[open] > *:not(summary) {
+  margin-top: 12px;
+}
+#studioDialog details small {
+  display: block;
+}
+#targetModel {
+  min-width: 0;
+  flex: 1;
+}
+#themes button:before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 6px;
+  box-shadow: 0 0 0 1px #8887;
+  background: #262829;
+}
+#themes [data-theme="ivory"]:before {
+  background: #f6f1e4;
+}
+#themes [data-theme="titanium"]:before {
+  background: #8da4b8;
+}
+@media (min-width: 1240px) and (min-height: 700px) {
+  #effects {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+  }
+  #reactGrid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1440px) {
+  #ramp {
+    min-width: 20px;
+    padding: 3px;
+  }
+  #target {
+    display: none;
+  }
+  .stage .paintbar {
+    gap: 2px;
+  }
+  #effects button,
+  #reactGrid button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1190px) {
+  #studioOpen {
+    padding-inline: 5px;
+  }
+  #profile {
+    max-width: 122px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work button,
+  header button {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      box-shadow 0.15s;
+  }
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  dialog[open],
+  #casePanel:not([hidden]),
+  #catalog:not([hidden]),
+  #timeline:not([hidden]) {
+    animation: appear 0.17s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+.layerRow .padlock,
+.layerRow .eye {
+  width: 24px;
+  padding: 4px;
+  min-width: 24px;
+  justify-content: center;
+}
+.layerRow .padlock svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+.layerRow .padlock[aria-pressed="true"] {
+  color: var(--hot);
+}
+.layerRow:not(:hover) .padlock[aria-pressed="false"]:not(:focus-visible) {
+  opacity: 0.42;
+}
+.layerName span[data-group] {
+  display: grid;
+  text-align: left;
+  overflow: hidden;
+}
+.layerName span[data-group]:before {
+  content: attr(data-group);
+  color: var(--caption);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

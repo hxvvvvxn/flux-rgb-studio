@@ -309,6 +309,21 @@ function restore(from, to) {
 }
 $("undo").onclick = () => restore(historyStack, redoStack);
 $("redo").onclick = () => restore(redoStack, historyStack);
+function applyEdit(i, changes) {
+  const s = { ...source(i), ...changes };
+  // A reaction added directly to an empty pixel should not paint a permanent base.
+  if (
+    changes.react &&
+    tool !== "base" &&
+    !activeLayer().pixels[i] &&
+    (!profile().background || profile().active > 0)
+  ) {
+    s.only = true;
+    s.fx = 9;
+    s.blend = "screen";
+  }
+  return s;
+}
 function edit(changes, record = true) {
   demoBrush = null;
   if (brushTools.includes(tool)) {
@@ -321,7 +336,7 @@ function edit(changes, record = true) {
   if (record) checkpoint();
   if (tool !== "base") ensureLayer();
   for (const i of selected) {
-    const s = { ...source(i), ...changes };
+    const s = applyEdit(i, changes);
     if (
       s.part === "back" &&
       s.level === 0 &&
@@ -975,6 +990,7 @@ function sync() {
   renderRail();
   syncDesktop();
   syncPro();
+  syncFinish();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -1061,9 +1077,10 @@ async function disconnect(error) {
   if (!link) return;
   const old = link;
   link = null;
+  const secondary = stopPair();
   $("connect").disabled = true;
   try {
-    await old.stop();
+    await Promise.all([old.stop(), secondary]);
   } catch {
     error = Error("Не удалось вернуть штатный режим. Переподключите USB.");
   }
@@ -1115,7 +1132,9 @@ $("connect").onclick = async () => {
     )
       return;
     link = new RGBLink(device, model, disconnect);
-    await link.start(!!housing);
+    const opened = link;
+    await opened.start(!!housing);
+    if (link !== opened) return;
     $("status").classList.add("live");
     $("status").textContent = desc;
     $("connect").textContent = "Отключить";
@@ -1129,6 +1148,7 @@ $("connect").onclick = async () => {
   }
 };
 navigator.hid?.addEventListener("disconnect", (e) => {
+  if (pairLink?.device === e.device) stopPair("Вторая клавиатура отключена");
   if (link?.device === e.device) disconnect(Error("Клавиатура отключена"));
 });
 window.addEventListener("pagehide", () => disconnect());
@@ -1186,6 +1206,7 @@ function frame(now, timer = false) {
   updateStrip(now);
   animateTiles(now);
   link?.draw(data);
+  drawPair(data, map);
 }
 document.addEventListener("click", (e) => {
   if (e.detail && e.target.closest("button")) document.activeElement?.blur();
@@ -1199,6 +1220,7 @@ setupRoutes();
 setupBackups();
 setupDesktop();
 setupPro();
+setupFinish();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

@@ -136,6 +136,7 @@ function start() {
     },
   });
   permissions();
+  systemFeatures();
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.webContents.on("will-attach-webview", (e) => e.preventDefault());
@@ -191,3 +192,127 @@ if (app.requestSingleInstanceLock()) {
   app.on("window-all-closed", () => app.quit());
   app.whenReady().then(start);
 } else app.quit();
+
+// No executable replacement. Only accept newer stable PRISM releases from the project.
+function newer(tag) {
+  const m = /^prism-v(\d+\.\d+\.\d+)$/.exec(tag);
+  if (!m) return false;
+  const a = m[1].split(".").map(Number),
+    b = app.getVersion().split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
+}
+function systemFeatures() {
+  const { net, shell } = require("electron");
+  const repo = "hxvvvvxn/flux-rgb-studio";
+  let asset, child, activeGame;
+  function stop() {
+    child?.kill();
+    child = null;
+    activeGame = null;
+  }
+  app.on("before-quit", stop);
+  ipcMain.on("prism:pulse", (e, exe) => {
+    if (!trusted(e.sender) || activeGame === exe) return;
+    stop();
+    if (
+      typeof exe !== "string" ||
+      !/^[_A-Za-z0-9 .()+-]{1,92}\.exe$/i.test(exe)
+    )
+      return;
+    activeGame = exe;
+    const running = (child = require("node:child_process").spawn(
+      join(__dirname, "foreground.exe"),
+      [exe],
+      { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] },
+    ));
+    running.on("exit", () => {
+      if (child === running) {
+        child = null;
+        activeGame = null;
+      }
+    });
+    running.on("error", () => {
+      if (child === running) stop();
+    });
+    running.stdout.on("data", () => {
+      if (child === running && trusted(win.webContents))
+        win.webContents.send("prism:activity");
+    });
+  });
+  ipcMain.handle("prism:system", async (e, cmd, value) => {
+    if (!trusted(e.sender)) throw Error("Unavailable");
+    if (cmd === "login") {
+      if (process.platform !== "win32") return false;
+      if (typeof value === "boolean")
+        app.setLoginItemSettings({
+          openAtLogin: value,
+          path: process.execPath,
+        });
+      return app.getLoginItemSettings({ path: process.execPath }).openAtLogin;
+    }
+    if (cmd === "update") {
+      const res = await net.fetch(
+        "https://api.github.com/repos/" + repo + "/releases?per_page=50",
+        { signal: AbortSignal.timeout(12000), credentials: "omit" },
+      );
+      if (!res.ok) throw Error("GitHub");
+      const releases = await res.json();
+      const release = releases
+        .filter((r) => !r.draft && !r.prerelease && newer(r.tag_name))
+        .sort((a, b) =>
+          b.tag_name.localeCompare(a.tag_name, "en", { numeric: true }),
+        )[0];
+      asset = null;
+      if (!release) return "";
+      const entry = release.assets.find((a) =>
+        /^Prism-[0-9.]+-Standalone-x64\.zip$/.test(a.name),
+      );
+      if (
+        !entry ||
+        !/^sha256:[a-f0-9]{64}$/.test(entry.digest) ||
+        entry.size > 350000000
+      )
+        throw Error("No verified ZIP");
+      asset = {
+        url:
+          "https://github.com/" +
+          repo +
+          "/releases/download/" +
+          release.tag_name +
+          "/" +
+          entry.name,
+        digest: entry.digest.slice(7),
+        size: entry.size,
+        name: entry.name,
+      };
+      return release.tag_name.slice(7);
+    }
+    if (cmd === "download" && asset) {
+      const file = asset;
+      const result = await dialog.showOpenDialog(win, {
+        title: "Выберите папку для архива PRISM",
+        properties: ["openDirectory", "createDirectory"],
+      });
+      if (result.canceled) return false;
+      const target = join(result.filePaths[0], file.name);
+      const response = await net.fetch(file.url, {
+        signal: AbortSignal.timeout(180000),
+        credentials: "omit",
+      });
+      if (!response.ok) throw Error("Download failed");
+      const data = Buffer.from(await response.arrayBuffer());
+      if (
+        data.length !== file.size ||
+        require("node:crypto")
+          .createHash("sha256")
+          .update(data)
+          .digest("hex") !== file.digest
+      )
+        throw Error("Digest mismatch");
+      await require("node:fs/promises").writeFile(target, data, { flag: "wx" });
+      shell.showItemInFolder(target);
+      return true;
+    }
+  });
+}
