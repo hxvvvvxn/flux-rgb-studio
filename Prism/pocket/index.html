@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121314">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>PRISM · RGB Studio</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="pocket.css">
+</head>
+<body>
+<header>
+ <div class="bar">
+  <img src="logo.svg" alt="" width="34" height="34">
+  <strong>PRISM</strong><span>RGB STUDIO</span>
+  <a id="editor" href="studio.html"><svg viewBox="0 0 24 24"><path d="M4 7h3m4 0h9M4 17h10m4 0h2"/><circle cx="9" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>Редактор</a>
+  <button id="power" class="icon" role="switch" aria-label="Подсветка" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button>
+ </div>
+</header>
+<main>
+ <section class="deck">
+  <div class="devices">
+   <div id="models" role="group" aria-label="Клавиатура">
+    <button data-model="79">Centauri80</button><button data-model="68">MADE68 Ultra V2</button>
+   </div>
+   <button id="focus" class="icon" aria-label="Увеличить клавиатуру" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+  </div>
+  <div class="stage">
+    <canvas id="keyboard" width="1360" height="650" aria-label="Интерактивная раскладка MelGeek"></canvas>
+  </div>
+  <div class="now">
+    <div><h1 id="title" aria-live="polite"></h1><p id="hint"></p></div>
+    <div class="transport">
+     <button id="previous" class="icon" aria-label="Предыдущий"><svg viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="M19 5 8 12l11 7z"/></svg></button>
+     <button id="pause" class="icon" aria-label="Пауза"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+     <button id="next" class="icon" aria-label="Следующий"><svg viewBox="0 0 24 24"><path d="M19 5v14"/><path fill="currentColor" d="m5 5 11 7-11 7z"/></svg></button>
+    </div>
+  </div>
+  <div class="knobs">
+   <label>Яркость<output id="lightOut"></output><input type="range" min="0" max="100" step="1" id="light" value="95"></label>
+   <label>Скорость<output id="rateOut"></output><input type="range" min="25" max="200" step="5" id="rate" value="100"></label>
+  </div>
+ </section>
+ <section class="library">
+  <nav id="modes" aria-label="Библиотека"></nav>
+  <div id="filters"></div>
+  <div id="cards"></div>
+ </section>
+</main>
+<footer>PRISM 0.7 &nbsp; · &nbsp; Предпросмотр RGB &nbsp; · &nbsp; USB доступен на компьютере</footer>
+<script src="engine.js"></script><script src="gallery.js"></script><script src="pocket.js"></script>
+</body></html>
