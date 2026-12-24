@@ -884,6 +884,15 @@ window.onkeydown = (e) => {
 };
 $("demo").onclick = () => {
   if (paused) $("pause").click();
+  const gate =
+    tool !== "base" && !brushTools.includes(tool)
+      ? activeLayer().sourceKeys
+      : null;
+  if (gate) {
+    const keys = demoCodes({ sourceKeys: gate, react: config().react });
+    for (const k of keys) hit(k.ids);
+    return;
+  }
   const key = board.keys.find((k) => k.code === "KeyG");
   const origin =
     tool === "brush" || tool === "base" || selected.size === all.length
@@ -1292,6 +1301,7 @@ setupTrial();
 setupAtelier();
 setupQuality();
 setupMix();
+setupZones();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

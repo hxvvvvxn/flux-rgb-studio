@@ -396,7 +396,7 @@ function contactColor(s, mode, l, id, now, hits, k, base) {
         Math.exp(-r * 1.3 - tail * 3) *
         (0.32 + 0.68 * wave(swirl) ** 2);
       hue = palette(s.rgb, swirl * 0.5 + r);
-      if (h.ids.includes(id)) {
+      if (s.gate || h.ids.includes(id)) {
         alpha = Math.exp(-tail * 4);
         hue = mix(s.rgb[2], [0, 0, 0], clamp(age * 4));
       }
@@ -429,7 +429,8 @@ function contactColor(s, mode, l, id, now, hits, k, base) {
       if (span.end >= now) prev = { h, end: span.end };
     }
     if (mode === 36) {
-      const glow = h.ids.includes(id) ? 1 : 0.34 * Math.exp(-d * d * k * 7);
+      const glow =
+        s.gate || h.ids.includes(id) ? 1 : 0.34 * Math.exp(-d * d * k * 7);
       alpha = glow * Math.exp(-1.85 * tail) * clamp(3 - tail);
       hue = mix(s.rgb[0], s.rgb[2], clamp(tail * 0.85));
     }
@@ -1123,7 +1124,7 @@ function rawColor(s, l, id, seconds, hits) {
       let a = 0;
       if (mode === 1)
         a = Math.exp(-((d - age * 8) ** 2) * (k * 18)) * clamp(1 - age / 2);
-      if (mode === 2 && h.ids.includes(id)) a = Math.exp(-age * 3);
+      if (mode === 2 && (s.gate || h.ids.includes(id))) a = Math.exp(-age * 3);
       if (mode === 3) {
         const offAxis = Math.min(Math.abs(l.x - h.x), Math.abs(l.y - h.y));
         a =
@@ -1131,7 +1132,7 @@ function rawColor(s, l, id, seconds, hits) {
           clamp(1 - age / 1.6);
       }
       if (mode === 4) a = Math.exp(-d * d * k * 2 - age * 2.7);
-      if (mode === 5 && h.ids.includes(id)) {
+      if (mode === 5 && (s.gate || h.ids.includes(id))) {
         heat += Math.exp(-age * 1.35);
         a = clamp(heat * 0.65);
       }
@@ -1271,7 +1272,7 @@ function rawColor(s, l, id, seconds, hits) {
           ) * fade;
         tint = mix(s.rgb[0], s.rgb[2], clamp(0.65 + front * 0.5));
       }
-      if (mode === 27 && h.ids.includes(id)) {
+      if (mode === 27 && (s.gate || h.ids.includes(id))) {
         heat += Math.exp(-age * 0.6);
         a = clamp(heat);
         tint = mix([30, 140, 255], [255, 50, 12], clamp((heat - 0.75) / 2.25));

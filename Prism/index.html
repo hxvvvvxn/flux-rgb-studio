@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 2.0</title>
+    <title>PRISM Studio · 2.1</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="trial.css" />
     <link rel="stylesheet" href="atelier.css" />
     <link rel="stylesheet" href="mix.css" />
+    <link rel="stylesheet" href="zones.css" />
   </head>
   <body>
     <header>
@@ -30,7 +31,7 @@
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 2.0</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.1</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -676,7 +677,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 2.0</small>
+        ><small>PRISM · 2.1</small>
       </div>
     </main>
     <dialog id="naming">
@@ -849,6 +850,16 @@
           step="50"
           id="durationMs" /><output id="durationMsVal"></output
       ></label>
+      <h3 id="gateTitle">Запуск отклика</h3>
+      <div class="line">
+        <button
+          id="gateSelection"
+          title="Использовать выделенные клавиши для запуска отклика"
+        >
+          От выделенных
+        </button>
+        <button id="gateReset">От любых</button>
+      </div>
       <h3 id="maskTitle">Маска</h3>
       <div class="line">
         <button id="mask">Только выделенные</button
@@ -977,7 +988,7 @@
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 2.0 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.1 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -1100,10 +1111,31 @@
           <div id="trialBoard" aria-label="Проверка нажатий"></div>
         </div>
         <div class="trialCaption">
+          <p id="zoneHint" hidden></p>
           <p id="trialHint" role="status"></p>
           <button id="trialDemo">
             <svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" /></svg>Показать
           </button>
+        </div>
+      </section>
+      <section id="zoneEditor" class="simpleWidth" hidden>
+        <div class="zoneHead">
+          <div class="modeSwitch">
+            <button id="zoneTarget">Где светится</button>
+            <button id="zoneSource">Что запускает</button>
+          </div>
+          <select id="zoneTrigger" aria-label="Момент запуска">
+            <option value="press">При нажатии</option>
+            <option value="hold">При удержании</option>
+            <option value="release">При отпускании</option>
+          </select>
+          <div class="push"></div>
+          <button id="zoneCancel">Отмена</button>
+          <button id="zoneDone">Применить</button>
+        </div>
+        <div id="zoneChips"></div>
+        <div class="zoneStatus">
+          <strong id="zoneCount"></strong><span id="zoneSummary"></span>
         </div>
       </section>
       <div class="simpleWidth trialPanel">
@@ -1129,6 +1161,19 @@
               A → B
             </button>
           </div>
+          <button
+            id="zoneOpen"
+            aria-label="Выбрать клавиши"
+            title="Где светится эффект и какие клавиши его запускают"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path
+                d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"
+              />
+            </svg>
+            <span>Клавиши</span>
+          </button>
           <button id="trialBlack">
             <svg viewBox="0 0 24 24">
               <path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg
@@ -1141,7 +1186,7 @@
             <button id="mixAdd" title="Добавить отклик">＋ Добавить</button>
           </div>
           <div id="mixTools">
-            <select id="mixEffect" aria-label="Отклик"></select>
+            <select id="mixEffect" aria-label="Эффект или отклик"></select>
             <input id="mixColor" type="color" aria-label="Цвет отклика" />
             <label
               >Скорость<output></output
@@ -1159,6 +1204,10 @@
                 min="100"
                 max="5000"
                 step="50"
+            /></label>
+            <label hidden
+              >Яркость фона<output></output
+              ><input id="mixGain" type="range" min="0" max="100"
             /></label>
             <button
               id="mixEnable"
@@ -1236,6 +1285,26 @@
             <button id="mixBrowse">Мои миксы</button>
           </div>
           <div class="push"></div>
+          <div id="mixHistory" hidden>
+            <button
+              id="mixUndo"
+              title="Отменить · Ctrl+Z"
+              aria-label="Отменить изменение микса"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M9 5l-6 6 6 6M4 11h10q6 0 6 8" />
+              </svg>
+            </button>
+            <button
+              id="mixRedo"
+              title="Повторить · Ctrl+Y"
+              aria-label="Повторить изменение микса"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M15 5l6 6-6 6M20 11H10q-6 0-6 8" />
+              </svg>
+            </button>
+          </div>
           <button
             class="primary"
             id="trialSave"
@@ -1324,6 +1393,7 @@
     <script src="trial.js"></script>
     <script src="atelier.js"></script>
     <script src="mix.js"></script>
+    <script src="zones.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

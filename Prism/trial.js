@@ -122,6 +122,7 @@ function trialStyle(id) {
     fx: trial.reaction ? 9 : id === 2 && hex ? 36 : id,
     react: trial.reaction ? id : 0,
     only: reactive,
+    trigger: reactive ? trial.pressZone.trigger : undefined,
     colors: reactive ? defaults.colors : trialColor(id, hex),
     accent: reactive ? hex : null,
   };
@@ -145,14 +146,14 @@ function previewTrial(button, id, name) {
       return;
     trial.hoverTimer = setTimeout(() => {
       if (!trial || !button.matches(":hover") || !$("trial").open) return;
-      const keys = pairedEffect(id) ? ["KeyA", "KeyL"] : ["KeyG"];
+      const keys = demoCodes({ ...trialSpec(), react: id }).map((k) => k.code);
       const taps = keys.map((code) => {
         const { ids } = board.keys.find((k) => k.code === code);
         return { ...board.lamps[ids[0]], ids, time: 0, up: 0.72 };
       });
       trial.hover = {
         start: trialTime(),
-        cfg: prepare(trialStyle(id)),
+        cfg: { ...prepare(trialStyle(id)), gate: trialSpec().sourceKeys },
         taps,
         title: $("trialTitle").textContent,
       };
@@ -176,12 +177,14 @@ function configureTrial() {
   } else {
     trial.style = trialStyle(trial.id);
     trial.cfg = prepare(trial.style);
+    trial.cfg.gate = trialSpec().sourceKeys;
   }
   trial.back = trialBaseStyle();
   trial.under = trial.back && prepare(trial.back);
   if (trial.back) trial.style.blend = "screen";
-  const same =
-    trial.saved === JSON.stringify([trial.style, trial.back, model, current]);
+  const spec = trialSpec();
+  trial.targets = targetIds(spec);
+  const same = trial.saved === trialSignature();
   $("trialSave").disabled = !trial.cfg || storageBlocked || same;
   $("trialSave").textContent = same ? "✓ Сохранено" : "Сохранить как профиль";
   $("trialDemo").hidden = !reactive || !trial.cfg;
@@ -211,6 +214,7 @@ function configureTrial() {
               : trial.id === 38 || trial.id === 39
                 ? "Нажмите две клавиши подряд — например, A и L"
                 : "Нажмите клавишу на клавиатуре или на макете");
+  syncZones();
   for (const b of $("trialChoices").querySelectorAll("[data-mode]")) {
     const on = trial.id === Number(b.dataset.mode);
     b.classList.toggle("active", on);
@@ -372,7 +376,7 @@ function trialSetupControls() {
 function trialConnection() {
   const button = $("trialUSB");
   button.disabled = $("connect").disabled;
-  $("trialModel").disabled = $("model").disabled;
+  $("trialModel").disabled = !!trial.draft || $("model").disabled;
   const label = link?.running ? "Отключить" : "Подключить USB";
   if (button.textContent !== label) button.textContent = label;
   const state = link?.running
@@ -414,21 +418,27 @@ function trialBoard() {
       if (e.button !== 0) return;
       e.preventDefault();
       b.setPointerCapture(e.pointerId);
-      trialDown(k, e.pointerId);
+      if (trial.draft) startMark(k, e);
+      else trialDown(k, e.pointerId);
     };
     b.onpointerup =
       b.onpointercancel =
       b.onlostpointercapture =
         (e) => trialUp(e.pointerId);
     b.onclick = (e) => {
-      if (!e.detail) trialDown(k, "sample", true);
+      if (!e.detail) {
+        if (trial.draft) markCode(k.code);
+        else trialDown(k, "sample", true);
+      }
     };
   }
 }
 function trialPixel(cfg, i, t, events, scale, underTime) {
   let rgb = trial.mixing
     ? mixPixel(cfg, i, t, events)
-    : color(cfg, board.lamps[i], i, t, events);
+    : trial.targets && !trial.targets.has(i)
+      ? darkPixel
+      : color(cfg, board.lamps[i], i, t, gateEvents(cfg.gate, events));
   if (trial.under)
     rgb = composite(
       color(trial.under, board.lamps[i], i, underTime, []),
@@ -482,6 +492,15 @@ function renderTrial(now) {
   link?.draw(frame);
   drawPair(frame, p.map);
 }
+function trialSignature() {
+  return JSON.stringify([
+    trial.style,
+    trial.back,
+    model,
+    current,
+    trial.mixing ? null : trialSpec(),
+  ]);
+}
 function saveTrial() {
   if (!trial.cfg || storageBlocked) return;
   const p = fresh(),
@@ -501,9 +520,12 @@ function saveTrial() {
     p.active = p.stack.length - 1;
   } else {
     p.stack[0].name = name;
+    if (trialSpec().sourceKeys)
+      p.stack[0].sourceKeys = trialSpec().sourceKeys.slice();
     for (const key of board.keys)
       for (const i of key.ids)
-        p.stack[0].pixels[i] = structuredClone(trial.style);
+        if (!trial.targets || trial.targets.has(i))
+          p.stack[0].pixels[i] = structuredClone(trial.style);
     if (trial.back) {
       const background = emptyLayer(all.length, fxName(trial.back.fx));
       for (const k of board.keys)
@@ -522,7 +544,7 @@ function saveTrial() {
   if (!$("catalog").hidden) $("catalogClose").click();
   tab(reaction);
   if (lastStoreOK) {
-    trial.saved = JSON.stringify([trial.style, trial.back, model, current]);
+    trial.saved = trialSignature();
     showTrialMessage("Сохранён профиль «" + p.name + "»");
   } else
     showTrialMessage(
@@ -540,7 +562,14 @@ function setupTrial() {
     hits = [];
     demoBrush = null;
     fadeFrom = null;
-    trial = { keys: new Map(), held: new Map(), lamps: [], expanded: false };
+    trial = {
+      pressZone: {},
+      motionZone: {},
+      keys: new Map(),
+      held: new Map(),
+      lamps: [],
+      expanded: false,
+    };
     $("trialModel").value = model;
     $("trialBase").value = "";
     trialSettings(false);
@@ -574,15 +603,12 @@ function setupTrial() {
     }
     showTrialMessage("");
     resetTrial();
-    for (const code of pairedEffect(trial.id) ? ["KeyA", "KeyL"] : ["KeyG"])
-      trialDown(
-        board.keys.find((k) => k.code === code),
-        code,
-        true,
-      );
+    for (const k of demoCodes({ ...trialSpec(), react: trial.id }))
+      trialDown(k, k.code, true);
   };
   window.addEventListener("keydown", (e) => {
     if (!dialog.open || $("mixDialog").open || $("outputDialog").open) return;
+    if (editKeys(e)) return;
     if (e.target.matches("input[type=search]")) {
       if (e.code === "Escape") {
         e.preventDefault();
@@ -617,10 +643,14 @@ function setupTrial() {
     if (dialog.open) trialUp(e.code);
   });
   window.addEventListener("blur", () => {
-    if (dialog.open) resetTrial();
+    if (dialog.open && trial) {
+      if (trial.draft) trial.draft.stroke = null;
+      resetTrial();
+    }
   });
   dialog.onclose = () => {
     if (dialog.open) return;
+    if (trial?.draft) finishZoneEditor(false);
     endTrialHover();
     hoveredTile = null;
     saveLocal("editor", true);

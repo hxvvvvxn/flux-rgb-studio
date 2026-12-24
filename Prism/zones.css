@@ -1,0 +1,181 @@
+#trial #zoneOpen,
+#trial #mixHistory,
+#trial #mixHistory button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#trial #zoneOpen.custom,
+#trial #zoneDone {
+  color: var(--hot);
+  background: var(--selected);
+  border-color: color-mix(in srgb, var(--hot), transparent 40%);
+}
+#trial #mixHistory {
+  gap: 2px;
+}
+#trial #mixHistory button {
+  border: 0;
+  width: 33px;
+  padding: 5px;
+  color: var(--caption);
+}
+#trial #mixHistory button:hover:enabled {
+  color: var(--hot);
+  background: var(--selected);
+}
+#trial.mapping :is(.trialPanel, #trialHint, #trialDemo) {
+  display: none;
+}
+#trial.mapping #trialBoard .trialKey i {
+  background: var(--bed);
+  opacity: 0.58;
+  box-shadow: none;
+}
+#trial.mapping #trialBoard .trialKey span {
+  color: var(--caption);
+  text-shadow: none;
+}
+#trial.mapping #trialBoard .trialKey.assigned i {
+  background: var(--selected);
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 1.4px var(--hot),
+    inset 0 -0.3cqw #0002;
+}
+#trial.mapping #trialBoard .trialKey.assigned span {
+  color: var(--hot);
+}
+#trial.mapping #trialBoard.settingSource {
+  --hot: #79dbc6;
+  --selected: #163d3b;
+}
+#trial.mapping #trialBoard .trialKey {
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+#trial.mapping #trialBoard .trialKey:hover {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+#trial.mapping #trialBoard .trialKey i {
+  outline: 0;
+}
+#trial #zoneEditor {
+  display: grid;
+  gap: clamp(12px, 2vh, 20px);
+  padding: clamp(14px, 2.4vh, 24px) 0;
+}
+#zoneEditor :is(.zoneHead, #zoneChips, .zoneStatus) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#trial #zoneChips {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#trial #zoneChips button {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 7px 13px;
+}
+#trial #zoneChips button:hover {
+  border-color: var(--hot);
+  color: var(--hot);
+}
+#trial #zoneTrigger {
+  background: var(--bed);
+}
+#zoneCount {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+#zoneSummary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#zoneHint,
+.zoneStatus {
+  font-size: 13px;
+  color: var(--caption);
+}
+#zoneHint {
+  margin: 0;
+  text-align: center;
+}
+#trial #zoneEditor .zoneStatus {
+  border-top: 1px solid var(--stroke);
+  padding-top: 12px;
+  gap: 16px;
+}
+#trial #zoneSource[aria-pressed="true"] {
+  color: #79dbc6;
+  background: #163d3b;
+}
+@media (max-width: 1070px) {
+  #trial .trialTabs {
+    gap: 6px;
+  }
+  #trial #zoneOpen {
+    padding-inline: 9px;
+  }
+  #trial #zoneOpen span {
+    display: none;
+  }
+  #trial .trialFooter:has(#mixLibrary:not([hidden])) {
+    gap: 7px;
+  }
+  #trial #mixHistory button {
+    width: 28px;
+  }
+  #trial #zoneChips button {
+    padding-inline: 10px;
+  }
+  #trial .trialTabs:has(#trialSearch:not([hidden])) #trialSearch {
+    width: 112px;
+  }
+  #trial #trialBlack {
+    padding-inline: 9px;
+  }
+  #trial #mixBanks {
+    padding-right: 7px;
+  }
+  #trial #trialAll {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 800px) {
+  #trial .modeSwitch button {
+    padding-inline: 8px;
+  }
+  #trial #zoneEditor .zoneHead {
+    flex-wrap: wrap;
+  }
+  #trial .trialFooter:has(#mixLibrary:not([hidden])) input {
+    width: 104px;
+  }
+  #trial #zoneChips {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #trial #zoneEditor:not([hidden]) {
+    animation: zoneAppear 0.14s ease-out;
+  }
+}
+@keyframes zoneAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 2.0</title>
+    <title>PRISM Studio · 2.1</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -6157,6 +6157,188 @@ body[data-finish] #mixDialog {
   }
 }
 </style>
+    <style>#trial #zoneOpen,
+#trial #mixHistory,
+#trial #mixHistory button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#trial #zoneOpen.custom,
+#trial #zoneDone {
+  color: var(--hot);
+  background: var(--selected);
+  border-color: color-mix(in srgb, var(--hot), transparent 40%);
+}
+#trial #mixHistory {
+  gap: 2px;
+}
+#trial #mixHistory button {
+  border: 0;
+  width: 33px;
+  padding: 5px;
+  color: var(--caption);
+}
+#trial #mixHistory button:hover:enabled {
+  color: var(--hot);
+  background: var(--selected);
+}
+#trial.mapping :is(.trialPanel, #trialHint, #trialDemo) {
+  display: none;
+}
+#trial.mapping #trialBoard .trialKey i {
+  background: var(--bed);
+  opacity: 0.58;
+  box-shadow: none;
+}
+#trial.mapping #trialBoard .trialKey span {
+  color: var(--caption);
+  text-shadow: none;
+}
+#trial.mapping #trialBoard .trialKey.assigned i {
+  background: var(--selected);
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 1.4px var(--hot),
+    inset 0 -0.3cqw #0002;
+}
+#trial.mapping #trialBoard .trialKey.assigned span {
+  color: var(--hot);
+}
+#trial.mapping #trialBoard.settingSource {
+  --hot: #79dbc6;
+  --selected: #163d3b;
+}
+#trial.mapping #trialBoard .trialKey {
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+#trial.mapping #trialBoard .trialKey:hover {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+#trial.mapping #trialBoard .trialKey i {
+  outline: 0;
+}
+#trial #zoneEditor {
+  display: grid;
+  gap: clamp(12px, 2vh, 20px);
+  padding: clamp(14px, 2.4vh, 24px) 0;
+}
+#zoneEditor :is(.zoneHead, #zoneChips, .zoneStatus) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#trial #zoneChips {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#trial #zoneChips button {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 7px 13px;
+}
+#trial #zoneChips button:hover {
+  border-color: var(--hot);
+  color: var(--hot);
+}
+#trial #zoneTrigger {
+  background: var(--bed);
+}
+#zoneCount {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+#zoneSummary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#zoneHint,
+.zoneStatus {
+  font-size: 13px;
+  color: var(--caption);
+}
+#zoneHint {
+  margin: 0;
+  text-align: center;
+}
+#trial #zoneEditor .zoneStatus {
+  border-top: 1px solid var(--stroke);
+  padding-top: 12px;
+  gap: 16px;
+}
+#trial #zoneSource[aria-pressed="true"] {
+  color: #79dbc6;
+  background: #163d3b;
+}
+@media (max-width: 1070px) {
+  #trial .trialTabs {
+    gap: 6px;
+  }
+  #trial #zoneOpen {
+    padding-inline: 9px;
+  }
+  #trial #zoneOpen span {
+    display: none;
+  }
+  #trial .trialFooter:has(#mixLibrary:not([hidden])) {
+    gap: 7px;
+  }
+  #trial #mixHistory button {
+    width: 28px;
+  }
+  #trial #zoneChips button {
+    padding-inline: 10px;
+  }
+  #trial .trialTabs:has(#trialSearch:not([hidden])) #trialSearch {
+    width: 112px;
+  }
+  #trial #trialBlack {
+    padding-inline: 9px;
+  }
+  #trial #mixBanks {
+    padding-right: 7px;
+  }
+  #trial #trialAll {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 800px) {
+  #trial .modeSwitch button {
+    padding-inline: 8px;
+  }
+  #trial #zoneEditor .zoneHead {
+    flex-wrap: wrap;
+  }
+  #trial .trialFooter:has(#mixLibrary:not([hidden])) input {
+    width: 104px;
+  }
+  #trial #zoneChips {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #trial #zoneEditor:not([hidden]) {
+    animation: zoneAppear 0.14s ease-out;
+  }
+}
+@keyframes zoneAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+</style>
   </head>
   <body>
     <header>
@@ -6171,7 +6353,7 @@ body[data-finish] #mixDialog {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 2.0</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.1</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -6817,7 +6999,7 @@ body[data-finish] #mixDialog {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 2.0</small>
+        ><small>PRISM · 2.1</small>
       </div>
     </main>
     <dialog id="naming">
@@ -6990,6 +7172,16 @@ body[data-finish] #mixDialog {
           step="50"
           id="durationMs" /><output id="durationMsVal"></output
       ></label>
+      <h3 id="gateTitle">Запуск отклика</h3>
+      <div class="line">
+        <button
+          id="gateSelection"
+          title="Использовать выделенные клавиши для запуска отклика"
+        >
+          От выделенных
+        </button>
+        <button id="gateReset">От любых</button>
+      </div>
       <h3 id="maskTitle">Маска</h3>
       <div class="line">
         <button id="mask">Только выделенные</button
@@ -7118,7 +7310,7 @@ body[data-finish] #mixDialog {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 2.0 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.1 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -7241,10 +7433,31 @@ body[data-finish] #mixDialog {
           <div id="trialBoard" aria-label="Проверка нажатий"></div>
         </div>
         <div class="trialCaption">
+          <p id="zoneHint" hidden></p>
           <p id="trialHint" role="status"></p>
           <button id="trialDemo">
             <svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" /></svg>Показать
           </button>
+        </div>
+      </section>
+      <section id="zoneEditor" class="simpleWidth" hidden>
+        <div class="zoneHead">
+          <div class="modeSwitch">
+            <button id="zoneTarget">Где светится</button>
+            <button id="zoneSource">Что запускает</button>
+          </div>
+          <select id="zoneTrigger" aria-label="Момент запуска">
+            <option value="press">При нажатии</option>
+            <option value="hold">При удержании</option>
+            <option value="release">При отпускании</option>
+          </select>
+          <div class="push"></div>
+          <button id="zoneCancel">Отмена</button>
+          <button id="zoneDone">Применить</button>
+        </div>
+        <div id="zoneChips"></div>
+        <div class="zoneStatus">
+          <strong id="zoneCount"></strong><span id="zoneSummary"></span>
         </div>
       </section>
       <div class="simpleWidth trialPanel">
@@ -7270,6 +7483,19 @@ body[data-finish] #mixDialog {
               A → B
             </button>
           </div>
+          <button
+            id="zoneOpen"
+            aria-label="Выбрать клавиши"
+            title="Где светится эффект и какие клавиши его запускают"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path
+                d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"
+              />
+            </svg>
+            <span>Клавиши</span>
+          </button>
           <button id="trialBlack">
             <svg viewBox="0 0 24 24">
               <path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg
@@ -7282,7 +7508,7 @@ body[data-finish] #mixDialog {
             <button id="mixAdd" title="Добавить отклик">＋ Добавить</button>
           </div>
           <div id="mixTools">
-            <select id="mixEffect" aria-label="Отклик"></select>
+            <select id="mixEffect" aria-label="Эффект или отклик"></select>
             <input id="mixColor" type="color" aria-label="Цвет отклика" />
             <label
               >Скорость<output></output
@@ -7300,6 +7526,10 @@ body[data-finish] #mixDialog {
                 min="100"
                 max="5000"
                 step="50"
+            /></label>
+            <label hidden
+              >Яркость фона<output></output
+              ><input id="mixGain" type="range" min="0" max="100"
             /></label>
             <button
               id="mixEnable"
@@ -7377,6 +7607,26 @@ body[data-finish] #mixDialog {
             <button id="mixBrowse">Мои миксы</button>
           </div>
           <div class="push"></div>
+          <div id="mixHistory" hidden>
+            <button
+              id="mixUndo"
+              title="Отменить · Ctrl+Z"
+              aria-label="Отменить изменение микса"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M9 5l-6 6 6 6M4 11h10q6 0 6 8" />
+              </svg>
+            </button>
+            <button
+              id="mixRedo"
+              title="Повторить · Ctrl+Y"
+              aria-label="Повторить изменение микса"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M15 5l6 6-6 6M20 11H10q-6 0-6 8" />
+              </svg>
+            </button>
+          </div>
           <button
             class="primary"
             id="trialSave"
@@ -7849,7 +8099,7 @@ function contactColor(s, mode, l, id, now, hits, k, base) {
         Math.exp(-r * 1.3 - tail * 3) *
         (0.32 + 0.68 * wave(swirl) ** 2);
       hue = palette(s.rgb, swirl * 0.5 + r);
-      if (h.ids.includes(id)) {
+      if (s.gate || h.ids.includes(id)) {
         alpha = Math.exp(-tail * 4);
         hue = mix(s.rgb[2], [0, 0, 0], clamp(age * 4));
       }
@@ -7882,7 +8132,8 @@ function contactColor(s, mode, l, id, now, hits, k, base) {
       if (span.end >= now) prev = { h, end: span.end };
     }
     if (mode === 36) {
-      const glow = h.ids.includes(id) ? 1 : 0.34 * Math.exp(-d * d * k * 7);
+      const glow =
+        s.gate || h.ids.includes(id) ? 1 : 0.34 * Math.exp(-d * d * k * 7);
       alpha = glow * Math.exp(-1.85 * tail) * clamp(3 - tail);
       hue = mix(s.rgb[0], s.rgb[2], clamp(tail * 0.85));
     }
@@ -8576,7 +8827,7 @@ function rawColor(s, l, id, seconds, hits) {
       let a = 0;
       if (mode === 1)
         a = Math.exp(-((d - age * 8) ** 2) * (k * 18)) * clamp(1 - age / 2);
-      if (mode === 2 && h.ids.includes(id)) a = Math.exp(-age * 3);
+      if (mode === 2 && (s.gate || h.ids.includes(id))) a = Math.exp(-age * 3);
       if (mode === 3) {
         const offAxis = Math.min(Math.abs(l.x - h.x), Math.abs(l.y - h.y));
         a =
@@ -8584,7 +8835,7 @@ function rawColor(s, l, id, seconds, hits) {
           clamp(1 - age / 1.6);
       }
       if (mode === 4) a = Math.exp(-d * d * k * 2 - age * 2.7);
-      if (mode === 5 && h.ids.includes(id)) {
+      if (mode === 5 && (s.gate || h.ids.includes(id))) {
         heat += Math.exp(-age * 1.35);
         a = clamp(heat * 0.65);
       }
@@ -8724,7 +8975,7 @@ function rawColor(s, l, id, seconds, hits) {
           ) * fade;
         tint = mix(s.rgb[0], s.rgb[2], clamp(0.65 + front * 0.5));
       }
-      if (mode === 27 && h.ids.includes(id)) {
+      if (mode === 27 && (s.gate || h.ids.includes(id))) {
         heat += Math.exp(-age * 0.6);
         a = clamp(heat);
         tint = mix([30, 140, 255], [255, 50, 12], clamp((heat - 0.75) / 2.25));
@@ -9622,6 +9873,7 @@ function composeAt(i, override = null, onBase = false) {
       angle: s.angle + (layer.rotation ?? 0),
       reverse: !!s.reverse !== !!layer.rev,
     });
+    next.gate=layer.sourceKeys;
     next.blend = layer.blend ?? s.blend;
     next.opacity = ((layer.opacity ?? 100) * (s.opacity ?? 100)) / 100;
     if (cfg && (next.opacity < 100 || (next.blend && next.blend !== "normal")))
@@ -9641,7 +9893,7 @@ function renderPixel(cfg, i, events = hits) {
   const flat = cfg.fx === 9 && (!events.length || !cfg.react);
   const rgb = flat
     ? (cfg.idle ??= color(cfg, board.lamps[i], i, clock, []))
-    : color(cfg, board.lamps[i], i, clock, events);
+    : color(cfg, board.lamps[i], i, clock, gateEvents(cfg.gate,events));
   return cfg.under || (cfg.opacity ?? 100) < 100
     ? composite(
         renderPixel(cfg.under, i, events),
@@ -10848,10 +11100,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v10.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v11.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v10 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v10."));
+  if (v10 !== null) return v10;
   const v9 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v9."));
   if (v9 !== null) return v9;
   const v8 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v8."));
@@ -10882,7 +11136,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v(?:[2-9]|10)\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v(?:[2-9]|10|11)\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -12086,6 +12340,7 @@ function locked(any = false) {
 }
 function validLayer(l, n) {
   return (
+    validCodes(l.sourceKeys) &&
     (l.group === undefined ||
       (typeof l.group === "string" && l.group.length <= 24)) &&
     ["locked", "rev"].every(
@@ -12195,6 +12450,7 @@ function syncPro() {
   for (const id of ["rename", "deleteLayer", "raise", "lower"])
     $(id).disabled ||= lock;
   for (const id of ["layerBlend", "layerOpacity"]) $(id).disabled = lock;
+  syncLayerGate(l);
   $("layerTitle").textContent = l.name;
   $("lock").textContent = lock ? "Разблокировать" : "Заблокировать";
   proToggle("lock", lock);
@@ -13142,7 +13398,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 2.0 · последняя версия";
+        : "PRISM 2.1 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -13716,6 +13972,7 @@ function trialStyle(id) {
     fx: trial.reaction ? 9 : id === 2 && hex ? 36 : id,
     react: trial.reaction ? id : 0,
     only: reactive,
+    trigger: reactive ? trial.pressZone.trigger : undefined,
     colors: reactive ? defaults.colors : trialColor(id, hex),
     accent: reactive ? hex : null,
   };
@@ -13739,14 +13996,14 @@ function previewTrial(button, id, name) {
       return;
     trial.hoverTimer = setTimeout(() => {
       if (!trial || !button.matches(":hover") || !$("trial").open) return;
-      const keys = pairedEffect(id) ? ["KeyA", "KeyL"] : ["KeyG"];
+      const keys = demoCodes({ ...trialSpec(), react: id }).map((k) => k.code);
       const taps = keys.map((code) => {
         const { ids } = board.keys.find((k) => k.code === code);
         return { ...board.lamps[ids[0]], ids, time: 0, up: 0.72 };
       });
       trial.hover = {
         start: trialTime(),
-        cfg: prepare(trialStyle(id)),
+        cfg: { ...prepare(trialStyle(id)), gate: trialSpec().sourceKeys },
         taps,
         title: $("trialTitle").textContent,
       };
@@ -13770,12 +14027,14 @@ function configureTrial() {
   } else {
     trial.style = trialStyle(trial.id);
     trial.cfg = prepare(trial.style);
+    trial.cfg.gate = trialSpec().sourceKeys;
   }
   trial.back = trialBaseStyle();
   trial.under = trial.back && prepare(trial.back);
   if (trial.back) trial.style.blend = "screen";
-  const same =
-    trial.saved === JSON.stringify([trial.style, trial.back, model, current]);
+  const spec = trialSpec();
+  trial.targets = targetIds(spec);
+  const same = trial.saved === trialSignature();
   $("trialSave").disabled = !trial.cfg || storageBlocked || same;
   $("trialSave").textContent = same ? "✓ Сохранено" : "Сохранить как профиль";
   $("trialDemo").hidden = !reactive || !trial.cfg;
@@ -13805,6 +14064,7 @@ function configureTrial() {
               : trial.id === 38 || trial.id === 39
                 ? "Нажмите две клавиши подряд — например, A и L"
                 : "Нажмите клавишу на клавиатуре или на макете");
+  syncZones();
   for (const b of $("trialChoices").querySelectorAll("[data-mode]")) {
     const on = trial.id === Number(b.dataset.mode);
     b.classList.toggle("active", on);
@@ -13966,7 +14226,7 @@ function trialSetupControls() {
 function trialConnection() {
   const button = $("trialUSB");
   button.disabled = $("connect").disabled;
-  $("trialModel").disabled = $("model").disabled;
+  $("trialModel").disabled = !!trial.draft || $("model").disabled;
   const label = link?.running ? "Отключить" : "Подключить USB";
   if (button.textContent !== label) button.textContent = label;
   const state = link?.running
@@ -14008,21 +14268,27 @@ function trialBoard() {
       if (e.button !== 0) return;
       e.preventDefault();
       b.setPointerCapture(e.pointerId);
-      trialDown(k, e.pointerId);
+      if (trial.draft) startMark(k, e);
+      else trialDown(k, e.pointerId);
     };
     b.onpointerup =
       b.onpointercancel =
       b.onlostpointercapture =
         (e) => trialUp(e.pointerId);
     b.onclick = (e) => {
-      if (!e.detail) trialDown(k, "sample", true);
+      if (!e.detail) {
+        if (trial.draft) markCode(k.code);
+        else trialDown(k, "sample", true);
+      }
     };
   }
 }
 function trialPixel(cfg, i, t, events, scale, underTime) {
   let rgb = trial.mixing
     ? mixPixel(cfg, i, t, events)
-    : color(cfg, board.lamps[i], i, t, events);
+    : trial.targets && !trial.targets.has(i)
+      ? darkPixel
+      : color(cfg, board.lamps[i], i, t, gateEvents(cfg.gate, events));
   if (trial.under)
     rgb = composite(
       color(trial.under, board.lamps[i], i, underTime, []),
@@ -14076,6 +14342,15 @@ function renderTrial(now) {
   link?.draw(frame);
   drawPair(frame, p.map);
 }
+function trialSignature() {
+  return JSON.stringify([
+    trial.style,
+    trial.back,
+    model,
+    current,
+    trial.mixing ? null : trialSpec(),
+  ]);
+}
 function saveTrial() {
   if (!trial.cfg || storageBlocked) return;
   const p = fresh(),
@@ -14095,9 +14370,12 @@ function saveTrial() {
     p.active = p.stack.length - 1;
   } else {
     p.stack[0].name = name;
+    if (trialSpec().sourceKeys)
+      p.stack[0].sourceKeys = trialSpec().sourceKeys.slice();
     for (const key of board.keys)
       for (const i of key.ids)
-        p.stack[0].pixels[i] = structuredClone(trial.style);
+        if (!trial.targets || trial.targets.has(i))
+          p.stack[0].pixels[i] = structuredClone(trial.style);
     if (trial.back) {
       const background = emptyLayer(all.length, fxName(trial.back.fx));
       for (const k of board.keys)
@@ -14116,7 +14394,7 @@ function saveTrial() {
   if (!$("catalog").hidden) $("catalogClose").click();
   tab(reaction);
   if (lastStoreOK) {
-    trial.saved = JSON.stringify([trial.style, trial.back, model, current]);
+    trial.saved = trialSignature();
     showTrialMessage("Сохранён профиль «" + p.name + "»");
   } else
     showTrialMessage(
@@ -14134,7 +14412,14 @@ function setupTrial() {
     hits = [];
     demoBrush = null;
     fadeFrom = null;
-    trial = { keys: new Map(), held: new Map(), lamps: [], expanded: false };
+    trial = {
+      pressZone: {},
+      motionZone: {},
+      keys: new Map(),
+      held: new Map(),
+      lamps: [],
+      expanded: false,
+    };
     $("trialModel").value = model;
     $("trialBase").value = "";
     trialSettings(false);
@@ -14168,15 +14453,12 @@ function setupTrial() {
     }
     showTrialMessage("");
     resetTrial();
-    for (const code of pairedEffect(trial.id) ? ["KeyA", "KeyL"] : ["KeyG"])
-      trialDown(
-        board.keys.find((k) => k.code === code),
-        code,
-        true,
-      );
+    for (const k of demoCodes({ ...trialSpec(), react: trial.id }))
+      trialDown(k, k.code, true);
   };
   window.addEventListener("keydown", (e) => {
     if (!dialog.open || $("mixDialog").open || $("outputDialog").open) return;
+    if (editKeys(e)) return;
     if (e.target.matches("input[type=search]")) {
       if (e.code === "Escape") {
         e.preventDefault();
@@ -14211,10 +14493,14 @@ function setupTrial() {
     if (dialog.open) trialUp(e.code);
   });
   window.addEventListener("blur", () => {
-    if (dialog.open) resetTrial();
+    if (dialog.open && trial) {
+      if (trial.draft) trial.draft.stroke = null;
+      resetTrial();
+    }
   });
   dialog.onclose = () => {
     if (dialog.open) return;
+    if (trial?.draft) finishZoneEditor(false);
     endTrialHover();
     hoveredTile = null;
     saveLocal("editor", true);
@@ -14540,6 +14826,9 @@ const startingMix = () => [
 ];
 const mixTracks = () => trial.banks[trial.bank];
 const currentPart = () => mixTracks()[trial.part];
+const backModes = [9, 4, 0, 1, 6, 7, 8, 13, 16, 36, 54, 56, 57, 58];
+const partName = (p) =>
+  p.motion == null ? reactions[p.react] : fxName(p.motion);
 function readMix(raw) {
   if (!Array.isArray(raw) || raw.length > 4) throw Error();
   return raw.map((item) => {
@@ -14549,14 +14838,31 @@ function readMix(raw) {
       !item ||
       !validHex(item.color) ||
       typeof item.enabled !== "boolean" ||
-      !range("react", 1, reactions.length - 1) ||
+      (item.motion === undefined
+        ? !range("react", 1, reactions.length - 1)
+        : !backModes.includes(item.motion) ||
+          item.react !== 0 ||
+          !range("gain", 0, 100) ||
+          item.sourceKeys !== undefined ||
+          item.trigger !== undefined) ||
       !range("speed", 0, 100) ||
       !range("delayMs", 0, 2000) ||
       !range("durationMs", 100, 5000)
     )
       throw Error();
     const { react, color, speed, delayMs, durationMs, enabled } = item;
-    return { react, color, speed, delayMs, durationMs, enabled };
+    return {
+      react,
+      color,
+      speed,
+      delayMs,
+      durationMs,
+      enabled,
+      ...zoneSpec(item),
+      ...(item.motion === undefined
+        ? {}
+        : { motion: item.motion, gain: item.gain }),
+    };
   });
 }
 function readLocalMix(key, fallback, parse) {
@@ -14568,6 +14874,18 @@ function readLocalMix(key, fallback, parse) {
   }
 }
 function recipeStyle(part, level) {
+  if (part.motion != null)
+    return {
+      ...defaults,
+      fx: part.motion,
+      angle: 0,
+      colors: trialColor(part.motion, part.color),
+      react: 0,
+      level: Math.round((level * part.gain) / 100),
+      speed: part.speed,
+      blend: "screen",
+    };
+
   return {
     ...defaults,
     fx: 9,
@@ -14576,6 +14894,7 @@ function recipeStyle(part, level) {
     angle: 0,
     colors: defaults.colors,
     accent: part.color,
+    trigger: part.trigger,
     speed: part.speed,
     level,
     blend: "screen",
@@ -14587,6 +14906,8 @@ function mixLights(parts, level) {
     .map((p) =>
       prepare({
         ...recipeStyle(p, level),
+        targets: targetIds(p),
+        gate: p.sourceKeys,
         delayMs: p.delayMs,
         durationMs: p.durationMs,
       }),
@@ -14594,37 +14915,45 @@ function mixLights(parts, level) {
 }
 function mixPixel(lights, i, t, events) {
   let rgb = darkPixel;
-  if (events.length)
-    for (const step of lights)
-      rgb = composite(
-        rgb,
-        color(step, board.lamps[i], i, t, events),
-        "screen",
-        100,
-      );
+  for (const step of lights) {
+    if (step.targets && !step.targets.has(i)) continue;
+    const allowed = gateEvents(step.gate, events);
+    if (step.only && !allowed.length) continue;
+    rgb = composite(
+      rgb,
+      color(step, board.lamps[i], i, t, allowed),
+      "screen",
+      100,
+    );
+  }
   return rgb;
 }
 function makeMixLayers() {
   return mixTracks().map((part) => {
-    const layer = emptyLayer(all.length, reactions[part.react]);
+    const layer = emptyLayer(all.length, partName(part));
     layer.enabled = part.enabled;
-    layer.delayMs = part.delayMs;
-    layer.durationMs = part.durationMs;
+    if (part.sourceKeys) layer.sourceKeys = part.sourceKeys.slice();
+    if (part.motion == null) {
+      layer.delayMs = part.delayMs;
+      layer.durationMs = part.durationMs;
+    }
     const style = recipeStyle(part, +$("trialBrightness").value);
     for (const k of board.keys)
-      for (const i of k.ids) layer.pixels[i] = structuredClone(style);
+      if (!part.keys || part.keys.includes(k.code))
+        for (const i of k.ids) layer.pixels[i] = structuredClone(style);
     return layer;
   });
 }
 function mixLabel(parts) {
-  const names = parts.filter((p) => p.enabled).map((p) => reactions[p.react]);
+  const names = parts.filter((p) => p.enabled).map(partName);
   return (names.join(" + ") || "Без света").slice(0, 42);
 }
 function setMixUI(on) {
   trial.mixing = on;
-  trial.mixOff = false;
+  trial.mixOff ??= false;
   $("mixTab").setAttribute("aria-pressed", on);
-  for (const id of ["mixPanel", "mixBanks", "mixLibrary"]) $(id).hidden = !on;
+  for (const id of ["mixPanel", "mixBanks", "mixLibrary", "mixHistory"])
+    $(id).hidden = !on;
   for (const id of ["trialAll", "trialChoices", "trialSettings"])
     $(id).hidden = on;
   $("trialSearch").hidden = true;
@@ -14640,12 +14969,19 @@ function setMixUI(on) {
   trial.id = null;
   trial.back = trial.under = null;
   if (!trial.banks) {
-    trial.banks = readLocalMix("mixDesk", [startingMix(), []], (b) => [
-      readMix(b[0]),
-      readMix(b[1]),
-    ]);
+    trial.banks =
+      readLocalMix("mixDesk21", null, parseBanks) ??
+      readLocalMix("mixDesk", [startingMix(), []], (b) => [
+        readMix(b[0]),
+        readMix(b[1]),
+      ]);
     trial.bank = 0;
     trial.part = 0;
+    trial.history = trial.banks.map((parts) => ({
+      undo: [],
+      redo: [],
+      last: JSON.stringify(parts),
+    }));
   }
   resetTrial();
   drawMix();
@@ -14661,11 +14997,11 @@ function updateMix() {
   $("trialTitle").textContent = "Микс " + bank + "  /  " + mixLabel(parts);
   $("trialBrightness").nextElementSibling.value = level + "%";
   tintRange($("trialBrightness"));
-  const same =
-    trial.saved === JSON.stringify([trial.style, null, model, current]);
+  const same = trial.saved === trialSignature();
   $("trialSave").disabled = storageBlocked || !parts.length || same;
   $("trialSave").textContent = same ? "✓ Сохранено" : "Сохранить как профиль";
-  $("trialDemo").hidden = !on || trial.mixOff;
+  const interactive = parts.some((p) => p.enabled && p.react);
+  $("trialDemo").hidden = !interactive || trial.mixOff;
   $("trialBlack").disabled = !on && !trial.mixOff;
   $("trialBlack").lastChild.nodeValue = trial.mixOff ? "Включить" : "Погасить";
   $("trialHint").textContent =
@@ -14679,8 +15015,12 @@ function updateMix() {
         : !level
           ? "Увеличьте яркость"
           : on
-            ? "Нажмите клавишу или запустите пробу"
+            ? interactive
+              ? "Нажмите клавишу или запустите пробу"
+              : "Фон включён. Можно добавить отклик."
             : "Свет выключен");
+  syncZones();
+  syncMixHistory();
   const favorite = findMix(parts, level) >= 0;
   $("mixStar").disabled = !parts.length;
   $("mixStar").textContent = favorite ? "★" : "☆";
@@ -14706,9 +15046,13 @@ function drawMix() {
     b.setAttribute("aria-pressed", j === trial.part);
     b.classList.toggle("bypassed", !p.enabled);
     add(b, "i").style.background = p.color;
-    add(b, "span", reactions[p.react]);
+    add(b, "span", partName(p));
     b.title =
-      reactions[p.react] + " · " + p.delayMs + " мс + " + p.durationMs + " мс";
+      partName(p) +
+      " · " +
+      (p.motion == null
+        ? p.delayMs + " мс + " + p.durationMs + " мс"
+        : p.gain + "%");
     b.onclick = () => {
       trial.part = j;
       drawMix();
@@ -14716,7 +15060,18 @@ function drawMix() {
   });
   const part = currentPart();
   if (part) {
-    $("mixEffect").value = part.react;
+    const ambient = part.motion != null;
+    $("mixEffect").value = ambient ? "fx" + part.motion : part.react;
+    $("mixDelay").parentElement.hidden = $("mixDuration").parentElement.hidden =
+      ambient;
+    $("mixGain").parentElement.hidden = !ambient;
+    $("mixSpeed").parentElement.hidden =
+      ambient && [8, 9].includes(part.motion);
+    if (ambient) {
+      $("mixGain").value = part.gain;
+      $("mixGain").previousElementSibling.value = part.gain + "%";
+      tintRange($("mixGain"));
+    }
     $("mixColor").value = part.color;
     $("mixEnable").setAttribute("aria-pressed", part.enabled);
     $("mixEnable").textContent = part.enabled ? "Вкл" : "Выкл";
@@ -14734,20 +15089,51 @@ function drawMix() {
   }
   updateMix();
 }
-function commitMix(clear = true) {
+function commitMix(clear = true, group = null) {
   if (clear) resetTrial();
-  saveLocal("mixDesk", trial.banks);
+  const log = trial.history[trial.bank];
+  const next = JSON.stringify(mixTracks());
+  if (log.last !== next) {
+    if (!group || group !== log.group) {
+      log.undo.push(log.last);
+      if (log.undo.length > 60) log.undo.shift();
+    }
+    log.group = group;
+    log.redo = [];
+    log.last = next;
+    saveLocal("mixDesk21", trial.banks);
+  }
   drawMix();
 }
 function startMixDemo() {
   resetTrial();
-  const double = mixTracks().some((p) => p.enabled && pairedEffect(p.react));
-  for (const code of double ? ["KeyA", "KeyL"] : ["KeyG"])
-    trialDown(
-      board.keys.find((k) => k.code === code),
-      code,
-      true,
-    );
+  for (const k of demoMixKeys(mixTracks())) trialDown(k, k.code, true);
+}
+function demoMixKeys(parts) {
+  return [
+    ...new Set(parts.filter((p) => p.enabled && p.react).flatMap(demoCodes)),
+  ];
+}
+function parseBanks(b) {
+  return [readMix(b[0]), readMix(b[1])];
+}
+function syncMixHistory() {
+  const log = trial.history[trial.bank];
+  $("mixUndo").disabled = !log.undo.length;
+  $("mixRedo").disabled = !log.redo.length;
+}
+function restoreMix(redo) {
+  const log = trial.history[trial.bank];
+  const from = redo ? log.redo : log.undo,
+    to = redo ? log.undo : log.redo;
+  if (!from.length) return;
+  to.push(log.last);
+  log.last = from.pop();
+  log.group = null;
+  trial.banks[trial.bank] = JSON.parse(log.last);
+  resetTrial();
+  saveLocal("mixDesk21", trial.banks);
+  drawMix();
 }
 function mixPreset(parts, level) {
   if (!parts.length || !percent(level)) throw Error();
@@ -14761,7 +15147,7 @@ function findMix(parts, level) {
 }
 function saveMixList(next) {
   try {
-    localStorage.setItem("prism.mixes", JSON.stringify(next));
+    localStorage.setItem("prism.mixes21", JSON.stringify(next));
     favorites = next;
     return true;
   } catch {
@@ -14814,14 +15200,16 @@ function openMixList() {
       b,
       canvas,
       lights,
+      taps: demoMixKeys(parts).map(({ ids }) => ({
+        ...board.lamps[ids[0]],
+        ids,
+        time: 0,
+        up: 0.64,
+      })),
       end: Math.max(...parts.map((p) => (p.delayMs + p.durationMs) / 1000)),
     };
   });
   $("mixDialog").showModal();
-  const taps = ["KeyG", "KeyL"].map((code) => {
-    const { ids } = board.keys.find((k) => k.code === code);
-    return { ...board.lamps[ids[0]], ids, time: 0, up: 0.64 };
-  });
   let last = -Infinity;
   const start = performance.now();
   function paint(now) {
@@ -14830,7 +15218,7 @@ function openMixList() {
     if (now - last < 90) return;
     last = now;
     const visible = root.getBoundingClientRect();
-    for (const { b, canvas, lights, end } of entries) {
+    for (const { b, canvas, lights, end, taps } of entries) {
       const rect = b.getBoundingClientRect();
       if (
         !reduceMotion.matches &&
@@ -14856,9 +15244,13 @@ function openMixList() {
   paint(start);
 }
 function setupMix() {
-  favorites = readLocalMix("mixes", [], (list) =>
-    list.slice(0, 32).map((p) => mixPreset(p.parts, p.level)),
-  );
+  const readFavorites = (list) =>
+    list.slice(0, 32).map((p) => mixPreset(p.parts, p.level));
+  favorites =
+    readLocalMix("mixes21", null, readFavorites) ??
+    readLocalMix("mixes", [], readFavorites);
+  $("mixUndo").onclick = () => restoreMix(false);
+  $("mixRedo").onclick = () => restoreMix(true);
   $("mixTab").onclick = () => {
     if (!trial.mixing) setMixUI(true);
   };
@@ -14878,8 +15270,29 @@ function setupMix() {
     trial.bank = dest;
     commitMix(false);
   };
+  const effects = add($("mixEffect"), "optgroup");
+  effects.label = "Постоянный фон";
+  for (const id of backModes) effects.append(new Option(fxName(id), "fx" + id));
+  const taps = add($("mixEffect"), "optgroup");
+  taps.label = "Отклики";
   for (let i = 1; i < reactions.length; i++)
-    $("mixEffect").add(new Option(reactions[i], i));
+    taps.append(new Option(reactions[i], i));
+  $("mixEffect").oninput = (e) => {
+    const value = e.target.value;
+    const part = currentPart();
+    if (value.startsWith("fx")) {
+      part.motion = +value.slice(2);
+      part.gain ??= 30;
+      part.react = 0;
+      delete part.sourceKeys;
+      delete part.trigger;
+    } else {
+      part.react = +value;
+      delete part.motion;
+      delete part.gain;
+    }
+    commitMix();
+  };
   $("mixAdd").onclick = () => {
     const parts = mixTracks();
     if (parts.length === 4) return;
@@ -14898,7 +15311,7 @@ function setupMix() {
     commitMix();
   };
   for (const [id, key] of [
-    ["mixEffect", "react"],
+    ["mixGain", "gain"],
     ["mixColor", "color"],
     ["mixSpeed", "speed"],
     ["mixDelay", "delayMs"],
@@ -14906,7 +15319,10 @@ function setupMix() {
   ]) {
     $(id).oninput = (e) => {
       currentPart()[key] = key === "color" ? e.target.value : +e.target.value;
-      commitMix(false);
+      commitMix(false, id);
+    };
+    $(id).onchange = () => {
+      trial.history[trial.bank].group = null;
     };
   }
   $("mixStar").onclick = starMix;
@@ -14915,7 +15331,21 @@ function setupMix() {
   $("mixExport").onclick = () => {
     const item = mixPreset(mixTracks(), +$("trialBrightness").value);
     const file = new Blob(
-      [JSON.stringify({ format: "PrismMix", version: 1, ...item }, null, 2)],
+      [
+        JSON.stringify(
+          {
+            format: "PrismMix",
+            version: item.parts.some(
+              (p) => p.keys || p.sourceKeys || p.trigger || p.motion != null,
+            )
+              ? 2
+              : 1,
+            ...item,
+          },
+          null,
+          2,
+        ),
+      ],
       { type: "application/json" },
     );
     const a = document.createElement("a");
@@ -14931,7 +15361,8 @@ function setupMix() {
     try {
       if (file.size > 32768) throw Error();
       const data = JSON.parse(await file.text());
-      if (data?.format !== "PrismMix" || data.version !== 1) throw Error();
+      if (data?.format !== "PrismMix" || ![1, 2].includes(data.version))
+        throw Error();
       if ($("mixDialog").open) loadMixPreset(mixPreset(data.parts, data.level));
     } catch {
       $("mixNotice").textContent =
@@ -15059,6 +15490,346 @@ function flowPair(data, map, now) {
           hi.data[id],
           clamp((t - lo.time) / (hi.time - lo.time)),
         ).map(Math.round);
+  });
+}
+</script>
+    <script>"use strict";
+
+// Profiles keep physical key codes. LED indexes vary between the two Space layouts.
+const knownCodes = new Set(
+  ["68", "79"].flatMap((m) => layout(m).keys.map((k) => k.code)),
+);
+function validCodes(codes) {
+  return (
+    codes === undefined ||
+    (Array.isArray(codes) &&
+      codes.length > 0 &&
+      codes.length <= knownCodes.size &&
+      new Set(codes).size === codes.length &&
+      codes.every((code) => knownCodes.has(code)))
+  );
+}
+function zoneSpec(part) {
+  const spec = {};
+  for (const field of ["keys", "sourceKeys"]) {
+    if (!validCodes(part[field])) throw Error("Некорректная группа клавиш");
+    if (part[field]) spec[field] = [...part[field]].sort();
+  }
+  if (
+    part.trigger !== undefined &&
+    !["hold", "press", "release"].includes(part.trigger)
+  )
+    throw Error("Некорректный запуск");
+  if (part.trigger && part.trigger !== "press") spec.trigger = part.trigger;
+  return spec;
+}
+function targetIds(spec) {
+  if (!spec?.keys) return null;
+  return new Set(
+    board.keys.filter((k) => spec.keys.includes(k.code)).flatMap((k) => k.ids),
+  );
+}
+const gateCache = new WeakMap();
+function gateEvents(codes, events) {
+  if (!codes || !events.length) return events;
+  if (!Array.isArray(codes)) return [];
+  let frame = gateCache.get(events);
+  if (!frame || frame.board !== board || frame.count !== events.length) {
+    frame = { board, count: events.length, groups: new Map() };
+    gateCache.set(events, frame);
+  }
+  if (!frame.groups.has(codes)) {
+    const allowed = new Set(
+      board.keys.filter((k) => codes.includes(k.code)).flatMap((k) => k.ids),
+    );
+    frame.groups.set(
+      codes,
+      events.filter((h) => h.ids.some((i) => allowed.has(i))),
+    );
+  }
+  return frame.groups.get(codes);
+}
+function demoCodes(part) {
+  const available = board.keys.filter(
+    (k) => !part.sourceKeys || part.sourceKeys.includes(k.code),
+  );
+  const preferred = part.sourceKeys
+    ? available
+    : available.filter((k) => !part.keys || part.keys.includes(k.code));
+  const pick = (code) => preferred.find((k) => k.code === code);
+  if (!preferred.length) return [];
+  if (pairedEffect(part.react))
+    return [
+      ...new Set([
+        pick("KeyA") || preferred[0],
+        pick("KeyL") || preferred.at(-1),
+      ]),
+    ];
+  return [pick("KeyG") || preferred[Math.floor(preferred.length / 2)]];
+}
+function keyNames(codes) {
+  if (!codes) return "все";
+  return codes
+    .map((c) => board.keys.find((k) => k.code === c)?.label || c)
+    .join(" · ");
+}
+function syncLayerGate(layer) {
+  const from = layer.sourceKeys;
+  $("gateTitle").textContent =
+    "Запуск · " + (from ? "клавиш " + from.length : "любая клавиша");
+  $("gateTitle").title = keyNames(from);
+  $("gateReset").disabled = !!layer.locked || !from;
+  $("gateSelection").disabled =
+    !!layer.locked ||
+    !board.keys.some((k) => k.ids.some((i) => selected.has(i)));
+}
+function setLayerGate(codes) {
+  if (locked() || !profile().stack.length) return;
+  checkpoint();
+  if (codes && codes.length < board.keys.length)
+    activeLayer().sourceKeys = codes;
+  else delete activeLayer().sourceKeys;
+  refresh();
+}
+function trialSpec() {
+  if (trial.mixing) return currentPart();
+  return isTrialReactive() ? trial.pressZone : trial.motionZone;
+}
+function zoneReactive() {
+  return trial.mixing ? currentPart()?.motion == null : isTrialReactive();
+}
+function syncZones() {
+  const part = trialSpec();
+  const btn = $("zoneOpen");
+  btn.hidden = !part || !trial.cfg;
+  if (!part) return;
+  const n = part.keys
+    ? board.keys.filter((k) => part.keys.includes(k.code)).length
+    : null;
+  const custom = !!(part.keys || part.sourceKeys || part.trigger);
+  btn.classList.toggle("custom", custom);
+  btn.querySelector("span").textContent =
+    n == null ? "Клавиши" : "Клавиши · " + n;
+  btn.title =
+    "Подсветка · " +
+    keyNames(part.keys) +
+    (zoneReactive() ? "\nЗапуск · " + keyNames(part.sourceKeys) : "");
+  if (
+    n === 0 ||
+    (part.sourceKeys &&
+      !board.keys.some((k) => part.sourceKeys.includes(k.code)))
+  )
+    $("trialHint").textContent =
+      "На этой модели нет выбранных клавиш. Измените группу.";
+}
+function syncDraft() {
+  const d = trial.draft,
+    src = d.field === "sourceKeys",
+    codes = d[d.field];
+  const visible = board.keys.filter((k) => codes.has(k.code));
+  for (const [code, b] of trial.keys) {
+    const marked = codes.has(code);
+    b.classList.toggle("assigned", marked);
+    b.setAttribute("aria-pressed", marked);
+  }
+  $("trialBoard").classList.toggle("settingSource", src);
+  $("zoneTarget").setAttribute("aria-pressed", !src);
+  $("zoneSource").setAttribute("aria-pressed", src);
+  $("zoneCount").textContent = visible.length + " / " + board.keys.length;
+  $("zoneSummary").textContent =
+    visible.length === board.keys.length
+      ? "Вся клавиатура"
+      : visible.length
+        ? visible.map((k) => k.label).join(" · ")
+        : "Ничего не выбрано";
+  $("zoneHint").textContent = src
+    ? "Какие клавиши запускают отклик? Выберите их мышью или нажатием."
+    : "Выберите клавиши мышью или нажатием. Проведите по нескольким сразу.";
+  const empty = ["keys", "sourceKeys"].find(
+    (f) => !board.keys.some((k) => d[f].has(k.code)),
+  );
+  $("zoneDone").disabled = !!empty;
+  if (empty)
+    $("zoneHint").textContent =
+      empty === "keys"
+        ? "Выберите хотя бы одну клавишу для подсветки."
+        : "Выберите хотя бы одну клавишу для запуска.";
+}
+function openZoneEditor() {
+  const spec = trialSpec();
+  if (!spec) return;
+  const codes = board.keys.map((k) => k.code);
+  resetTrial();
+  trial.draft = {
+    field: "keys",
+    keys: new Set(spec.keys || codes),
+    sourceKeys: new Set(spec.sourceKeys || codes),
+  };
+  const active = zoneReactive();
+  $("zoneSource").hidden = $("zoneTrigger").hidden = !active;
+  $("zoneTrigger").value = spec.trigger || "press";
+  $("zoneEditor").hidden = false;
+  $("trialModel").disabled = true;
+  $("trial").classList.add("mapping");
+  const root = $("zoneChips");
+  root.replaceChildren();
+  for (const [name, re] of [
+    ["Все", /.*/],
+    ["Снять", null],
+    ["WASD", /^Key[WASD]$/],
+    ["Стрелки", /^Arrow/],
+    ["Цифры", /^Digit/],
+    ["F1–12", /^F\d/],
+    ["Пробел", /^Space$/],
+    ["Инверсия", false],
+  ]) {
+    const ids = re
+      ? board.keys.filter((k) => re.test(k.code)).map((k) => k.code)
+      : [];
+    if (re && !ids.length) continue;
+    const b = add(root, "button", name);
+    b.onclick = () => {
+      const d = trial.draft;
+      d[d.field] = new Set(
+        re === false ? codes.filter((c) => !d[d.field].has(c)) : ids,
+      );
+      syncDraft();
+    };
+  }
+  syncDraft();
+}
+function finishZoneEditor(apply) {
+  if (!trial?.draft) return;
+  const d = trial.draft;
+  if (apply && !$("zoneDone").disabled) {
+    const spec = trialSpec();
+    for (const f of ["keys", "sourceKeys"]) {
+      if (board.keys.every((k) => d[f].has(k.code))) delete spec[f];
+      else spec[f] = [...d[f]].sort();
+    }
+    if ($("zoneTrigger").value === "press") delete spec.trigger;
+    else spec.trigger = $("zoneTrigger").value;
+  }
+  trial.draft = null;
+  $("zoneEditor").hidden = true;
+  $("trial").classList.remove("mapping");
+  $("trialBoard").classList.remove("settingSource");
+  for (const b of trial.keys.values()) {
+    b.classList.remove("assigned");
+    b.removeAttribute("aria-pressed");
+  }
+  if (apply && trial.mixing) commitMix();
+  else showTrialMessage("");
+  trialConnection();
+  $("zoneOpen").focus({ preventScroll: true });
+}
+function markCode(code, add) {
+  const d = trial.draft;
+  const set = d[d.field];
+  if (add === undefined && board.keys.every((k) => set.has(k.code)))
+    set.clear();
+  const on = add ?? !set.has(code);
+  if (on) set.add(code);
+  else set.delete(code);
+  syncDraft();
+  return on;
+}
+function startMark(k, e) {
+  const d = trial.draft;
+  if (d.stroke) return;
+  d.stroke = {
+    pointer: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    add: markCode(k.code),
+    last: k.code,
+  };
+}
+function moveMark(e) {
+  const s = trial?.draft?.stroke;
+  if (!s || s.pointer !== e.pointerId) return;
+  const dx = e.clientX - s.x,
+    dy = e.clientY - s.y;
+  const steps = Math.max(
+    1,
+    Math.ceil(
+      Math.hypot(dx, dy) / Math.max(4, $("trialBoard").clientWidth / 50),
+    ),
+  );
+  for (let j = 1; j <= steps; j++) {
+    const k = document
+      .elementFromPoint(s.x + (dx * j) / steps, s.y + (dy * j) / steps)
+      ?.closest(".trialKey");
+    if (!k || k.dataset.code === s.last) continue;
+    s.last = k.dataset.code;
+    markCode(s.last, s.add);
+  }
+  s.x = e.clientX;
+  s.y = e.clientY;
+}
+function endMark(e) {
+  if (trial?.draft?.stroke?.pointer !== e.pointerId || !trial?.draft?.stroke)
+    return;
+  if (e.type === "pointerup") moveMark(e);
+  trial.draft.stroke = null;
+}
+function editKeys(e) {
+  if (trial.draft) {
+    if (e.code === "Escape") {
+      e.preventDefault();
+      finishZoneEditor(false);
+      return true;
+    }
+    if (
+      e.code === "Tab" ||
+      e.target.matches("select") ||
+      (e.code === "Enter" && e.target.matches("button:focus-visible"))
+    )
+      return true;
+    if (trial.keys.has(e.code)) {
+      e.preventDefault();
+      if (!e.repeat) markCode(e.code);
+    }
+    return true;
+  }
+  if (
+    !trial.mixing ||
+    !(e.ctrlKey || e.metaKey) ||
+    e.altKey ||
+    !["KeyY", "KeyZ"].includes(e.code)
+  )
+    return false;
+  e.preventDefault();
+  $(e.shiftKey || e.code === "KeyY" ? "mixRedo" : "mixUndo").click();
+  return true;
+}
+function setupZones() {
+  $("zoneOpen").onclick = openZoneEditor;
+  $("zoneTarget").onclick = () => {
+    trial.draft.field = "keys";
+    syncDraft();
+  };
+  $("zoneSource").onclick = () => {
+    trial.draft.field = "sourceKeys";
+    syncDraft();
+  };
+  $("zoneDone").onclick = () => finishZoneEditor(true);
+  $("zoneCancel").onclick = () => finishZoneEditor(false);
+  $("gateSelection").onclick = () =>
+    setLayerGate(
+      board.keys
+        .filter((k) => k.ids.some((i) => selected.has(i)))
+        .map((k) => k.code),
+    );
+  $("gateReset").onclick = () => setLayerGate(null);
+  $("trialBoard").addEventListener("pointermove", moveMark);
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+    $("trialBoard").addEventListener(type, endMark);
+  $("trial").addEventListener("cancel", (e) => {
+    if (trial?.draft) {
+      e.preventDefault();
+      finishZoneEditor(false);
+    }
   });
 }
 </script>
@@ -15948,6 +16719,15 @@ window.onkeydown = (e) => {
 };
 $("demo").onclick = () => {
   if (paused) $("pause").click();
+  const gate =
+    tool !== "base" && !brushTools.includes(tool)
+      ? activeLayer().sourceKeys
+      : null;
+  if (gate) {
+    const keys = demoCodes({ sourceKeys: gate, react: config().react });
+    for (const k of keys) hit(k.ids);
+    return;
+  }
   const key = board.keys.find((k) => k.code === "KeyG");
   const origin =
     tool === "brush" || tool === "base" || selected.size === all.length
@@ -16356,6 +17136,7 @@ setupTrial();
 setupAtelier();
 setupQuality();
 setupMix();
+setupZones();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

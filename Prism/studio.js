@@ -121,6 +121,7 @@ function composeAt(i, override = null, onBase = false) {
       angle: s.angle + (layer.rotation ?? 0),
       reverse: !!s.reverse !== !!layer.rev,
     });
+    next.gate=layer.sourceKeys;
     next.blend = layer.blend ?? s.blend;
     next.opacity = ((layer.opacity ?? 100) * (s.opacity ?? 100)) / 100;
     if (cfg && (next.opacity < 100 || (next.blend && next.blend !== "normal")))
@@ -140,7 +141,7 @@ function renderPixel(cfg, i, events = hits) {
   const flat = cfg.fx === 9 && (!events.length || !cfg.react);
   const rgb = flat
     ? (cfg.idle ??= color(cfg, board.lamps[i], i, clock, []))
-    : color(cfg, board.lamps[i], i, clock, events);
+    : color(cfg, board.lamps[i], i, clock, gateEvents(cfg.gate,events));
   return cfg.under || (cfg.opacity ?? 100) < 100
     ? composite(
         renderPixel(cfg.under, i, events),

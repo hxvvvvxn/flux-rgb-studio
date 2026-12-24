@@ -16,6 +16,9 @@ const startingMix = () => [
 ];
 const mixTracks = () => trial.banks[trial.bank];
 const currentPart = () => mixTracks()[trial.part];
+const backModes = [9, 4, 0, 1, 6, 7, 8, 13, 16, 36, 54, 56, 57, 58];
+const partName = (p) =>
+  p.motion == null ? reactions[p.react] : fxName(p.motion);
 function readMix(raw) {
   if (!Array.isArray(raw) || raw.length > 4) throw Error();
   return raw.map((item) => {
@@ -25,14 +28,31 @@ function readMix(raw) {
       !item ||
       !validHex(item.color) ||
       typeof item.enabled !== "boolean" ||
-      !range("react", 1, reactions.length - 1) ||
+      (item.motion === undefined
+        ? !range("react", 1, reactions.length - 1)
+        : !backModes.includes(item.motion) ||
+          item.react !== 0 ||
+          !range("gain", 0, 100) ||
+          item.sourceKeys !== undefined ||
+          item.trigger !== undefined) ||
       !range("speed", 0, 100) ||
       !range("delayMs", 0, 2000) ||
       !range("durationMs", 100, 5000)
     )
       throw Error();
     const { react, color, speed, delayMs, durationMs, enabled } = item;
-    return { react, color, speed, delayMs, durationMs, enabled };
+    return {
+      react,
+      color,
+      speed,
+      delayMs,
+      durationMs,
+      enabled,
+      ...zoneSpec(item),
+      ...(item.motion === undefined
+        ? {}
+        : { motion: item.motion, gain: item.gain }),
+    };
   });
 }
 function readLocalMix(key, fallback, parse) {
@@ -44,6 +64,18 @@ function readLocalMix(key, fallback, parse) {
   }
 }
 function recipeStyle(part, level) {
+  if (part.motion != null)
+    return {
+      ...defaults,
+      fx: part.motion,
+      angle: 0,
+      colors: trialColor(part.motion, part.color),
+      react: 0,
+      level: Math.round((level * part.gain) / 100),
+      speed: part.speed,
+      blend: "screen",
+    };
+
   return {
     ...defaults,
     fx: 9,
@@ -52,6 +84,7 @@ function recipeStyle(part, level) {
     angle: 0,
     colors: defaults.colors,
     accent: part.color,
+    trigger: part.trigger,
     speed: part.speed,
     level,
     blend: "screen",
@@ -63,6 +96,8 @@ function mixLights(parts, level) {
     .map((p) =>
       prepare({
         ...recipeStyle(p, level),
+        targets: targetIds(p),
+        gate: p.sourceKeys,
         delayMs: p.delayMs,
         durationMs: p.durationMs,
       }),
@@ -70,37 +105,45 @@ function mixLights(parts, level) {
 }
 function mixPixel(lights, i, t, events) {
   let rgb = darkPixel;
-  if (events.length)
-    for (const step of lights)
-      rgb = composite(
-        rgb,
-        color(step, board.lamps[i], i, t, events),
-        "screen",
-        100,
-      );
+  for (const step of lights) {
+    if (step.targets && !step.targets.has(i)) continue;
+    const allowed = gateEvents(step.gate, events);
+    if (step.only && !allowed.length) continue;
+    rgb = composite(
+      rgb,
+      color(step, board.lamps[i], i, t, allowed),
+      "screen",
+      100,
+    );
+  }
   return rgb;
 }
 function makeMixLayers() {
   return mixTracks().map((part) => {
-    const layer = emptyLayer(all.length, reactions[part.react]);
+    const layer = emptyLayer(all.length, partName(part));
     layer.enabled = part.enabled;
-    layer.delayMs = part.delayMs;
-    layer.durationMs = part.durationMs;
+    if (part.sourceKeys) layer.sourceKeys = part.sourceKeys.slice();
+    if (part.motion == null) {
+      layer.delayMs = part.delayMs;
+      layer.durationMs = part.durationMs;
+    }
     const style = recipeStyle(part, +$("trialBrightness").value);
     for (const k of board.keys)
-      for (const i of k.ids) layer.pixels[i] = structuredClone(style);
+      if (!part.keys || part.keys.includes(k.code))
+        for (const i of k.ids) layer.pixels[i] = structuredClone(style);
     return layer;
   });
 }
 function mixLabel(parts) {
-  const names = parts.filter((p) => p.enabled).map((p) => reactions[p.react]);
+  const names = parts.filter((p) => p.enabled).map(partName);
   return (names.join(" + ") || "Без света").slice(0, 42);
 }
 function setMixUI(on) {
   trial.mixing = on;
-  trial.mixOff = false;
+  trial.mixOff ??= false;
   $("mixTab").setAttribute("aria-pressed", on);
-  for (const id of ["mixPanel", "mixBanks", "mixLibrary"]) $(id).hidden = !on;
+  for (const id of ["mixPanel", "mixBanks", "mixLibrary", "mixHistory"])
+    $(id).hidden = !on;
   for (const id of ["trialAll", "trialChoices", "trialSettings"])
     $(id).hidden = on;
   $("trialSearch").hidden = true;
@@ -116,12 +159,19 @@ function setMixUI(on) {
   trial.id = null;
   trial.back = trial.under = null;
   if (!trial.banks) {
-    trial.banks = readLocalMix("mixDesk", [startingMix(), []], (b) => [
-      readMix(b[0]),
-      readMix(b[1]),
-    ]);
+    trial.banks =
+      readLocalMix("mixDesk21", null, parseBanks) ??
+      readLocalMix("mixDesk", [startingMix(), []], (b) => [
+        readMix(b[0]),
+        readMix(b[1]),
+      ]);
     trial.bank = 0;
     trial.part = 0;
+    trial.history = trial.banks.map((parts) => ({
+      undo: [],
+      redo: [],
+      last: JSON.stringify(parts),
+    }));
   }
   resetTrial();
   drawMix();
@@ -137,11 +187,11 @@ function updateMix() {
   $("trialTitle").textContent = "Микс " + bank + "  /  " + mixLabel(parts);
   $("trialBrightness").nextElementSibling.value = level + "%";
   tintRange($("trialBrightness"));
-  const same =
-    trial.saved === JSON.stringify([trial.style, null, model, current]);
+  const same = trial.saved === trialSignature();
   $("trialSave").disabled = storageBlocked || !parts.length || same;
   $("trialSave").textContent = same ? "✓ Сохранено" : "Сохранить как профиль";
-  $("trialDemo").hidden = !on || trial.mixOff;
+  const interactive = parts.some((p) => p.enabled && p.react);
+  $("trialDemo").hidden = !interactive || trial.mixOff;
   $("trialBlack").disabled = !on && !trial.mixOff;
   $("trialBlack").lastChild.nodeValue = trial.mixOff ? "Включить" : "Погасить";
   $("trialHint").textContent =
@@ -155,8 +205,12 @@ function updateMix() {
         : !level
           ? "Увеличьте яркость"
           : on
-            ? "Нажмите клавишу или запустите пробу"
+            ? interactive
+              ? "Нажмите клавишу или запустите пробу"
+              : "Фон включён. Можно добавить отклик."
             : "Свет выключен");
+  syncZones();
+  syncMixHistory();
   const favorite = findMix(parts, level) >= 0;
   $("mixStar").disabled = !parts.length;
   $("mixStar").textContent = favorite ? "★" : "☆";
@@ -182,9 +236,13 @@ function drawMix() {
     b.setAttribute("aria-pressed", j === trial.part);
     b.classList.toggle("bypassed", !p.enabled);
     add(b, "i").style.background = p.color;
-    add(b, "span", reactions[p.react]);
+    add(b, "span", partName(p));
     b.title =
-      reactions[p.react] + " · " + p.delayMs + " мс + " + p.durationMs + " мс";
+      partName(p) +
+      " · " +
+      (p.motion == null
+        ? p.delayMs + " мс + " + p.durationMs + " мс"
+        : p.gain + "%");
     b.onclick = () => {
       trial.part = j;
       drawMix();
@@ -192,7 +250,18 @@ function drawMix() {
   });
   const part = currentPart();
   if (part) {
-    $("mixEffect").value = part.react;
+    const ambient = part.motion != null;
+    $("mixEffect").value = ambient ? "fx" + part.motion : part.react;
+    $("mixDelay").parentElement.hidden = $("mixDuration").parentElement.hidden =
+      ambient;
+    $("mixGain").parentElement.hidden = !ambient;
+    $("mixSpeed").parentElement.hidden =
+      ambient && [8, 9].includes(part.motion);
+    if (ambient) {
+      $("mixGain").value = part.gain;
+      $("mixGain").previousElementSibling.value = part.gain + "%";
+      tintRange($("mixGain"));
+    }
     $("mixColor").value = part.color;
     $("mixEnable").setAttribute("aria-pressed", part.enabled);
     $("mixEnable").textContent = part.enabled ? "Вкл" : "Выкл";
@@ -210,20 +279,51 @@ function drawMix() {
   }
   updateMix();
 }
-function commitMix(clear = true) {
+function commitMix(clear = true, group = null) {
   if (clear) resetTrial();
-  saveLocal("mixDesk", trial.banks);
+  const log = trial.history[trial.bank];
+  const next = JSON.stringify(mixTracks());
+  if (log.last !== next) {
+    if (!group || group !== log.group) {
+      log.undo.push(log.last);
+      if (log.undo.length > 60) log.undo.shift();
+    }
+    log.group = group;
+    log.redo = [];
+    log.last = next;
+    saveLocal("mixDesk21", trial.banks);
+  }
   drawMix();
 }
 function startMixDemo() {
   resetTrial();
-  const double = mixTracks().some((p) => p.enabled && pairedEffect(p.react));
-  for (const code of double ? ["KeyA", "KeyL"] : ["KeyG"])
-    trialDown(
-      board.keys.find((k) => k.code === code),
-      code,
-      true,
-    );
+  for (const k of demoMixKeys(mixTracks())) trialDown(k, k.code, true);
+}
+function demoMixKeys(parts) {
+  return [
+    ...new Set(parts.filter((p) => p.enabled && p.react).flatMap(demoCodes)),
+  ];
+}
+function parseBanks(b) {
+  return [readMix(b[0]), readMix(b[1])];
+}
+function syncMixHistory() {
+  const log = trial.history[trial.bank];
+  $("mixUndo").disabled = !log.undo.length;
+  $("mixRedo").disabled = !log.redo.length;
+}
+function restoreMix(redo) {
+  const log = trial.history[trial.bank];
+  const from = redo ? log.redo : log.undo,
+    to = redo ? log.undo : log.redo;
+  if (!from.length) return;
+  to.push(log.last);
+  log.last = from.pop();
+  log.group = null;
+  trial.banks[trial.bank] = JSON.parse(log.last);
+  resetTrial();
+  saveLocal("mixDesk21", trial.banks);
+  drawMix();
 }
 function mixPreset(parts, level) {
   if (!parts.length || !percent(level)) throw Error();
@@ -237,7 +337,7 @@ function findMix(parts, level) {
 }
 function saveMixList(next) {
   try {
-    localStorage.setItem("prism.mixes", JSON.stringify(next));
+    localStorage.setItem("prism.mixes21", JSON.stringify(next));
     favorites = next;
     return true;
   } catch {
@@ -290,14 +390,16 @@ function openMixList() {
       b,
       canvas,
       lights,
+      taps: demoMixKeys(parts).map(({ ids }) => ({
+        ...board.lamps[ids[0]],
+        ids,
+        time: 0,
+        up: 0.64,
+      })),
       end: Math.max(...parts.map((p) => (p.delayMs + p.durationMs) / 1000)),
     };
   });
   $("mixDialog").showModal();
-  const taps = ["KeyG", "KeyL"].map((code) => {
-    const { ids } = board.keys.find((k) => k.code === code);
-    return { ...board.lamps[ids[0]], ids, time: 0, up: 0.64 };
-  });
   let last = -Infinity;
   const start = performance.now();
   function paint(now) {
@@ -306,7 +408,7 @@ function openMixList() {
     if (now - last < 90) return;
     last = now;
     const visible = root.getBoundingClientRect();
-    for (const { b, canvas, lights, end } of entries) {
+    for (const { b, canvas, lights, end, taps } of entries) {
       const rect = b.getBoundingClientRect();
       if (
         !reduceMotion.matches &&
@@ -332,9 +434,13 @@ function openMixList() {
   paint(start);
 }
 function setupMix() {
-  favorites = readLocalMix("mixes", [], (list) =>
-    list.slice(0, 32).map((p) => mixPreset(p.parts, p.level)),
-  );
+  const readFavorites = (list) =>
+    list.slice(0, 32).map((p) => mixPreset(p.parts, p.level));
+  favorites =
+    readLocalMix("mixes21", null, readFavorites) ??
+    readLocalMix("mixes", [], readFavorites);
+  $("mixUndo").onclick = () => restoreMix(false);
+  $("mixRedo").onclick = () => restoreMix(true);
   $("mixTab").onclick = () => {
     if (!trial.mixing) setMixUI(true);
   };
@@ -354,8 +460,29 @@ function setupMix() {
     trial.bank = dest;
     commitMix(false);
   };
+  const effects = add($("mixEffect"), "optgroup");
+  effects.label = "Постоянный фон";
+  for (const id of backModes) effects.append(new Option(fxName(id), "fx" + id));
+  const taps = add($("mixEffect"), "optgroup");
+  taps.label = "Отклики";
   for (let i = 1; i < reactions.length; i++)
-    $("mixEffect").add(new Option(reactions[i], i));
+    taps.append(new Option(reactions[i], i));
+  $("mixEffect").oninput = (e) => {
+    const value = e.target.value;
+    const part = currentPart();
+    if (value.startsWith("fx")) {
+      part.motion = +value.slice(2);
+      part.gain ??= 30;
+      part.react = 0;
+      delete part.sourceKeys;
+      delete part.trigger;
+    } else {
+      part.react = +value;
+      delete part.motion;
+      delete part.gain;
+    }
+    commitMix();
+  };
   $("mixAdd").onclick = () => {
     const parts = mixTracks();
     if (parts.length === 4) return;
@@ -374,7 +501,7 @@ function setupMix() {
     commitMix();
   };
   for (const [id, key] of [
-    ["mixEffect", "react"],
+    ["mixGain", "gain"],
     ["mixColor", "color"],
     ["mixSpeed", "speed"],
     ["mixDelay", "delayMs"],
@@ -382,7 +509,10 @@ function setupMix() {
   ]) {
     $(id).oninput = (e) => {
       currentPart()[key] = key === "color" ? e.target.value : +e.target.value;
-      commitMix(false);
+      commitMix(false, id);
+    };
+    $(id).onchange = () => {
+      trial.history[trial.bank].group = null;
     };
   }
   $("mixStar").onclick = starMix;
@@ -391,7 +521,21 @@ function setupMix() {
   $("mixExport").onclick = () => {
     const item = mixPreset(mixTracks(), +$("trialBrightness").value);
     const file = new Blob(
-      [JSON.stringify({ format: "PrismMix", version: 1, ...item }, null, 2)],
+      [
+        JSON.stringify(
+          {
+            format: "PrismMix",
+            version: item.parts.some(
+              (p) => p.keys || p.sourceKeys || p.trigger || p.motion != null,
+            )
+              ? 2
+              : 1,
+            ...item,
+          },
+          null,
+          2,
+        ),
+      ],
       { type: "application/json" },
     );
     const a = document.createElement("a");
@@ -407,7 +551,8 @@ function setupMix() {
     try {
       if (file.size > 32768) throw Error();
       const data = JSON.parse(await file.text());
-      if (data?.format !== "PrismMix" || data.version !== 1) throw Error();
+      if (data?.format !== "PrismMix" || ![1, 2].includes(data.version))
+        throw Error();
       if ($("mixDialog").open) loadMixPreset(mixPreset(data.parts, data.level));
     } catch {
       $("mixNotice").textContent =

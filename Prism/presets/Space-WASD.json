@@ -1,0 +1,49 @@
+{
+  "format": "PrismMix",
+  "version": 2,
+  "level": 85,
+  "parts": [
+    {
+      "motion": 9,
+      "gain": 16,
+      "react": 0,
+      "color": "#55ddee",
+      "speed": 45,
+      "delayMs": 0,
+      "durationMs": 1200,
+      "enabled": true,
+      "keys": ["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"]
+    },
+    {
+      "react": 2,
+      "color": "#f4fcff",
+      "speed": 66,
+      "delayMs": 0,
+      "durationMs": 250,
+      "enabled": true,
+      "keys": ["KeyW", "KeyA", "KeyS", "KeyD"],
+      "sourceKeys": ["Space"]
+    },
+    {
+      "react": 1,
+      "color": "#964cff",
+      "speed": 42,
+      "delayMs": 70,
+      "durationMs": 1350,
+      "enabled": true,
+      "keys": ["KeyW", "KeyA", "KeyS", "KeyD"],
+      "sourceKeys": ["Space"]
+    },
+    {
+      "react": 36,
+      "color": "#ff9569",
+      "speed": 39,
+      "delayMs": 0,
+      "durationMs": 820,
+      "enabled": true,
+      "keys": ["Space"],
+      "sourceKeys": ["Space"],
+      "trigger": "release"
+    }
+  ]
+}

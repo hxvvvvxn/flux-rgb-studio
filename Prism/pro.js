@@ -21,6 +21,7 @@ function locked(any = false) {
 }
 function validLayer(l, n) {
   return (
+    validCodes(l.sourceKeys) &&
     (l.group === undefined ||
       (typeof l.group === "string" && l.group.length <= 24)) &&
     ["locked", "rev"].every(
@@ -130,6 +131,7 @@ function syncPro() {
   for (const id of ["rename", "deleteLayer", "raise", "lower"])
     $(id).disabled ||= lock;
   for (const id of ["layerBlend", "layerOpacity"]) $(id).disabled = lock;
+  syncLayerGate(l);
   $("layerTitle").textContent = l.name;
   $("lock").textContent = lock ? "Разблокировать" : "Заблокировать";
   proToggle("lock", lock);
