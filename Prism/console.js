@@ -11,6 +11,8 @@ const caseModes = {
   flow: "Поток RGB",
   holo: "Голограмма",
   pull: "Притяжение",
+  silver: "Ртуть",
+  ice: "Сияние льда",
 };
 const percent = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
 function validCase(zones) {
@@ -80,7 +82,11 @@ function layoutCase(root, position) {
       const w = rear ? 0.31 : 0.16,
         h = rear ? 0.48 : 0.31;
       const dot = add(root, "i", "", "caseDot");
-      position(dot, x - w / 2, y - h / 2, w, h);
+      position(dot, casePosition(x, zone, false) - w / 2, y - h / 2, w, h);
+      dot.dataset.zone = j;
+      dot.onclick = () => {
+        if (!testing && !playMode && !choosingCenter) focusZone(j);
+      };
       dot.title = zone + " · макет";
       const closest = board.lamps.reduce(
         (a, l, i) =>
@@ -164,7 +170,15 @@ function renderCase() {
     row.speed.disabled = ["layers", "off", "solid"].includes(mode);
     row.level.disabled = mode === "off";
     const effect =
-      { spectrum: 36, breath: 4, aurora: 56, flow: 54, holo: 55 }[mode] ?? 9;
+      {
+        spectrum: 36,
+        breath: 4,
+        aurora: 56,
+        flow: 54,
+        holo: 55,
+        silver: 57,
+        ice: 58,
+      }[mode] ?? 9;
     return prepare({
       ...defaults,
       mode,
@@ -182,6 +196,7 @@ function setupCase() {
   function open(on) {
     $("casePanel").hidden = !on;
     $("caseOpen").setAttribute("aria-expanded", on);
+    setZoneFocus(null);
     if (on) {
       renderCase();
       document.querySelector(".panels").scrollTop = 0;

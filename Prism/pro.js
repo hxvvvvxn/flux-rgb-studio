@@ -59,6 +59,8 @@ function fxPalette(id) {
       fullRGB,
       ["#59ffec", "#b59dff", "#ff64d1"],
       ["#00ffc4", "#388cff", "#cd55ff"],
+      ["#121823", "#8392ac", "#fffcf2"],
+      ["#a6ffe0", "#14db9e", "#7057ff"],
     ][id - 42] || fullRGB
   );
 }

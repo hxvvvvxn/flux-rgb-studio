@@ -232,6 +232,8 @@ function tryMode(b, id, isReaction) {
       preview = {
         cfg,
         origin,
+        partner:
+          isReaction && pairedEffect(id) ? demoPartner(origin, mask) : null,
         x,
         y,
         mask: mask.length === all.length ? null : mask,
@@ -262,6 +264,7 @@ function updateStrip(now) {
   }
 }
 function tab(value) {
+  if (reactTab !== value) resetShelf();
   endPreview();
   reactTab = value;
   $("motionTab").classList.toggle("active", !value);

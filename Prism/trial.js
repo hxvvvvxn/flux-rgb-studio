@@ -7,12 +7,14 @@ function trialTime() {
   return (performance.now() - trial.start) / 1000;
 }
 function resetTrial() {
+  endTrialHover();
   trial.events = [];
   trial.held.clear();
   trial.start = performance.now();
   for (const key of trial.keys.values()) key.classList.remove("down");
 }
 function trialDown(key, token, demo = false) {
+  endTrialHover();
   if (!key || !trial.cfg || trial.held.has(token)) return;
   const lamp = board.lamps[key.ids[Math.floor(key.ids.length / 2)]];
   const time = trialTime();
@@ -42,15 +44,15 @@ function trialUp(token) {
   if (!Array.from(trial.held.values()).some((h) => h.code === event.code))
     trial.keys.get(event.code).classList.remove("down");
 }
-function isTrialReactive() {
-  return trial.reaction || trial.id === 10 || trial.id === 11;
+function isTrialReactive(id = trial.id) {
+  return trial.reaction || id === 10 || id === 11;
 }
 function trialName() {
   return trial.reaction ? reactions[trial.id] : fxName(trial.id);
 }
 const trialLists = {
-  reaction: [1, 31, 35, 36, 29, 2],
-  motion: [0, 56, 54, 49, 36, 9],
+  reaction: [1, 37, 38, 39, 40, 2],
+  motion: [0, 57, 58, 54, 36, 9],
 };
 function openPreferredView() {
   // Don't cover profile automation or a recovery warning with a modal.
@@ -99,9 +101,62 @@ function trialBaseStyle() {
     colors: trialColor(fx, null),
   };
 }
-function configureTrial() {
-  const level = +$("trialBrightness").value,
+function trialStyle(id) {
+  const reactive = isTrialReactive(id),
+    hex = trial.tint,
+    level = +$("trialBrightness").value,
     speed = +$("trialSpeed").value;
+  // Spectrum has a fixed rainbow. Its editable counterpart is the RGB prism.
+  return {
+    ...defaults,
+    level,
+    speed,
+    angle: 0,
+    fx: trial.reaction ? 9 : id === 2 && hex ? 36 : id,
+    react: trial.reaction ? id : 0,
+    only: reactive,
+    colors: reactive ? defaults.colors : trialColor(id, hex),
+    accent: reactive ? hex : null,
+  };
+}
+// Hovering a tile has its own sample hits. The USB frame is always made from the selection.
+function endTrialHover() {
+  if (!trial) return;
+  clearTimeout(trial.hoverTimer);
+  if (trial.hover) $("trialTitle").textContent = trial.hover.title;
+  trial.hover = null;
+}
+function previewTrial(button, id, name) {
+  button.onpointerenter = (e) => {
+    endTrialHover();
+    if (
+      e.pointerType === "touch" ||
+      id === trial.id ||
+      trial.held.size ||
+      reduceMotion.matches
+    )
+      return;
+    trial.hoverTimer = setTimeout(() => {
+      if (!trial || !button.matches(":hover") || !$("trial").open) return;
+      const keys = pairedEffect(id) ? ["KeyA", "KeyL"] : ["KeyG"];
+      const taps = keys.map((code) => {
+        const { ids } = board.keys.find((k) => k.code === code);
+        return { ...board.lamps[ids[0]], ids, time: 0, up: 0.72 };
+      });
+      trial.hover = {
+        start: trialTime(),
+        cfg: prepare(trialStyle(id)),
+        taps,
+        title: $("trialTitle").textContent,
+      };
+      $("trialTitle").textContent = "Проба · " + name;
+    }, 300);
+  };
+  button.onpointerleave = endTrialHover;
+}
+function configureTrial() {
+  endTrialHover();
+  const level = +$("trialBrightness").value;
   for (const el of [$("trialBrightness"), $("trialSpeed")]) {
     el.nextElementSibling.value = el.value + "%";
     tintRange(el);
@@ -111,18 +166,7 @@ function configureTrial() {
   if (trial.id == null) {
     trial.style = trial.cfg = null;
   } else {
-    // Spectrum has a fixed rainbow. Its editable counterpart is the RGB prism.
-    trial.style = {
-      ...defaults,
-      level,
-      speed,
-      angle: 0,
-      fx: trial.reaction ? 9 : trial.id === 2 && hex ? 36 : trial.id,
-      react: trial.reaction ? trial.id : 0,
-      only: reactive,
-      colors: reactive ? defaults.colors : trialColor(trial.id, hex),
-      accent: reactive ? hex : null,
-    };
+    trial.style = trialStyle(trial.id);
     trial.cfg = prepare(trial.style);
   }
   trial.back = trialBaseStyle();
@@ -156,7 +200,9 @@ function configureTrial() {
             ? "Выберите другой эффект или настройте этот"
             : trial.id === 35
               ? "Зажмите две клавиши одновременно"
-              : "Нажмите клавишу на клавиатуре или на макете");
+              : trial.id === 38 || trial.id === 39
+                ? "Нажмите две клавиши подряд — например, A и L"
+                : "Нажмите клавишу на клавиатуре или на макете");
   for (const b of $("trialChoices").querySelectorAll("[data-mode]")) {
     const on = trial.id === Number(b.dataset.mode);
     b.classList.toggle("active", on);
@@ -211,6 +257,7 @@ function drawTrialChoices() {
     effectTile(button, id, name, trial.reaction);
     button.title = name;
     button.dataset.mode = id;
+    previewTrial(button, id, name);
     button.onclick = () => chooseTrial(id);
     const star = add(
       slot,
@@ -350,15 +397,7 @@ function trialBoard() {
     b.ariaLabel = k.label;
     b.dataset.code = k.code;
     b.classList.toggle("wide", k.label.length > 2);
-    // Leave room for the display, dial and arrow cluster without changing HID addresses.
-    let x = k.x;
-    if (centauri) {
-      if (k.code.startsWith("Arrow") || ["Insert", "Delete"].includes(k.code))
-        x += 1;
-      else if (k.y === 0 && k.x > 0)
-        x += k.x >= 10 ? 0.75 : k.x >= 5.75 ? 0.5 : 0.25;
-    }
-    place(b, x, k.y, k.w, 1);
+    place(b, keyPosition(k), k.y, k.w, 1);
     for (const id of k.ids) trial.lamps[id] = add(b, "i");
     add(b, "span", k.label);
     trial.keys.set(k.code, b);
@@ -377,6 +416,17 @@ function trialBoard() {
     };
   }
 }
+function trialPixel(cfg, i, t, events, scale, underTime) {
+  let rgb = color(cfg, board.lamps[i], i, t, events);
+  if (trial.under)
+    rgb = composite(
+      color(trial.under, board.lamps[i], i, underTime, []),
+      rgb,
+      "screen",
+      100,
+    );
+  return scale === 1 ? rgb : rgb.map((c) => Math.round(c * scale));
+}
 function renderTrial(now) {
   const time = trialTime(),
     p = profile(),
@@ -387,20 +437,25 @@ function renderTrial(now) {
   for (const i of all) {
     const node = trial.lamps[i];
     // No ambient or case lighting during a test. Keep calibration and hard mutes.
-    let rgb = darkPixel;
-    if (node && trial.cfg && !disabled && !mutedKeys.has(i)) {
-      rgb = color(trial.cfg, board.lamps[i], i, time, trial.events);
-      if (trial.under)
-        rgb = composite(
-          color(trial.under, board.lamps[i], i, time, []),
-          rgb,
-          "screen",
-          100,
-        );
-      if (scale !== 1) rgb = rgb.map((c) => Math.round(c * scale));
-    }
-    frame[p.map[i]] = rgb;
+    const enabled = node && !disabled && !mutedKeys.has(i);
+    const rgbOut =
+      enabled && trial.cfg
+        ? trialPixel(trial.cfg, i, time, trial.events, scale, time)
+        : darkPixel;
+    frame[p.map[i]] = rgbOut;
     if (!node) continue;
+    const hover = trial.hover;
+    const rgb =
+      hover && enabled
+        ? trialPixel(
+            hover.cfg,
+            i,
+            (time - hover.start) % 2,
+            hover.taps,
+            scale,
+            time,
+          )
+        : rgbOut;
     const css = rgb.some(Boolean) ? "rgb(" + rgb.join(",") + ")" : "";
     if (css !== node.rgb) {
       node.rgb = css;
@@ -493,7 +548,7 @@ function setupTrial() {
   $("trialDemo").onclick = () => {
     showTrialMessage("");
     resetTrial();
-    for (const code of trial.id === 35 ? ["KeyA", "KeyL"] : ["KeyG"])
+    for (const code of pairedEffect(trial.id) ? ["KeyA", "KeyL"] : ["KeyG"])
       trialDown(
         board.keys.find((k) => k.code === code),
         code,
@@ -540,6 +595,7 @@ function setupTrial() {
   });
   dialog.onclose = () => {
     if (dialog.open) return;
+    endTrialHover();
     hoveredTile = null;
     saveLocal("editor", true);
     trial = null;

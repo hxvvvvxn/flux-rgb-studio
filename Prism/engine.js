@@ -78,6 +78,8 @@ const reelEffects = [
   "Поток RGB",
   "Голограмма",
   "Аврора Pro",
+  "Ртуть",
+  "Сияние льда",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -127,6 +129,10 @@ const reactions = [
   "Воронка",
   "Электродуга",
   "Послесвечение",
+  "Горизонт событий",
+  "Неоновый след",
+  "Разряд",
+  "Инерция",
 ];
 const defaults = {
   fx: 0,
@@ -436,6 +442,131 @@ function contactColor(s, mode, l, id, now, hits, k, base) {
     ? mix(base, s.accentRGB || tint, (strength * (s.power ?? 100)) / 100)
     : base;
 }
+// Compute the moving contact geometry once per hit and sample it across the board.
+// Cache only the last instant for a held key. No state survives in a profile.
+const particleCache = new WeakMap();
+function sparks(h, age, s) {
+  const found = particleCache.get(h);
+  if (
+    found &&
+    found.age === age &&
+    found.angle === s.angle &&
+    found.reverse === s.reverse
+  )
+    return found.points;
+  const points = [];
+  for (let n = 0; n < 7; n++) {
+    const t = age - n * 0.024;
+    if (t < 0 || t >= 1.55) continue;
+    const sign = (n % 2 ? 1 : -1) * (s.reverse ? -1 : 1);
+    const x = sign * (2 + n * 0.78) * t;
+    const y = 8 * t * t - (4 + (n % 3) * 2) * t;
+    points.push({
+      x: x * s.cos - y * s.sin,
+      y: y * s.cos + x * s.sin,
+      hue: n / 7 + t * 0.22,
+    });
+  }
+  particleCache.set(h, { age, angle: s.angle, reverse: s.reverse, points });
+  return points;
+}
+function kineticColor(s, l, now, hits, base) {
+  const rate = ((0.45 + s.speed / 60) * 100) / (s.decay ?? 100);
+  let prev = null,
+    strength = 0,
+    hue = 0,
+    white = 0;
+  const width = 0.32 + 0.006 * s.size;
+  for (const h of hits) {
+    const span = contactWindow(h, s.trigger, now);
+    if (!span) continue;
+    const age = (now - span.start) * rate,
+      tail = Math.max(0, now - span.end) * rate;
+    const dx = l.x - h.x,
+      dy = l.y - h.y,
+      d = Math.hypot(dx, dy);
+    let alpha = 0,
+      f = 0,
+      shine = 0;
+    if (s.react === 37) {
+      // Infall accelerates near a dark core. Release collapses the disk.
+      if (tail > 0.68) continue;
+      const spin = ((s.reverse ? -1 : 1) * Math.atan2(dy, dx)) / Math.PI;
+      const r = d / (1 + width);
+      const phase = Math.sqrt(r + 0.01) * 1.46 + age * 1.46;
+      const arm = wave(phase + spin - 0.15 * Math.sin(r * 2)) ** 4;
+      const radius = clamp(0.17 + age * 2.3) * clamp(1 - tail / 0.68);
+      alpha =
+        clamp(radius * 5.2 - r) *
+        (0.18 + 0.82 * arm) *
+        clamp(d * 1.35) *
+        radius;
+      if (d < 0.1)
+        alpha = clamp(1 - age * 4) + clamp(1 - Math.abs(tail - 0.4) * 4);
+      f = phase * 0.5 + spin * 0.28;
+    } else if (s.react === 40) {
+      if (age > 1.72) continue;
+      alpha = clamp(1 - d) * clamp(1 - 4 * age);
+      for (const p of sparks(h, age, s)) {
+        const q = ((dx - p.x) ** 2 + (dy - p.y) ** 2) / (width * width);
+        const spark = clamp(1.7 - age) * Math.exp(-q);
+        if (spark > alpha) {
+          alpha = spark;
+          f = p.hue;
+          shine = 0.32 * spark;
+        }
+      }
+    } else {
+      // Join recent keystrokes in order, even after key-up.
+      const lightning = s.react === 39;
+      const a = prev;
+      prev = { h, span };
+      if (age > (lightning ? 0.8 : 1.55)) continue;
+      alpha =
+        clamp(1 - age * (lightning ? 2 : 0.75)) *
+        Math.exp((-d * d) / (width * width));
+      f = age * 0.48 + h.x * 0.055;
+      if (a && span.start - a.span.end < 0.65 && span.start >= a.span.start) {
+        const vx = h.x - a.h.x,
+          vy = h.y - a.h.y,
+          len = Math.hypot(vx, vy);
+        if (len > 0.01) {
+          const pos = clamp(1 + (dx * vx + dy * vy) / (len * len));
+          const along = (pos - 1) * len;
+          const jitter = lightning
+            ? Math.sin(pos * 21 + Math.floor(age * 16) * 3) *
+              Math.sin(Math.PI * pos) *
+              0.68
+            : 0;
+          const cross = (dy * vx - dx * vy) / len - jitter;
+          const edge = Math.hypot(
+            dx - (vx * along) / len,
+            dy - (vy * along) / len,
+          );
+          const beam = lightning
+            ? Math.exp(-((cross / (width * 0.95)) ** 2)) *
+              clamp(1.8 - edge) *
+              (0.6 + 0.4 * wave(age * 9)) *
+              clamp(1 - age * 1.5)
+            : Math.exp(-((edge / width) ** 2)) *
+              clamp(1 - age * 0.66) *
+              (0.4 + 0.6 * wave(pos * 0.6 - age * 1.55));
+          alpha = Math.max(alpha, beam);
+          f = pos * 0.65 - age * 0.5;
+          if (lightning) shine = 0.65 * beam;
+        }
+      }
+    }
+    if (alpha > strength) {
+      strength = alpha;
+      hue = f;
+      white = shine;
+    }
+  }
+  if (strength < 0.004) return base;
+  const tint = s.accentRGB || mix(palette(s.rgb, hue), [255, 255, 255], white);
+  return mix(base, tint, clamp((strength * (s.power ?? 100)) / 100));
+}
 function color(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
@@ -449,6 +580,30 @@ function color(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 57: {
+      // Reflections across the changing normal of a liquid surface.
+      const ax = 8 * u + t * 2.7 + 1.35 * Math.sin(10 * v - t * 3);
+      const ay = 9 * v - t * 1.9 + 1.2 * Math.sin(6 * u + t * 4);
+      const slope = 0.6 * Math.cos(ax) + 0.4 * Math.sin(ay);
+      const rim = Math.exp(-75 * (slope - 0.18) ** 2);
+      const steel = mix(s.rgb[0], s.rgb[1], clamp(0.52 + slope * 0.81));
+      rgb = mix(steel, s.rgb[2], rim);
+      g = 0.5 + 0.5 * wave(slope * 1.3);
+      break;
+    }
+    case 58: {
+      // Polar rays bend around a moving oval. Distance from the arc sets hue.
+      const a = u + 0.08 * Math.cos(t * 2.4);
+      const arc = v - 0.13 + 0.81 * a * a + 0.06 * Math.sin(12 * a + t * 3.2);
+      const ray = wave(
+        14 * a + 0.9 * arc + 0.45 * Math.sin(10 * a - t * 2) - t * 0.41,
+      );
+      const edge = Math.exp(-Math.abs(arc) * 28);
+      const sky = Math.exp(-Math.abs(arc) * (arc < 0 ? 6 : 42));
+      rgb = mix(mix(s.rgb[2], s.rgb[1], clamp(1 + arc * 4.4)), s.rgb[0], edge);
+      g = 0.035 + 0.55 * edge + 0.41 * sky * (0.18 + 0.82 * ray);
+      break;
+    }
     case 54: {
       // Advect pigment through two rotating eddies, with a bright meniscus.
       const ax = u + 0.19 * Math.sin(5 * v + 3 * t),
@@ -884,7 +1039,8 @@ function color(s, l, id, seconds, hits) {
   rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
-  if (mode >= 34 && mode <= 36)
+  if (mode >= 37) rgb = kineticColor(s, l, seconds, hits, rgb);
+  else if (mode >= 34 && mode <= 36)
     rgb = contactColor(s, mode, l, id, seconds, hits, k, rgb);
   else if (mode >= 31 && mode <= 33)
     rgb = pullColor(s, mode, l, seconds, hits, k, rgb);

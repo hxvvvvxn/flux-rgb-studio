@@ -1,0 +1,33 @@
+name: Package PRISM 1.5
+on:
+  push:
+    branches: [prism-rgb]
+    paths: ['.github/workflows/release-prism-1.5.yml']
+permissions: {}
+jobs:
+  package:
+    if: github.repository == 'hxvvvvxn/flux-rgb-studio' && github.ref == 'refs/heads/prism-rgb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch PRISM at the triggering commit
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Verify the engine and assemble the portable distribution
+        run: |
+          node Prism/test.cjs
+          curl -fsSL --retry 3 'https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip' -o "$RUNNER_TEMP/electron.zip"
+          bash Prism/packaging/assemble.sh "$RUNNER_TEMP/electron.zip" "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP/dist"
+          echo "08f390f6312f40b4d634ea85034ce23caf4e60366f5f49cb67b37ceac2ca0a21  Prism-1.5-Standalone-x64.zip" | sha256sum -c -
+      - name: Stage a new draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create prism-v1.5.0 --draft --latest=false --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" \
+            --title 'PRISM RGB Studio 1.5 · Windows x64' \
+            --notes-file Prism/packaging/release.md "$RUNNER_TEMP"/dist/*

@@ -260,6 +260,7 @@ function refresh() {
   store();
 }
 function switchProfile(i) {
+  closeZoneFocus();
   beginFade();
   soloLayer = null;
   clipIndex = 0;
@@ -459,6 +460,7 @@ function setupCanvas() {
     if (testing) $("cal").click();
     checkpoint();
     resetSequence();
+    closeZoneFocus();
     profile().stack = [];
     profile().active = -1;
     $("ontoLayer").checked = false;
@@ -580,7 +582,7 @@ function renderBoard() {
   leds = [];
   groups = [];
   const made = model === "68",
-    width = 17.35,
+    width = made ? 17.35 : 18.35,
     height = made ? 6.75 : 7.94,
     offset = made ? 1.38 : 1.3;
   root.style.aspectRatio = width + "/" + height;
@@ -600,7 +602,7 @@ function renderBoard() {
   }
   for (const k of board.keys) {
     const el = add(root, "div", "", k.label.length > 1 ? "key wide" : "key");
-    position(el, k.x + 0.044, k.y + 0.045, k.w - 0.088, 0.88);
+    position(el, keyPosition(k) + 0.044, k.y + 0.045, k.w - 0.088, 0.88);
     k.ids.forEach((id, j) => {
       const part = led(el, id);
       part.style.left = (j * 100) / k.ids.length + "%";
@@ -615,9 +617,9 @@ function renderBoard() {
       h = l.zone === "Панель" ? 0.21 : 0.35;
     position(
       el,
-      l.x - (l.w || w) / 2,
+      casePosition(l.x, l.zone, made) - (l.w || w) / 2,
       l.y - (l.h || h) / 2,
-      l.w || w,
+      (l.w || w) * (!made && l.zone === "Панель" ? 17 / 16 : 1),
       l.h || h,
     );
   });
@@ -630,13 +632,16 @@ function renderBoard() {
     const b = add($("groups"), "button", title);
     groups.push([b, list]);
     b.onclick = () => {
+      closeZoneFocus();
       tool = "select";
       select(list);
     };
   }
   group("Всё", all);
-  if (made || housing)
-    group("Клавиши", all.slice(0, made ? 70 : Number(model)));
+  group(
+    "Клавиши",
+    board.keys.flatMap((k) => k.ids),
+  );
   for (const [name, re] of [
     ["WASD", /^Key[WASD]$/],
     ["Стрелки", /^Arrow/],
@@ -648,11 +653,13 @@ function renderBoard() {
       board.keys.filter((k) => re.test(k.code)).flatMap((k) => k.ids),
     );
   }
-  for (const z of ["Панель", "Слева", "Справа"])
-    group(
-      z,
-      all.filter((i) => board.lamps[i].zone === z),
-    );
+  if (made)
+    for (const z of ["Панель", "Слева", "Справа"])
+      group(
+        z,
+        all.filter((i) => board.lamps[i].zone === z),
+      );
+  if (!made) mountZoneShortcuts();
   $("count").textContent =
     board.keys.length + " КЛАВИШ · " + all.length + " LED";
   $("probe").max = all.length - 1;
@@ -756,6 +763,8 @@ $("board").oncontextmenu = (e) => e.preventDefault();
 $("board").onpointerdown = (e) => {
   if (drag || ![0, 2].includes(e.button)) return;
   if (livePointer(e) || playMode || choosingCenter) return;
+  if (!testing && e.target.closest(".caseDot")) return;
+  closeZoneFocus();
   demoBrush = null;
   e.preventDefault();
   if (tool === "base" && !testing) changeTool("select");
@@ -875,6 +884,14 @@ window.onkeydown = (e) => {
 $("demo").onclick = () => {
   if (paused) $("pause").click();
   const key = board.keys.find((k) => k.code === "KeyG");
+  const origin =
+    tool === "brush" || tool === "base" || selected.size === all.length
+      ? key.ids
+      : [[...selected][0]];
+  if (pairedEffect(config().react)) {
+    const other = demoPartner(origin[0], tool === "brush" ? null : selected);
+    if (other != null) hit([other]);
+  }
   if (tool === "brush") {
     demoBrush = { s: prepare(brush), time: clock };
     hit(key.ids);
@@ -1019,6 +1036,7 @@ function sync() {
   syncDesktop();
   syncPro();
   syncFinish();
+  syncSelectionBar();
   const s = config();
   const mixed =
     !brushTools.includes(tool) &&
@@ -1205,6 +1223,15 @@ function frame(now, timer = false) {
         },
       ]
     : hits;
+  if (preview?.partner != null && preview.example) {
+    const l = board.lamps[preview.partner];
+    previewHits.push({
+      ...previewHits.at(-1),
+      x: l.x,
+      y: l.y,
+      ids: [preview.partner],
+    });
+  }
   if (demoBrush && clock - demoBrush.time > 2.3) demoBrush = null;
   const data = [],
     map = profile().map,
@@ -1259,6 +1286,7 @@ setupPro();
 setupFinish();
 setupLab();
 setupTrial();
+setupAtelier();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

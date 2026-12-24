@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 1.4</title>
+    <title>PRISM Studio · 1.5</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="finish.css" />
     <link rel="stylesheet" href="lab.css" />
     <link rel="stylesheet" href="trial.css" />
+    <link rel="stylesheet" href="atelier.css" />
   </head>
   <body>
     <header>
@@ -28,7 +29,7 @@
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 1.4</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 1.5</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -326,6 +327,38 @@
                 title="Вернуть свет всем отключённым клавишам"
               ></button
               ><span id="selected"></span>
+              <div
+                id="selectionBar"
+                hidden
+                role="group"
+                aria-label="Действия с выделением"
+              >
+                <button
+                  id="pickSelection"
+                  popovertarget="inkMenu"
+                  title="Быстрая заливка выделения"
+                >
+                  <i></i><span></span>⌄
+                </button>
+                <button
+                  id="splitInk"
+                  title="Перенести выделенные LED на отдельный слой"
+                  aria-label="Отделить на новый слой"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 9l9-5 9 5-9 5zM3 14l9 5 9-5" />
+                  </svg>
+                </button>
+                <button
+                  id="eraseInk"
+                  title="Стереть с активного слоя · Shift + Del"
+                  aria-label="Стереть выделение"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M10 19H6l-4-4L14 3l7 7-9 9h10M8 9l7 7" />
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="line paintbar">
               <span id="brushDot"></span><span id="target"></span>
@@ -405,11 +438,23 @@
                 </button>
 
                 <button class="active" id="motionTab">
-                  Эффекты <small>51</small></button
-                ><button id="reactionTab">Отклик <small>36</small></button
+                  Эффекты <small>53</small></button
+                ><button id="reactionTab">Отклик <small>40</small></button
                 ><button id="timeOpen">Таймлайн</button>
               </div>
               <div class="push"></div>
+              <label class="shelfSearch">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="10" cy="10" r="6.5" />
+                  <path d="M15 15l6 6" />
+                </svg>
+                <input
+                  type="search"
+                  id="filterFX"
+                  placeholder="Поиск"
+                  aria-label="Поиск в текущей вкладке"
+                />
+              </label>
               <label
                 class="toLayer"
                 title="Каждый эффект — отдельным слоем поверх текущего. Alt + клик действует один раз."
@@ -476,8 +521,13 @@
                 «Стоп» вернёт свет слоёв.</small
               >
             </section>
-            <div id="effects"></div>
-            <div id="reactGrid" hidden></div>
+            <div id="shelf">
+              <div id="effects"></div>
+              <div id="reactGrid" hidden></div>
+              <p id="noFX" hidden>
+                Ничего не найдено. <button id="clearFX">Сбросить поиск</button>
+              </p>
+            </div>
           </section>
         </div>
         <div class="panels">
@@ -494,6 +544,7 @@
               ><button id="caseReset">По слоям</button
               ><button id="caseClose" aria-label="Закрыть корпус">×</button>
             </div>
+            <div id="zoneTabs" role="group" aria-label="Зона корпуса"></div>
             <div id="caseRows"></div>
             <div id="caseHelp">
               <p>
@@ -624,7 +675,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 1.4</small>
+        ><small>PRISM · 1.5</small>
       </div>
     </main>
     <dialog id="naming">
@@ -908,7 +959,7 @@
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 1.4 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 1.5 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -975,6 +1026,15 @@
       </div>
       <small id="labStatus" role="status"></small>
     </dialog>
+    <div id="inkMenu" popover="auto">
+      <strong>Цвет выделения</strong>
+      <div id="inks"></div>
+      <div class="line">
+        <input id="customInk" type="color" aria-label="Свой цвет" />
+        <button id="applyInk">Залить цветом</button>
+      </div>
+      <button id="copyToBrush">Взять в кисть</button>
+    </div>
     <dialog id="trial" aria-label="Быстрый режим PRISM">
       <div class="simpleNav">
         <div class="simpleWidth">
@@ -1109,6 +1169,7 @@
     <script src="finish.js"></script>
     <script src="lab.js"></script>
     <script src="trial.js"></script>
+    <script src="atelier.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

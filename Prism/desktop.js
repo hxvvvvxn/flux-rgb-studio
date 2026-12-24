@@ -111,9 +111,10 @@ function reorderLayer(from, to) {
 }
 let draggedLayer = null;
 function bindLayerRow(row, button, index) {
-  row.draggable = true;
+  row.draggable = !profile().stack[index].locked;
   button.ondblclick = () => stackAction("rename");
   row.ondragstart = (e) => {
+    if (profile().stack[index]?.locked) return e.preventDefault();
     draggedLayer = index;
     e.dataTransfer.setData("text/plain", String(index));
     e.dataTransfer.effectAllowed = "move";
@@ -199,7 +200,7 @@ function effectTile(b, id, name, reaction) {
   add(b, "span", name);
   b.title = name + " · Alt + клик — отдельный слой";
   const colors =
-    id >= 36
+    !reaction && id >= 36
       ? fxPalette(id)
       : swatchThemes[(id * 5 + (reaction ? 3 : 0)) % swatchThemes.length];
   const cfg = prepare({
@@ -223,7 +224,7 @@ function effectTile(b, id, name, reaction) {
         ids: [38, 39],
       },
     ];
-    if (reaction && id === 35)
+    if (reaction && pairedEffect(id))
       hits.push({ time: 0.05, up: 0.9, x: 2, y: 2.5, ids: [28] });
     for (let x = 0; x < 26; x++) {
       let rgb = [0, 0, 0];

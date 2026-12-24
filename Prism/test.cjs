@@ -140,10 +140,10 @@ assert(
   ),
 );
 console.log(
-  "Layout, 6327 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 7257 effect combinations, RGB reports, Hive and device filters OK",
 );
 
-assert.equal(reactions.length, 37);
+assert.equal(reactions.length, 41);
 assert.deepEqual(
   composite([20, 40, 60], [60, 80, 100], "normal", 50),
   [40, 60, 80],
@@ -169,7 +169,7 @@ for (let react = 1; react < reactions.length; react++) {
     reactions[react],
   );
 }
-console.log("36 reactive modes and 3 blend modes OK");
+console.log("40 reactive modes and 3 blend modes OK");
 const stroke = { ...key, time: 0, ids: [20], up: null };
 for (const trigger of ["press", "hold", "release"]) {
   const s = prepare({ ...defaults, fx: 9, react: 2, trigger, only: true });
@@ -288,7 +288,7 @@ for (const model of ["68", "79", "81"]) {
   );
   assert.equal(bright(react(36, a, 14, released)), 0);
   const frames = new Set();
-  for (const fx of [54, 55, 56]) {
+  for (const fx of [54, 55, 56, 57, 58]) {
     const draw = (reverse, t) =>
       b.lamps.map((lamp, i) =>
         color(prepare({ ...defaults, fx, react: 0, reverse }), lamp, i, t, []),
@@ -298,7 +298,34 @@ for (const model of ["68", "79", "81"]) {
     assert.notDeepEqual(still, draw(true, 1));
     frames.add(JSON.stringify(still));
   }
-  assert.equal(frames.size, 3);
+  assert.equal(frames.size, 5);
+  for (const id of [37, 38, 39, 40]) {
+    const taps = [
+      { ...a, up: 0.1 },
+      { ...l, time: 0.2, up: 0.26 },
+    ];
+    assert.equal(bright(react(id, g, 5, taps)), 0);
+    if (id === 38 || id === 39) assert(bright(react(id, g, 0.3, taps)) > 0);
+    const frame = (t) =>
+      b.lamps.flatMap((lamp, i) => react(id, { ...lamp, ids: [i] }, t, taps));
+    assert.notDeepEqual(frame(0.27), frame(0.55));
+    for (const trigger of ["release", "hold"]) {
+      const cfg = prepare({
+        ...defaults,
+        fx: 9,
+        react: id,
+        only: true,
+        trigger,
+      });
+      const hit = { ...a, up: 0.72 };
+      assert.equal(bright(color(cfg, a, a.ids[0], 0.1, [hit])), 0);
+      assert(
+        bright(
+          color(cfg, a, a.ids[0], trigger === "release" ? 0.73 : 0.17, [hit]),
+        ) > 0,
+      );
+    }
+  }
 }
 console.log(
   "New animations, reverse, long holds, held chords and black release OK",

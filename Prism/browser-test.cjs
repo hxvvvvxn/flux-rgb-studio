@@ -83,7 +83,7 @@ const assert = require("node:assert/strict");
       await p.click("#undo");
       await p.click("#cal");
       assert.equal(await p.locator("#library").count(), 0);
-      assert.equal(await p.locator("#react option").count(), 37);
+      assert.equal(await p.locator("#react option").count(), 41);
       await p.click("#clear");
       await p.waitForFunction(
         () =>
@@ -291,7 +291,7 @@ const assert = require("node:assert/strict");
       "b7".padStart(3, "#"),
     );
     assert((await p.locator("#recent button").count()) > 0);
-    await p.locator("#effects button").last().click();
+    await p.locator("#effects button").nth(50).click();
     await p.click("#reverse");
     await p.locator("#directions button").nth(2).click();
     assert(
@@ -358,7 +358,7 @@ const assert = require("node:assert/strict");
     await p.click("#centerReset");
     assert(await p.evaluate(() => config().center === null));
     await p.click("#reactionTab");
-    assert.equal(await p.locator("#reactGrid button").count(), 36);
+    assert.equal(await p.locator("#reactGrid button").count(), 40);
     await p.locator("#reactGrid button").nth(1).click();
     await p.selectOption("#trigger", "release");
     await p.check("#only");

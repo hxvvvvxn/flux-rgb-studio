@@ -1,0 +1,453 @@
+/* A fixed tool row and a scrollable library keep the canvas still while browsing. */
+body[data-finish] .desk .fx {
+  background: var(--paper);
+  border-top: 1px solid var(--stroke);
+  container: library / inline-size;
+}
+#shelf {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 5px 5px 3px 1px;
+}
+.fx:has(:is(#timeline, #catalog):not([hidden])) :is(#shelf, .shelfSearch) {
+  display: none;
+}
+body[data-finish] :is(#effects, #reactGrid) {
+  display: grid;
+  overflow: visible;
+  grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: clamp(72px, 8.35vh, 95px);
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+body[data-finish] :is(#effects, #reactGrid) button {
+  cursor: grab;
+  min-width: 0;
+  min-height: 0;
+  gap: 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bed) 68%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--stroke), transparent 40%);
+  padding: 5px 4px;
+  font-size: 12px;
+  line-height: 1.16;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+body[data-finish] :is(#effects, #reactGrid) button span {
+  white-space: normal;
+  overflow-wrap: normal;
+  overflow: visible;
+}
+body[data-finish] :is(#effects, #reactGrid) canvas {
+  height: 23px;
+  width: 72px;
+}
+body[data-finish] :is(#effects, #reactGrid) button:hover {
+  border-color: var(--caption);
+  background: var(--soft);
+}
+body[data-finish] :is(#effects, #reactGrid) button.active {
+  border-color: var(--hot);
+  background: var(--selected);
+}
+body[data-finish] :is(#effects, #reactGrid) button:active {
+  cursor: grabbing;
+}
+:is(#effects, #reactGrid) .latest {
+  order: -1;
+}
+#noFX {
+  text-align: center;
+  color: var(--caption);
+  font-size: 13px;
+}
+#noFX button {
+  margin-left: 8px;
+  color: var(--hot);
+}
+.shelfSearch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--caption);
+  background: var(--bed);
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  padding: 0 8px;
+  margin-right: 12px;
+}
+.shelfSearch:focus-within {
+  border-color: var(--hot);
+}
+#filterFX {
+  font: inherit;
+  font-size: 12px;
+  min-width: 0;
+  width: clamp(76px, 10vw, 148px);
+  background: none;
+  color: var(--ink);
+  padding: 6px 0;
+  border: none;
+  outline: 0;
+}
+.shelfSearch svg,
+#selectionBar svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container library (max-width:755px) {
+  #fxTabs {
+    gap: 10px;
+  }
+  #fxTabs button small,
+  #catalogOpen svg {
+    display: none;
+  }
+  .shelfSearch {
+    margin-right: 4px;
+    padding-inline: 5px;
+  }
+  #filterFX {
+    width: 68px;
+  }
+}
+@container library (max-width:565px) {
+  .fx > .line:first-child {
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-block: 4px;
+  }
+  #fxTabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #fxTabs button,
+  #fxTabs button.active,
+  #fxTabs #catalogOpen {
+    min-height: 25px;
+    padding: 3px 0;
+  }
+  .shelfSearch {
+    order: 1;
+  }
+  .toLayer {
+    order: 2;
+  }
+  #filterFX {
+    width: 120px;
+  }
+}
+@media (max-width: 980px) {
+  #shelf {
+    max-height: 320px;
+    flex: auto;
+  }
+}
+.stage .strip {
+  container: tools / inline-size;
+  align-items: center;
+}
+#selectionBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.strip:has(#selectionBar:not([hidden])) #selected {
+  display: none;
+}
+#selectionBar button {
+  padding: 3px 5px;
+  min-height: 26px;
+  gap: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body[data-finish] #pickSelection {
+  background: var(--selected);
+  color: var(--hot);
+  font-size: 12px;
+  padding-inline: 7px;
+  border-radius: 8px;
+}
+#pickSelection i {
+  width: 13px;
+  height: 13px;
+  box-shadow: 0 0 0 1px #8887 inset;
+  border-radius: 4px;
+}
+#selectionBar button:not(:disabled):hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+#groups {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#groups button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@container tools (max-width:760px) {
+  #groups button {
+    font-size: 11px;
+    padding: 3px;
+  }
+  #groups {
+    gap: 0;
+  }
+  #selected {
+    display: none;
+  }
+}
+body[data-finish] #inkMenu {
+  inset: auto;
+  position: fixed;
+  margin: 0;
+  width: 220px;
+  padding: 14px;
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  box-shadow:
+    0 12px 40px #0005,
+    0 1px 5px #0002;
+  font-size: 13px;
+}
+#inkMenu:popover-open {
+  display: grid;
+  gap: 10px;
+}
+#inks {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+#inks button {
+  border: 0;
+  min-height: 25px;
+  height: 25px;
+  padding: 0;
+  box-shadow: inset 0 1px #fff3;
+  border-radius: 7px;
+}
+#inks button:hover {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+#inkMenu .line {
+  flex-wrap: nowrap;
+}
+#customInk {
+  width: 36px;
+  height: 29px;
+  cursor: pointer;
+  background: var(--bed);
+  border: 1px solid var(--stroke);
+  padding: 0 2px;
+}
+#applyInk,
+#copyToBrush {
+  flex: 1;
+  min-height: 29px;
+  font-size: 12px;
+  padding: 5px;
+  color: var(--ink);
+  background: var(--soft);
+}
+#copyToBrush {
+  color: var(--hot);
+  background: var(--selected);
+}
+#board .led.dropLED,
+#board.dropField,
+#newLayer.dropTarget {
+  outline: 2px solid var(--hot) !important;
+  outline-offset: 1px;
+}
+#board .led.dropLED {
+  outline-offset: -1px;
+  z-index: 4;
+}
+#zoneTabs {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border-radius: 9px;
+  padding: 3px;
+  margin-top: 8px;
+  background: var(--bed);
+}
+#casePanel #zoneTabs button {
+  flex: 1;
+  color: var(--caption);
+  font-size: 11px;
+  padding: 6px 2px;
+  min-width: 0;
+  background: none;
+  border: 0;
+  white-space: nowrap;
+  box-shadow: none;
+}
+body[data-finish]
+  :is(#casePanel #zoneTabs, #groups)
+  button[data-case-tab][aria-pressed="true"] {
+  color: var(--hot);
+  background: var(--selected);
+}
+#board .caseDot {
+  cursor: pointer;
+}
+#board :is(.caseDot:hover, .focusStrip) {
+  outline: 1px solid var(--hot);
+  outline-offset: 1px;
+}
+body[data-finish] #casePanel {
+  color: var(--ink);
+  background: var(--paper);
+}
+body[data-finish] .caseCard {
+  border: 1px solid var(--stroke);
+  background: var(--bed);
+  border-radius: 12px;
+}
+#board.centauri:before {
+  inset-inline: 2.6cqw;
+}
+body[data-finish] #stack .layerRow {
+  border-radius: 9px;
+  min-height: 34px;
+}
+body[data-finish] #stack .layerRow:hover:not(.picked) {
+  background: var(--soft);
+}
+body[data-finish] #stack .layerRow.muted .layerName {
+  opacity: 0.52;
+}
+#stack .layerRow:has(.padlock[aria-pressed="true"]) .layerName {
+  cursor: default;
+}
+body[data-finish] #stack .layerRow[data-drop="before"] {
+  border-top: 2px solid var(--hot);
+}
+body[data-finish] #stack .layerRow[data-drop="after"] {
+  border-bottom: 2px solid var(--hot);
+}
+#layerLevel label {
+  font-size: 12px;
+}
+body[data-finish] .stage .paintbar {
+  background: color-mix(in srgb, var(--bed), var(--paper) 62%);
+}
+body[data-finish] #trialStage {
+  background: radial-gradient(
+    ellipse at 50% 20%,
+    color-mix(in srgb, var(--bed), var(--ink) 16%),
+    var(--bed) 78%
+  );
+  border-color: var(--stroke);
+}
+body[data-finish] #trialStage:before {
+  background: radial-gradient(
+      color-mix(in srgb, var(--ink) 13%, transparent) 0.8px,
+      transparent 1px
+    )
+    center/16px 16px;
+}
+body[data-finish] #trial :is(#trialTitle, #trialHint, #trialDevice) {
+  color: var(--ink);
+}
+body[data-finish] #trial :is(#trialHint, #trialDevice) {
+  color: var(--caption);
+}
+body[data-finish] #trial .wordmark {
+  font-weight: 780;
+  letter-spacing: 0.13em;
+}
+body[data-finish] .trialKey i:not(.lit) {
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    #272a2e,
+    #383c42 75%,
+    #2d3034
+  );
+  box-shadow:
+    inset 0 0.11cqw 0.13cqw #fff3,
+    inset 0 -0.31cqw 0.14cqw #0004,
+    0 0.17cqw #08090a;
+}
+body[data-finish] .trialKey i.lit {
+  background:
+    radial-gradient(ellipse at 50% 36%, #05072242, transparent 82%),
+    var(--light);
+  box-shadow:
+    inset 0 0.11cqw 0.09cqw #fff6,
+    inset 0 -0.27cqw 0.14cqw #0003,
+    0 0 0.55cqw color-mix(in srgb, var(--light) 65%, transparent),
+    0 0 1.24cqw color-mix(in srgb, var(--light) 28%, transparent);
+}
+body[data-finish="ivory"] #trialBoard:after {
+  background: linear-gradient(
+    140deg,
+    #fbfaf6,
+    #c0bdb4 45%,
+    #e0dbd2 82%,
+    #f6f4f0
+  );
+}
+body[data-finish="ivory"] #trialBoard:before {
+  background: #aba79f;
+}
+body[data-finish="ivory"] .trialKey i:not(.lit) {
+  background: radial-gradient(ellipse at 50% 31%, #ece9e2, #fffcf6);
+  box-shadow:
+    inset 0 -0.29cqw 0.13cqw #bdb7ad,
+    0 0.14cqw #7773;
+}
+body[data-finish="ivory"] .trialKey:not(:has(.lit)) span {
+  color: #554e48;
+  text-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #trial .trialSlot button,
+  #trial .trialTabs button {
+    transition:
+      background 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease;
+  }
+  .trialKey i {
+    transition: transform 0.09s ease;
+  }
+  .trialKey.down i {
+    transform: translateY(0.16cqw);
+  }
+  #selectionBar:not([hidden]),
+  #inkMenu:popover-open {
+    animation: appear 0.14s ease-out;
+  }
+}
+body[data-finish="ivory"] #trial #trialDemo {
+  background: var(--paper);
+  border-color: var(--stroke);
+  color: var(--ink);
+}
+body[data-finish="ivory"] #trial #trialDemo:hover {
+  color: var(--hot);
+  border-color: var(--hot);
+}

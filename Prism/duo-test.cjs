@@ -93,7 +93,7 @@ const { chromium } = require("playwright");
     await click("undo");
     await click("newLayer");
     await click("reactionTab");
-    await p.locator("#reactGrid button").last().click();
+    await p.locator("#reactGrid button").nth(35).click();
     assert(
       await p.evaluate(() =>
         activeLayer().pixels.every(
