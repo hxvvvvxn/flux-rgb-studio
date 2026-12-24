@@ -272,13 +272,13 @@ function animateTiles(now) {
     active?.paintTile?.(reactTab ? (now / 1000) % 2 : now / 1000);
   }
 }
-function catalogShape(btn, item) {
+function catalogShape(btn, item, styles = recipe(board,item)) {
   const canvas = add(btn, "canvas");
   canvas.width = 236;
   canvas.height = 84;
   canvas.setAttribute("aria-hidden", "true");
   const c = canvas.getContext("2d"),
-    settings = recipe(board, item).map(prepare);
+    settings = styles.map(prepare);
   const origin = board.lamps[board.keys.find((k) => k.code === "KeyG").ids[0]];
   function draw(time) {
     for (const k of board.keys) {

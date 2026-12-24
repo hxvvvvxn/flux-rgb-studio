@@ -263,7 +263,7 @@ function refresh() {
   homeSync();
 }
 function switchProfile(i) {
-  home.isolate=false;home.selectedResponse=null;
+  home.isolate=false;home.selectedResponse=null;resetArea();
   closeZoneFocus();
   beginFade();
   soloLayer = null;
@@ -295,7 +295,9 @@ function switchProfile(i) {
   refresh();
 }
 function snapshot() {
-  return { state: structuredClone(profile()), tool, ids: [...selected] };
+  return { state: structuredClone(profile()), tool, ids: [...selected],
+    area:profile().stack.indexOf(home.area),
+    response:profile().stack.indexOf(home.selectedResponse) };
 }
 function syncHistory() {
   $("undo").disabled = !historyStack.length;
@@ -314,6 +316,9 @@ function restore(from, to) {
   soloLayer = null;
   scrub = false;
   profiles[current] = entry.state;
+  home.picking=null;
+  home.area=profile().stack[entry.area]||null;
+  home.selectedResponse=profile().stack[entry.response]||null;
   tool = entry.tool;
   selected = new Set(entry.ids);
   refresh();

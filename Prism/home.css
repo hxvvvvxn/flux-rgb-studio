@@ -740,3 +740,67 @@ body.atHome {
   min-height: 28px;
   font-size: 12px;
 }
+#home #hArea {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 4px 10px;
+  color: var(--hot);
+  background: var(--selected);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#home .areaList {
+  margin-bottom: 12px;
+}
+#home .areaList button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#home .areaHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+#home .areaHeading strong {
+  color: var(--hot);
+  font-size: 15px;
+}
+#home .areaJump {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 23px;
+  color: var(--hot);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#home .areaJump:after {
+  content: "↗";
+  font-size: 11px;
+}
+#home #areaDone {
+  background: var(--hot);
+  color: var(--bed);
+  width: 100%;
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  #home #hHead {
+    gap: 7px;
+  }
+}
+#home #board .key.areaOutline {
+  outline: 2px solid var(--hot);
+  outline-offset: -1px;
+  z-index: 2;
+}
+#home .areaName {
+  display: grid;
+  max-width: 320px;
+  gap: 6px;
+  color: var(--caption);
+}
+#home .areaName input {
+  color: var(--ink);
+}

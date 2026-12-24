@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 2.2</title>
+    <title>PRISM Studio · 2.3</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -7081,12 +7081,76 @@ body.atHome {
   min-height: 28px;
   font-size: 12px;
 }
+#home #hArea {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 4px 10px;
+  color: var(--hot);
+  background: var(--selected);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#home .areaList {
+  margin-bottom: 12px;
+}
+#home .areaList button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#home .areaHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+#home .areaHeading strong {
+  color: var(--hot);
+  font-size: 15px;
+}
+#home .areaJump {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 23px;
+  color: var(--hot);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#home .areaJump:after {
+  content: "↗";
+  font-size: 11px;
+}
+#home #areaDone {
+  background: var(--hot);
+  color: var(--bed);
+  width: 100%;
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  #home #hHead {
+    gap: 7px;
+  }
+}
+#home #board .key.areaOutline {
+  outline: 2px solid var(--hot);
+  outline-offset: -1px;
+  z-index: 2;
+}
+#home .areaName {
+  display: grid;
+  max-width: 320px;
+  gap: 6px;
+  color: var(--caption);
+}
+#home .areaName input {
+  color: var(--ink);
+}
 </style>
   </head>
   <body>
     <div id="home" hidden>
       <div id="hBar">
-        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.2</small></div>
+        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.3</small></div>
         <button id="hModel"></button><span id="hLink"></span>
         <button id="hUndo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4"/></svg></button>
         <button id="hRedo" aria-label="Повторить"><svg viewBox="0 0 24 24"><path d="m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h4"/></svg></button>
@@ -7106,7 +7170,7 @@ body.atHome {
         </div>
       </div>
       <div id="hBottom">
-        <div id="hHead"><h2 id="hTitle"></h2><button id="hRoute" hidden>Клавиши</button><span id="homeNote" role="status"></span><small id="hStored"></small><button id="hBlank">+ Пустой профиль</button></div>
+        <div id="hHead"><h2 id="hTitle"></h2><button id="hRoute" hidden>Клавиши</button><button id="hArea" hidden>+ Зона</button><span id="homeNote" role="status"></span><small id="hStored"></small><button id="hBlank">+ Пустой профиль</button></div>
         <div id="hContent"><div id="hLibrary"></div><div id="hDetails"></div></div>
       </div>
     </div>
@@ -7122,7 +7186,7 @@ body.atHome {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 2.2</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.3</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -7769,7 +7833,7 @@ body.atHome {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 2.2</small>
+        ><small>PRISM · 2.3</small>
       </div>
     </main>
     <dialog id="naming">
@@ -8080,7 +8144,7 @@ body.atHome {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 2.2 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.3 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -12824,13 +12888,13 @@ function animateTiles(now) {
     active?.paintTile?.(reactTab ? (now / 1000) % 2 : now / 1000);
   }
 }
-function catalogShape(btn, item) {
+function catalogShape(btn, item, styles = recipe(board,item)) {
   const canvas = add(btn, "canvas");
   canvas.width = 236;
   canvas.height = 84;
   canvas.setAttribute("aria-hidden", "true");
   const c = canvas.getContext("2d"),
-    settings = recipe(board, item).map(prepare);
+    settings = styles.map(prepare);
   const origin = board.lamps[board.keys.find((k) => k.code === "KeyG").ids[0]];
   function draw(time) {
     for (const k of board.keys) {
@@ -14173,7 +14237,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 2.2 · последняя версия";
+        : "PRISM 2.3 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -16611,6 +16675,407 @@ function setupZones() {
 </script>
     <script>"use strict";
 
+// The selection is temporary. Create a normal, sparse profile layer only when
+// the user selects an effect. Cancel and navigation never consume a layer.
+const areaGroups = [
+  ["WASD", /^Key[WASD]$/],
+  ["Стрелки", /^Arrow/],
+  ["Пробел", /^Space$/],
+  ["Цифры", /^Digit/],
+  ["F1–12", /^F\d/],
+  ["Все", /.*/],
+];
+function areaKeys(layer) {
+  return board.keys.filter((k) =>
+    k.ids.some(
+      (i) => layer.pixels[i] && (!layer.mask || layer.mask.includes(i)),
+    ),
+  );
+}
+function areaTitle(keys) {
+  if (!keys.length) return "Нет клавиш";
+  const match = areaGroups.find(
+    ([, re]) =>
+      keys.every((k) => re.test(k.code)) &&
+      board.keys.filter((k) => re.test(k.code)).length === keys.length,
+  );
+  if (match) return match[0];
+  return keys.length <= 3
+    ? keyNames(keys.map((k) => k.code))
+    : "Клавиш · " + keys.length;
+}
+function isArea(l) {
+  return (
+    l?.role === "zone" &&
+    l.pixels.some(Boolean) &&
+    l.pixels.every((s) => !s || (!s.only && !homeReact(s) && !isRoute(s.fx)))
+  );
+}
+function currentArea() {
+  return profile().stack.includes(home.area) && isArea(home.area)
+    ? home.area
+    : null;
+}
+function resetArea() {
+  home.picking = null;
+  home.area = null;
+  home.routing = null;
+}
+function areaPick(layer = null) {
+  const reaction = home.page === "response";
+  if (!homeGuard(layer)) return;
+  home.routing = null;
+  home.isolate = false;
+  home.query = "";
+  home.picking = {
+    layer,
+    reaction,
+    keys: new Set(layer ? areaKeys(layer) : []),
+  };
+  homeNote("");
+  homeSync(true);
+}
+function areaCancel() {
+  home.picking = null;
+  homeNote("");
+  homeSync(true);
+}
+function areaRefresh() {
+  const { keys } = home.picking;
+  for (const k of board.keys)
+    k.caption.parentElement.classList.toggle("routed", keys.has(k));
+  $("areaCount").textContent = areaTitle([...keys]);
+  $("hState").textContent = keys.size
+    ? "Выбрано клавиш · " + keys.size
+    : "Выберите клавиши на макете";
+  for (const b of $("areaGroups").children)
+    b.setAttribute(
+      "aria-pressed",
+      b.codes?.length === keys.size && b.codes.every((k) => keys.has(k)),
+    );
+  $("areaClear").disabled = !keys.size;
+  if ($("areaDone")) $("areaDone").disabled = !keys.size;
+  homeNote("");
+}
+function areaDetails(root) {
+  const { layer } = home.picking;
+  const heading = add(root, "div", "", "areaHeading");
+  add(heading, "strong").id = "areaCount";
+  homeButton(heading, "Отмена", areaCancel);
+  const row = add(root, "div", "", "hOptions");
+  row.id = "areaGroups";
+  for (const [name, re] of areaGroups) {
+    const group = board.keys.filter((k) => re.test(k.code));
+    if (!group.length) continue;
+    const b = homeButton(row, name, (e) => {
+      if (!e.shiftKey) home.picking.keys.clear();
+      for (const k of group) home.picking.keys.add(k);
+      areaRefresh();
+    });
+    b.codes = group;
+  }
+  homeButton(row, "Сбросить", () => {
+    home.picking.keys.clear();
+    areaRefresh();
+  }).id = "areaClear";
+  add(
+    root,
+    "p",
+    "Проведите мышью по клавишам. Правая кнопка убирает их, Shift добавляет группу.",
+  );
+  if (layer) homeButton(root, "Применить", () => areaCommit()).id = "areaDone";
+  else add(root, "b", "Затем выберите эффект слева.");
+  areaRefresh();
+}
+function areaStyle(fx) {
+  return {
+    ...defaults,
+    fx,
+    react: 0,
+    level: 100,
+    blend: "normal",
+    colors: [...(fx >= reelStart ? fxPalette(fx) : defaults.colors)],
+  };
+}
+function areaCommit(id) {
+  const { keys, layer, reaction } = home.picking;
+  if (!keys.size) return homeNote("Сначала выберите клавиши.");
+  if (!homeGuard(layer)) return;
+  const p = profile();
+  // Split an embedded response so a newly added zone cannot obscure it.
+  const split = !layer && p.background && p.settings.some(homeReact);
+  if (split && p.stack.length + 2 > limitLayers)
+    return homeNote("Для зоны и встроенного отклика нужны два свободных слоя.");
+  const name = areaTitle([...keys]);
+  const ids = new Set([...keys].flatMap((k) => k.ids));
+  home.picking = null;
+  homeNote("");
+  homeEdit((p) => {
+    if (split) home.selectedResponse = homeExtract(p);
+    const target = layer || emptyLayer(all.length, name);
+    if (!layer) {
+      if (reaction) {
+        target.name = reactions[id] + " · " + name;
+        p.stack.push(target);
+        home.selectedResponse = target;
+      } else {
+        target.role = "zone";
+        const at = p.stack.findIndex((l) => l === homeInk() || homePure(l));
+        p.stack.splice(at < 0 ? p.stack.length : at, 0, target);
+      }
+    }
+    const sample = layer
+      ? layer.pixels.find(Boolean)
+      : reaction
+        ? {
+            ...defaults,
+            fx: 9,
+            react: id,
+            only: true,
+            level: 100,
+            blend: "screen",
+          }
+        : areaStyle(id);
+    if (layer) {
+      const value = $("areaName").value.trim();
+      target.name = value || name;
+    }
+    target.pixels = all.map((i) =>
+      ids.has(i) ? target.pixels[i] || structuredClone(sample) : null,
+    );
+    delete target.mask;
+    if (!reaction) home.area = target;
+    p.active = p.stack.indexOf(target);
+  });
+  if (reaction) homeDemo();
+}
+function areaEdit(layer, changes, record, rebuild) {
+  if (!homeGuard(layer)) return;
+  homeEdit(
+    (p) => {
+      p.active = p.stack.indexOf(layer);
+      layer.enabled = changes !== null;
+      if (!changes) return;
+      const patch = changes.fx == null ? changes : motionChange(changes.fx);
+      for (const s of layer.pixels)
+        if (s) Object.assign(s, structuredClone(patch));
+    },
+    record,
+    rebuild,
+  );
+}
+function areaSelect(l) {
+  home.area = l;
+  home.query = "";
+  homeNote("");
+  homeSync(true);
+}
+function areaList(root) {
+  const zones = profile().stack.filter(isArea);
+  if (!zones.length) return;
+  const row = add(root, "div", "", "hOptions areaList");
+  homeButton(row, "Фон", () => areaSelect(null), !currentArea());
+  for (const l of zones) {
+    const b = homeButton(
+      row,
+      (l.enabled ? "" : "○ ") + l.name,
+      () => areaSelect(l),
+      currentArea() === l,
+    );
+    areaHint(b, l);
+    b.ariaLabel = "Зона " + l.name + " · " + fxName(l.pixels.find(Boolean).fx);
+  }
+}
+function areaStartStroke(k, e) {
+  const keys = home.picking.keys;
+  home.stroke = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    visited: new Set([k]),
+    pick: keys,
+    remove: e.button === 2 || (keys.has(k) && !e.shiftKey),
+  };
+  areaMark(k, home.stroke);
+}
+function areaMark(k, d) {
+  if (d.remove) d.pick.delete(k);
+  else d.pick.add(k);
+  areaRefresh();
+}
+
+// A starter is assembled from regular editable layers. Match physical key codes,
+// including all Space LEDs, rather than assuming a particular matrix layout.
+const areaStarters = [
+  {
+    name: "Стартовая сетка",
+    note: "Пробел запускает белую вспышку на WASD.",
+    zones: [
+      ["WASD", /^Key[WASD]$/, 1, "Ледник", 100, 52],
+      ["Стрелки", /^Arrow/, 4, "Лава", 88, 22],
+      ["Пробел", /^Space$/, 9, "Кобальт", 38, 0],
+    ],
+    hit: [2, /^Key[WASD]$/, "#ffffff", "press", ["Space"]],
+  },
+  {
+    name: "Северный порт",
+    note: "Холодная волна по буквам и ледяное кольцо от нажатия.",
+    zones: [
+      ["Буквы", /^Key/, 0, "Полярное сияние", 45, 18],
+      ["Цифры", /^Digit/, 8, "Ледник", 83, 0],
+      ["Навигация", /^Arrow|^Escape$|^Enter$/, 4, "Ледник", 90, 29],
+    ],
+    hit: [1, /.*/, "#77f1ff", "press"],
+  },
+  {
+    name: "Тёмная комната",
+    note: "Подсвечены только ориентиры. При отпускании остаётся тёплый след.",
+    zones: [
+      ["Ориентиры", /^Key[FJ]$/, 9, "Янтарь", 50, 0],
+      ["Пробел", /^Space$/, 4, "Янтарь", 14, 12],
+      ["Выход", /^Escape$/, 9, "Лава", 35, 0],
+    ],
+    hit: [36, /.*/, "#ff9954", "release"],
+  },
+  {
+    name: "Два полюса",
+    note: "Левая и правая половины светятся навстречу друг другу. Зажмите A и L.",
+    zones: [
+      [
+        "Левый блок",
+        /^Key[QWERTASDFGZXCVB]$|Left$|^Digit[12345]$/,
+        1,
+        "Лава",
+        80,
+        35,
+      ],
+      [
+        "Правый блок",
+        /^Key[YUIOPHJKLNM]$|Right$|^Digit[67890]$/,
+        1,
+        "Ледник",
+        80,
+        35,
+        180,
+      ],
+      ["Центр", /^Space$/, 9, "Дымка", 25, 0],
+    ],
+    hit: [35, /.*/, "#f7f4ff", "press"],
+  },
+  {
+    name: "Сакура",
+    note: "Розовые блики на буквах. При нажатии разлетаются лепестки.",
+    zones: [
+      ["Сад", /^Key/, 18, "Сакура", 64, 27],
+      ["Контур", /^Digit|^F\d/, 8, "Розовый лёд", 45, 0],
+      ["Акценты", /^Space$|^Enter$|^Shift/, 4, "Сакура", 84, 20],
+    ],
+    hit: [19, /.*/, "#ff6eae", "press"],
+  },
+  {
+    name: "Ритм",
+    note: "Удерживайте D, F, J или K, чтобы зажечь нижний ряд.",
+    zones: [
+      ["Левая пара", /^Key[DF]$/, 9, "Матрица", 96, 0],
+      ["Правая пара", /^Key[JK]$/, 9, "Сакура", 96, 0],
+      ["Дорожка", /^Digit/, 5, "Медуза", 80, 49],
+    ],
+    hit: [
+      2,
+      /^Space$|^Alt|^Control/,
+      "#bc8cff",
+      "hold",
+      ["KeyD", "KeyF", "KeyJ", "KeyK"],
+    ],
+  },
+];
+function areaStarterLayers(item) {
+  function make(name, re, s) {
+    const l = emptyLayer(all.length, name);
+    for (const k of board.keys)
+      if (re.test(k.code))
+        for (const i of k.ids) l.pixels[i] = structuredClone(s);
+    return l;
+  }
+  const layers = item.zones.map(
+    ([name, re, fx, palette, level, speed, angle = 0]) => {
+      const l = make(name, re, {
+        ...areaStyle(fx),
+        colors: presets[palette],
+        level,
+        speed,
+        angle,
+      });
+      l.role = "zone";
+      l.starter = item.name;
+      return l;
+    },
+  );
+  const [react, re, accent, trigger, codes] = item.hit;
+  const response = make(reactions[react], re, {
+    ...defaults,
+    level: 100,
+    fx: 9,
+    react,
+    only: true,
+    blend: "screen",
+    trigger,
+    accent,
+  });
+  if (codes) response.sourceKeys = codes.slice();
+  return [...layers, response];
+}
+function areaStarterName() {
+  return (
+    profile().piece ||
+    areaStarters.find((item) =>
+      profile().stack.some((l) => l.starter === item.name),
+    )?.name
+  );
+}
+function areaStarterPreview(item) {
+  const layers = areaStarterLayers(item).slice(0, -1);
+  return all.map(
+    (i) =>
+      layers.find((l) => l.pixels[i])?.pixels[i] || {
+        ...defaults,
+        fx: 9,
+        react: 0,
+        level: 0,
+      },
+  );
+}
+function applyAreaStarter(item) {
+  const ink = homeInk();
+  const layers = areaStarterLayers(item);
+  homeEdit((p) => {
+    resetSequence();
+    delete p.piece;
+    p.background = false;
+    p.settings = all.map(() => ({ ...defaults, react: 0 }));
+    home.selectedResponse = layers.at(-1);
+    if (ink) layers.splice(layers.length - 1, 0, ink);
+    p.stack = layers;
+    p.active = 0;
+    home.area = p.stack[0];
+  });
+}
+
+// Outline the affected keys without changing the renderer, frame history or USB.
+function areaOutline(layer) {
+  const keys = new Set(layer ? areaKeys(layer) : []);
+  for (const k of board.keys)
+    k.caption.parentElement.classList.toggle("areaOutline", keys.has(k));
+}
+function areaHint(node, layer) {
+  node.onpointerenter = () => areaOutline(layer);
+  node.onpointerleave = () => areaOutline(null);
+  node.addEventListener("focusin", () => areaOutline(layer));
+  node.addEventListener("focusout", () => areaOutline(null));
+}
+</script>
+    <script>"use strict";
+
 // The main workspace edits the same profile and uses the same output path as Pro.
 // Merely browsing a section must not write, select a layer or simulate a hit.
 const home = {
@@ -16639,6 +17104,7 @@ const homeThemes = [
   ["Рисунки", pictures],
   ["RGB", reel],
   ["Маршруты", trails],
+  ["Зоны", areaStarters],
 ];
 const homeColors = [
   "#ff5544",
@@ -16741,6 +17207,8 @@ function homeExtract(p) {
   return layer;
 }
 function homeLight(changes, record = true, rebuild = true) {
+  const zone = currentArea();
+  if (zone) return areaEdit(zone, changes, record, rebuild);
   const p = profile();
   if (p.background && p.settings.some(homeReact) && !homeGuard(null)) return;
   homeEdit(
@@ -16798,7 +17266,11 @@ function homeResponse(changes, record = true, rebuild = true) {
       p.active = p.stack.indexOf(layer);
       layer.enabled = changes !== null;
       if (!changes) return;
-      if (changes.react) layer.name = reactions[changes.react];
+      if (changes.react) {
+        const name = areaTitle(areaKeys(layer));
+        layer.name =
+          reactions[changes.react] + (name === "Все" ? "" : " · " + name);
+      }
       layer.pixels = layer.pixels.map((s) =>
         s ? { ...s, fx: 9, only: true, blend: "screen", ...changes } : null,
       );
@@ -16812,6 +17284,7 @@ function homeTheme(item) {
     return homeNote(
       "Тема заменит защищённые слои. Сначала снимите защиту или создайте пустой профиль.",
     );
+  if (item.zones) return applyAreaStarter(item);
   homeEdit((p) => {
     resetSequence();
     const ink = homeInk();
@@ -16868,6 +17341,9 @@ function homeRoute(field, codes) {
       for (const i of ids)
         if (!layer.pixels[i]) layer.pixels[i] = structuredClone(sample);
       layer.mask = ids;
+      const currentName = reactions[homeReact(sample)];
+      if (layer.name.startsWith(currentName + " · "))
+        layer.name = currentName + " · " + areaTitle(areaKeys(layer));
     }
   });
 }
@@ -17053,6 +17529,7 @@ function homeBoard() {
         return;
       }
       root.setPointerCapture(e.pointerId);
+      if (home.picking) return areaStartStroke(k, e);
       if (home.page !== "ink") {
         press(k, "home" + e.pointerId);
         return;
@@ -17095,7 +17572,8 @@ function homeBoard() {
       );
       if (k && !d.visited.has(k)) {
         d.visited.add(k);
-        homeInkStroke([k], d.pen, false);
+        if (d.pick) areaMark(k, d);
+        else homeInkStroke([k], d.pen, false);
       }
     }
     d.x = e.clientX;
@@ -17172,7 +17650,18 @@ function homeLibrary(root, response) {
   const layer = homeTarget(),
     p = profile();
   const bar = add(root, "div", "", "hOptions hSticky");
-  if (response) {
+  const zone = !response && currentArea();
+  if (home.picking) {
+    add(
+      bar,
+      "strong",
+      home.picking.layer
+        ? "Изменить клавиши"
+        : response
+          ? "Новый отклик"
+          : "Новая зона",
+    );
+  } else if (response) {
     homeButton(
       bar,
       homeResponses().length > 1 ? "Отключить слой" : "Без отклика",
@@ -17192,6 +17681,12 @@ function homeLibrary(root, response) {
       home.isolate,
     ).disabled = !layer?.enabled;
     homeButton(bar, "Проверить", homeDemo).disabled = !layer?.enabled;
+  } else if (zone) {
+    homeButton(bar, "К фону", () => areaSelect(null));
+    homeButton(bar, "Клавиши", () => areaPick(zone));
+    homeButton(bar, zone.enabled ? "Скрыть" : "Включить", () =>
+      homeLight(zone.enabled ? null : {}),
+    );
   } else
     homeButton(bar, "Без фона", () => homeLight(null), !p.background).disabled =
       !p.background;
@@ -17204,16 +17699,20 @@ function homeLibrary(root, response) {
   const ids = response
     ? reactions.slice(1).map((_, i) => i + 1)
     : motionIds.filter((i) => i !== 10 && i !== 11);
-  const names = homeDescribe(
-    response
-      ? layer?.enabled
-        ? layer.pixels
-        : []
-      : p.background
-        ? p.settings
-        : [],
-    response,
-  );
+  const names = home.picking
+    ? []
+    : homeDescribe(
+        zone
+          ? zone.pixels
+          : response
+            ? layer?.enabled
+              ? layer.pixels
+              : []
+            : p.background
+              ? p.settings
+              : [],
+        response,
+      );
   function filter() {
     home.query = search.value;
     const normalize = (s) => s.toLowerCase().replaceAll("ё", "е").trim();
@@ -17234,6 +17733,7 @@ function homeLibrary(root, response) {
       grid,
       "",
       () => {
+        if (home.picking) return areaCommit(id);
         if (response) {
           homeResponse({ react: id });
           homeDemo();
@@ -17251,6 +17751,13 @@ function homeLibrary(root, response) {
   filter();
 }
 function homeSettings(root, response) {
+  if (home.picking) return areaDetails(root);
+  const zone = !response && currentArea();
+  if (!response) areaList(root);
+  if (zone && !zone.enabled) {
+    add(root, "p", "Зона скрыта. Включите её или выберите новый эффект.");
+    return;
+  }
   const p = profile(),
     layer = homeTarget(),
     list = homeResponses();
@@ -17276,18 +17783,25 @@ function homeSettings(root, response) {
     !response &&
     p.stack.some(
       (l) =>
-        l.enabled && l !== homeInk() && homeDescribe(l.pixels, false).length,
+        l.enabled &&
+        !isArea(l) &&
+        l !== homeInk() &&
+        homeDescribe(l.pixels, false).length,
     )
   ) {
     homeButton(root, "Изменить дополнительные слои", () => homePage("layers"));
   }
-  if (!response && !p.background) {
+  if (!response && !zone && !p.background) {
     add(root, "p", "Фон выключен. Закраска и отклики работают независимо.");
     if (p.settings.some((s) => s.level && !s.only))
       homeButton(root, "Вернуть фон", () => homeLight({}));
     return;
   }
-  const styles = response ? layer.pixels : p.settings;
+  const styles = response
+    ? layer.pixels
+    : zone
+      ? zone.pixels.filter(Boolean)
+      : p.settings;
   const s = response
     ? styles.find(homeReact)
     : styles.find((s) => s.level) || styles[0];
@@ -17376,12 +17890,21 @@ function homeThemesPanel(root, side) {
       grid,
       "",
       () => homeTheme(item),
-      profile().piece === item.name,
+      areaStarterName() === item.name,
     );
-    catalogShape(b, item);
+    catalogShape(b, item, item.zones ? areaStarterPreview(item) : undefined);
     add(b, "span", item.name);
   }
-  add(side, "strong", profile().piece || "Темы подсветки", "hNow");
+  add(side, "strong", areaStarterName() || "Темы подсветки", "hNow");
+  if (homeThemes[home.category][1] === areaStarters) {
+    const starter = areaStarters.find((v) => v.name === areaStarterName());
+    add(
+      side,
+      "p",
+      starter?.note || "В каждой теме три независимые зоны и один отклик.",
+    );
+    if (starter) homeButton(side, "Изменить зоны", () => homePage("light"));
+  }
   add(
     side,
     "p",
@@ -17584,13 +18107,39 @@ function homeLayersPanel(root, side) {
   add(root, "strong", "Сверху вниз · " + p.stack.length + " / " + limitLayers);
   for (const [i, l] of [...p.stack.entries()].reverse()) {
     const row = add(root, "div", "", "hLine");
+    areaHint(row, l);
     const names = [
       ...homeDescribe(l.pixels, false),
       ...homeDescribe(l.pixels, true),
     ];
     const caption = add(row, "div");
-    add(caption, "b", l.name);
-    add(caption, "small", names.join(" · ") || "Пусто");
+    const type = isArea(l)
+      ? "light"
+      : homePure(l)
+        ? "response"
+        : l === homeInk()
+          ? "ink"
+          : null;
+    if (type)
+      homeButton(
+        caption,
+        l.name,
+        () => {
+          if (type === "light") home.area = l;
+          if (type === "response") home.selectedResponse = l;
+          homePage(type);
+        },
+        null,
+        "areaJump",
+      ).ariaLabel = "Настроить " + l.name;
+    else add(caption, "b", l.name);
+    add(
+      caption,
+      "small",
+      names.length
+        ? names.join(" · ") + " / " + areaTitle(areaKeys(l))
+        : "Пусто",
+    );
     homeButton(
       row,
       l.enabled ? "Вкл." : "Выкл.",
@@ -17709,6 +18258,7 @@ function homeDevicePanel(root, side) {
 }
 function homePage(page) {
   homeBrushEnd();
+  home.picking = null;
   home.routing = null;
   home.page = page;
   home.query = "";
@@ -17725,9 +18275,15 @@ function homeSync(reset = false) {
     home.isolate = false;
     home.routing = null;
   }
-  $("hRoute").hidden = home.page !== "response" || !layer?.enabled;
+  $("hArea").hidden =
+    !!home.picking ||
+    !["light", "response"].includes(home.page) ||
+    (home.page === "response" && !layer);
+  $("hArea").textContent = home.page === "response" ? "+ Отклик" : "+ Зона";
+  $("hRoute").hidden =
+    home.page !== "response" || !layer?.enabled || !!home.picking;
   $("hRoute").setAttribute("aria-pressed", !!home.routing);
-  if (!home.routing)
+  if (!home.routing && !home.picking)
     for (const k of board.keys)
       k.caption.parentElement.classList.remove("routed");
   $("hRecover").hidden = !p.disabled.includes("Клавиши");
@@ -17759,7 +18315,7 @@ function homeSync(reset = false) {
       ...active.flatMap((l) => homeDescribe(l.pixels, true)),
     ]),
   ]);
-  $("hThemes").textContent = p.piece || "Коллекция";
+  $("hThemes").textContent = areaStarterName() || "Коллекция";
   const count = board.keys.filter((k) =>
     k.ids.some((i) => ink?.pixels[i]),
   ).length;
@@ -17789,6 +18345,7 @@ function homeSync(reset = false) {
         : "Выберите клавиши подсветки";
   $("hStored").textContent = $("storage").textContent;
   if (home.quiet) return;
+  areaOutline(null);
   $("home").dataset.page = home.page;
   $("hTitle").textContent = homePages[home.page][0];
   for (const b of $("hNav").children)
@@ -17804,7 +18361,27 @@ function homeSync(reset = false) {
   root.replaceChildren();
   side.replaceChildren();
   if (["light", "response"].includes(home.page)) {
-    if (home.routing) homeRoutePanel(root, layer);
+    if (home.picking?.layer) {
+      const layer = home.picking.layer;
+      const label = add(root, "label", "Название зоны", "areaName");
+      const input = add(label, "input");
+      input.id = "areaName";
+      input.type = "text";
+      input.maxLength = 40;
+      input.placeholder = "По выбранным клавишам";
+      input.value = layer.name === areaTitle(areaKeys(layer)) ? "" : layer.name;
+      input.onkeydown = (e) => {
+        if (e.code === "Enter") $("areaDone").click();
+      };
+      add(
+        root,
+        "p",
+        "Измените выделение на клавиатуре и нажмите «Применить». Остальные зоны сохранятся.",
+      );
+      homeButton(root, "Выбрать заново", () => {
+        $("areaClear").click();
+      });
+    } else if (home.routing) homeRoutePanel(root, layer);
     else homeLibrary(root, home.page === "response");
     homeSettings(side, home.page === "response");
   } else
@@ -17826,6 +18403,10 @@ function homeBlank() {
 }
 function homePro() {
   homeBrushEnd();
+  areaOutline(null);
+  for (const k of board.keys)
+    k.caption.parentElement.classList.remove("routed");
+  home.picking = null;
   home.open = false;
   home.sample = null;
   home.isolate = false;
@@ -17863,6 +18444,10 @@ function homeShow() {
   homePage(home.page);
 }
 function homeKey(e) {
+  if (home.picking && e.code === "Escape") {
+    areaCancel();
+    return;
+  }
   if (home.routing && e.code === "Escape") {
     $("hRoute").click();
     return;
@@ -17912,6 +18497,7 @@ function setupHome() {
     add(line, "b", label);
     add(line, "small").id = "h" + page[0].toUpperCase() + page.slice(1);
   }
+  $("hArea").onclick = () => areaPick();
   $("hRoute").onclick = () => {
     home.routing = home.routing ? null : "source";
     homeNote("");
@@ -18241,7 +18827,7 @@ function refresh() {
   homeSync();
 }
 function switchProfile(i) {
-  home.isolate=false;home.selectedResponse=null;
+  home.isolate=false;home.selectedResponse=null;resetArea();
   closeZoneFocus();
   beginFade();
   soloLayer = null;
@@ -18273,7 +18859,9 @@ function switchProfile(i) {
   refresh();
 }
 function snapshot() {
-  return { state: structuredClone(profile()), tool, ids: [...selected] };
+  return { state: structuredClone(profile()), tool, ids: [...selected],
+    area:profile().stack.indexOf(home.area),
+    response:profile().stack.indexOf(home.selectedResponse) };
 }
 function syncHistory() {
   $("undo").disabled = !historyStack.length;
@@ -18292,6 +18880,9 @@ function restore(from, to) {
   soloLayer = null;
   scrub = false;
   profiles[current] = entry.state;
+  home.picking=null;
+  home.area=profile().stack[entry.area]||null;
+  home.selectedResponse=profile().stack[entry.response]||null;
   tool = entry.tool;
   selected = new Set(entry.ids);
   refresh();
