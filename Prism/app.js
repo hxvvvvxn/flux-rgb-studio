@@ -136,6 +136,7 @@ function validate(p, n = board.lamps.length) {
 }
 function message(t) {
   if ($("trial").open) showTrialMessage(t);
+  if(home.open) homeNote(t);
   $("msg").hidden = !t;
   $("msg").textContent = t;
 }
@@ -259,8 +260,10 @@ function refresh() {
   demoBrush = null;
   select([...selected]);
   store();
+  homeSync();
 }
 function switchProfile(i) {
+  home.isolate=false;home.selectedResponse=null;
   closeZoneFocus();
   beginFade();
   soloLayer = null;
@@ -807,6 +810,7 @@ for (const type of ["pointerup", "pointercancel", "blur"])
 window.onkeydown = (e) => {
   if ($("trial").open || $("outputDialog").open) return;
   if ($("lab").open || $("studioDialog").open || $("layerDialog").open) return;
+  if(home.open) return homeKey(e);
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
@@ -1125,7 +1129,8 @@ $("upload").onchange = async (e) => {
     switchProfile(profiles.length - 1);
     $("menu").close();
   } catch (err) {
-    alert(err.message);
+    if(home.open) homeNote(err.message);
+    else alert(err.message);
   }
   e.target.value = "";
 };
@@ -1153,6 +1158,8 @@ async function disconnect(error) {
 }
 $("connect").onclick = async () => {
   if (link) return disconnect();
+  const approved=home.open && home.confirmed===model;
+  home.confirmed=null;
   if (!navigator.hid)
     return message("Откройте файл в настольном Chrome или Edge с WebHID.");
   $("mapOpen").disabled =
@@ -1183,7 +1190,7 @@ $("connect").onclick = async () => {
       );
     if (
       model !== "68" &&
-      !confirm(
+      !approved && !confirm(
         "Экспериментальный USB-режим Centauri80. Порядок LED может отличаться. Начать проверку режима RGB?",
       )
     )
@@ -1300,6 +1307,7 @@ setupLab();
 setupTrial();
 setupAtelier();
 setupQuality();
+setupHome();
 setupMix();
 setupZones();
 try {

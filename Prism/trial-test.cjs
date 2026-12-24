@@ -17,6 +17,7 @@ const assert = require("node:assert/strict");
       r.fulfill({ path: __dirname + "/Prism.html", contentType: "text/html" }),
     );
     await p.goto("http://localhost:3000/");
+    await p.click("#hTrial");
     assert(await p.isVisible("#trial"));
     assert.equal(await p.locator("#trialChoices [data-mode]").count(), 6);
     assert(await p.isHidden("#trialOptions"));

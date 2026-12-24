@@ -66,12 +66,13 @@ function openPreferredView() {
   try {
     if (
       storageBlocked ||
-      localStorage.getItem("prism.editor") === "true" ||
       (window.prismPC &&
         JSON.parse(localStorage.getItem("prism.games"))?.enabled)
     )
       return;
-    $("trialOpen").click();
+    const view=JSON.parse(localStorage.getItem("prism.workspace"));
+    if(view!=="pro")return homeShow();
+    if(localStorage.getItem("prism.editor")!=="true")$("trialOpen").click();
   } catch {}
 }
 function trialSettings(show) {

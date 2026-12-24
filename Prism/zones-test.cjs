@@ -29,6 +29,7 @@ const fs = require("node:fs");
       await click("zoneDone");
     };
     await p.goto("http://localhost:3000/");
+    await p.click("#hTrial");
     await click("mixTab");
     await click("mixRemove");
     await p.keyboard.press("Control+z");

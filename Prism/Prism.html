@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 2.1</title>
+    <title>PRISM Studio · 2.2</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -6339,8 +6339,777 @@ body[data-finish] #mixDialog {
   }
 }
 </style>
+    <style>/* One stationary keyboard. Only the two panels beneath it scroll. */
+body.atHome {
+  display: block;
+  min-width: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bed);
+}
+.atHome > header,
+.atHome > main,
+.atHome > #toast {
+  display: none !important;
+}
+#home {
+  --rail: clamp(182px, 15.4vw, 244px);
+  --g: clamp(13px, 1.55vw, 28px);
+  --thin: color-mix(in srgb, var(--stroke), transparent 30%);
+  color: var(--ink);
+  background: var(--paper);
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-rows: 58px minmax(0, 1.09fr) minmax(0, 1fr);
+  font-size: 13px;
+  line-height: 1.4;
+}
+#home :is(button, input) {
+  font: inherit;
+}
+#home button {
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid var(--thin);
+  min-height: 32px;
+  height: auto;
+  padding: 6px 11px;
+  border-radius: 8px;
+  line-height: 1.3;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: normal;
+}
+#home button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--paper), var(--ink) 10%);
+  border-color: var(--caption);
+}
+#home button[aria-pressed="true"]:not(#hPower) {
+  background: var(--selected);
+  border-color: var(--hot);
+  color: var(--hot);
+}
+#home button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#home :is(button, input):focus-visible {
+  outline: 2px solid var(--hot);
+  outline-offset: 1px;
+}
+#home :is(small, p) {
+  font-size: 12px;
+  color: var(--caption);
+  line-height: 1.5;
+}
+#home p {
+  margin: 8px 0 14px;
+  max-width: 62ch;
+}
+#home svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+#home :is(#hBar, #hBrand, #hHead, #hStrip, #hStrip label),
+#home .hLine,
+#home .hOptions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#hBar {
+  grid-column: 1/-1;
+  border-bottom: 1px solid var(--stroke);
+  padding-right: var(--g);
+}
+#home #hBrand {
+  font-weight: 760;
+  letter-spacing: 0.13em;
+  font-size: 16px;
+  width: var(--rail);
+  padding-left: var(--g);
+}
+#home #hBrand svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--hot);
+  stroke-width: 3.3;
+}
+#home #hBrand small {
+  letter-spacing: 0;
+  font:
+    500 11px ui-monospace,
+    monospace;
+}
+#home #hModel {
+  background: none;
+  border-color: transparent;
+  font-weight: 600;
+}
+#hLink {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--caption);
+}
+#hLink:before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--caption);
+  margin-right: 7px;
+  vertical-align: 2px;
+}
+#hLink.linked:before {
+  background: #62d4a2;
+}
+#home :is(#hUndo, #hRedo) {
+  padding: 6px 8px;
+  background: transparent;
+}
+#home #hUSB {
+  background: var(--hot);
+  color: var(--bed);
+  border-color: transparent;
+  font-weight: 650;
+  min-width: 134px;
+}
+#home #hPower[aria-pressed="false"] {
+  border-color: var(--hot);
+  color: var(--hot);
+}
+#hRail {
+  grid-row: 2/4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid var(--stroke);
+  padding: 14px 10px 12px;
+  gap: 10px;
+  overflow: auto;
+}
+#home :is(#hNav, #hMore) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+#home #hNav button {
+  text-align: left;
+  justify-content: flex-start;
+  background: none;
+  padding: 9px 11px;
+  gap: 12px;
+  border-color: transparent;
+  min-height: 54px;
+}
+#home #hNav button[aria-pressed="true"] {
+  border-color: transparent;
+  box-shadow: inset 3px 0 var(--hot);
+}
+#home #hNav :is(span, b, small) {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home #hNav b {
+  font-weight: 600;
+  font-size: 14px;
+}
+#home #hNav small {
+  margin-top: 2px;
+}
+#home #hNav button[data-page="profiles"] {
+  margin-top: 10px;
+}
+#home #hMore {
+  padding-top: 12px;
+  border-top: 1px solid var(--stroke);
+  gap: 8px;
+}
+#hStage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 40px;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, var(--soft), transparent 75%),
+    var(--bed);
+}
+#hSurface {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--caption) 11%, transparent) 0.8px,
+      transparent 1px
+    )
+    center/18px 18px;
+}
+#hBoard {
+  container-type: inline-size;
+  width: min(94cqw, 221cqh, 1100px);
+  margin-bottom: 3cqh;
+}
+#hBoard:has(.centauri) {
+  width: min(94cqw, 198cqh, 1100px);
+}
+#home #board .led {
+  cursor: pointer;
+}
+#home[data-page="ink"] #board .led {
+  cursor: crosshair;
+}
+#home #board .chosen:not(.pressed) {
+  outline: none;
+}
+#home #hStrip {
+  justify-content: space-between;
+  padding: 0 var(--g);
+  font-size: 12px;
+  color: var(--caption);
+}
+#home #hStrip label {
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 12px;
+}
+#hStrip input {
+  width: clamp(100px, 12vw, 200px);
+}
+#hStrip output {
+  width: 4ch;
+  color: var(--ink);
+}
+#hState,
+#hStored,
+#homeNote {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#homeNote {
+  color: var(--hot);
+  font-size: 12px;
+}
+#homeNote:not(:empty) + #hStored {
+  display: none;
+}
+#hBottom {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 54px minmax(0, 1fr);
+  border-top: 1px solid var(--stroke);
+}
+#home #hHead {
+  padding: 0 var(--g);
+  gap: 14px;
+}
+#home #hHead h2 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 650;
+  margin: 0;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+#home #hHead #homeNote {
+  margin-right: auto;
+}
+#home #hBlank {
+  font-size: 12px;
+  flex-shrink: 0;
+  background: none;
+  color: var(--hot);
+}
+#hContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(278px, 24vw, 390px);
+  min-height: 0;
+}
+#hDetails,
+#hLibrary {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--g) 20px;
+  min-width: 0;
+}
+#hDetails {
+  border-left: 1px solid var(--stroke);
+}
+#home .hOptions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#home .hOptions button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+#home .hSticky {
+  position: sticky;
+  top: 0;
+  padding: 1px 0 12px;
+  background: var(--paper);
+  z-index: 2;
+}
+#home input:is([type="text"], [type="search"]) {
+  border-radius: 8px;
+  height: 32px;
+  color: var(--ink);
+  background: var(--bed);
+  border: 1px solid var(--stroke);
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: text;
+  max-width: 100%;
+}
+#home input[type="search"] {
+  margin-left: auto;
+  width: clamp(120px, 13vw, 230px);
+}
+#home input[aria-invalid="true"] {
+  border-color: #ff675b;
+}
+#home .hGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 7px;
+}
+#home .hGrid button {
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 3px 7px;
+  font-size: 12px;
+  min-height: 71px;
+}
+#home .hGrid button canvas {
+  width: 78px;
+  height: 26px;
+  max-width: 90%;
+}
+#home .hGrid button span {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+#home .hGrid.hArt {
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+}
+#home .hGrid.hArt button canvas {
+  width: 132px;
+  height: auto;
+}
+#home .hGroup {
+  margin: 0 0 13px;
+}
+#home .hGroup strong {
+  display: block;
+  color: var(--caption);
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 7px;
+}
+#home .hNow {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 630;
+  font-size: 15px;
+}
+#home .hRange {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-size: 12px;
+  margin: 9px 0 11px;
+  gap: 4px;
+}
+#home .hRange input {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+}
+#home .hRange output {
+  color: var(--hot);
+}
+#home .hSwatches {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+}
+#home .hSwatches .hDot,
+#home .hGradient {
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--paper);
+  background: var(--chip);
+  padding: 0;
+  border-radius: 50%;
+}
+#home .hSwatches .hDot[aria-pressed="true"] {
+  background: var(--chip) !important;
+  border-color: var(--paper) !important;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+#home .hSwatches .hDot:hover {
+  background: var(--chip) !important;
+  transform: scale(1.1);
+}
+#home .hSwatches input {
+  grid-column: span 4;
+  width: 100%;
+  font-family: monospace;
+}
+#home .hSwatches button:not(.hDot) {
+  grid-column: span 3;
+  padding: 6px 2px;
+}
+#home .hPick {
+  height: clamp(72px, 10vh, 135px);
+  border-radius: 8px;
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, hsl(var(--hue) 100% 50%));
+}
+#home .hPick i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #0008;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+#home .hHue {
+  margin: 8px 0;
+  width: 100%;
+  height: 14px;
+  border-radius: 7px;
+  appearance: none;
+  background: linear-gradient(
+    to right,
+    #f00,
+    #ff0,
+    #0f0,
+    #0ff,
+    #00f,
+    #f0f,
+    #f00
+  ) !important;
+}
+#home .hHue::-webkit-slider-runnable-track {
+  background: transparent;
+}
+#home .hHue::-webkit-slider-thumb {
+  height: 14px;
+  width: 14px;
+  margin: 0;
+  box-shadow: 0 0 0 1px #0006;
+  background: white;
+}
+#home #hRecover {
+  min-height: 26px;
+  padding: 2px 6px;
+}
+@media (max-width: 980px) {
+  #trial #trialHome {
+    font-size: 0;
+    padding: 7px;
+  }
+  #trial #trialHome:before {
+    content: "⌂";
+    font-size: 16px;
+  }
+}
+#home button.hGradient {
+  width: calc((100% - 30px) / 6);
+  background: var(--gradient) !important;
+  aspect-ratio: 1.7;
+  border-radius: 6px;
+}
+#home button.hGradient[aria-pressed="true"] {
+  outline: 1px solid var(--hot);
+  border-color: var(--paper) !important;
+}
+#home .hLine {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--thin);
+  flex-wrap: wrap;
+}
+#home .hLine div {
+  margin-right: auto;
+  min-width: 98px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#home .hLine small {
+  display: block;
+}
+#home .hProfiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 8px;
+}
+#home .hProfiles button {
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+#home .hProfiles b {
+  max-width: 100%;
+}
+#home .hProfiles small {
+  max-width: 100%;
+}
+#toHome {
+  grid-column: 1/-1;
+}
+@media (max-height: 740px) {
+  #home {
+    grid-template-rows: 50px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #home #hRail {
+    padding: 8px;
+    gap: 4px;
+  }
+  #home #hNav button {
+    padding: 5px 10px;
+    min-height: 44px;
+  }
+  #home #hNav button[data-page="profiles"] {
+    margin-top: 0;
+  }
+  #home #hMore {
+    padding-top: 6px;
+    gap: 5px;
+  }
+  #home #hBottom {
+    grid-template-rows: 46px minmax(0, 1fr);
+  }
+  #home #hStage {
+    grid-template-rows: minmax(0, 1fr) 32px;
+  }
+}
+@media (max-width: 1100px) {
+  #home {
+    --rail: 168px;
+    --g: 13px;
+  }
+  #home #hNav button {
+    gap: 9px;
+  }
+  #home .hOptions button {
+    padding: 5px 7px;
+  }
+  #home .hGrid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  #home #hContent {
+    grid-template-columns: minmax(0, 1fr) 268px;
+  }
+}
+@media (max-width: 940px) {
+  #home {
+    --rail: 150px;
+    --g: 10px;
+  }
+  #home #hNav button {
+    padding: 6px;
+  }
+  #home #hNav svg,
+  #home #hLink,
+  #home #hStored {
+    display: none;
+  }
+  #home #hModel {
+    margin-right: auto;
+  }
+  #home #hBar {
+    gap: 4px;
+  }
+  #home .hSticky input[type="search"] {
+    flex: 1;
+    min-width: 110px;
+  }
+  #home #hStrip label {
+    font-size: 11px;
+    gap: 6px;
+  }
+}
+@media (max-width: 760px) {
+  body.atHome {
+    overflow: auto;
+  }
+  #home {
+    height: auto;
+    min-height: 100dvh;
+    display: block;
+  }
+  #home #hBar {
+    padding: 6px;
+    flex-wrap: wrap;
+  }
+  #home #hBrand {
+    width: auto;
+  }
+  #home #hRail {
+    padding: 5px;
+    flex-direction: row;
+    align-items: center;
+    overflow: auto;
+  }
+  #home :is(#hNav, #hMore) {
+    display: flex;
+    padding: 0;
+    border: none;
+  }
+  #home #hNav button {
+    margin: 0;
+    min-width: 115px;
+  }
+  #home #hStage {
+    height: clamp(190px, 52vw, 340px);
+  }
+  #home #hStrip {
+    justify-content: center;
+  }
+  #home #hState {
+    display: none;
+  }
+  #home #hBottom {
+    display: block;
+  }
+  #home #hHead {
+    height: 52px;
+  }
+  #home #hContent {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  #home #hDetails {
+    border: 0;
+  }
+  #home #hLibrary {
+    overflow: visible;
+  }
+  #home .hSwatches {
+    max-width: 340px;
+  }
+}
+
+#home .hSticky input[type="search"] {
+  min-width: 98px;
+  flex: 0 1 152px;
+}
+#home .hSticky:has(input) {
+  flex-wrap: nowrap;
+}
+#home .hSticky button {
+  flex: none;
+}
+#home .hGroup:has(.hSwatches) {
+  margin: 0;
+}
+#home .hOptions .hGradient {
+  padding: 0;
+  min-height: 0;
+}
+#home .hOptions .hDot {
+  padding: 0;
+}
+#home #hDetails button.hDot {
+  padding: 0;
+}
+@media (max-width: 1100px) {
+  #home .hSticky button {
+    font-size: 11.5px;
+  }
+  #home .hSticky {
+    gap: 4px;
+  }
+  #home #hDetails .hOptions button:not(.hDot, .hGradient) {
+    font-size: 11.5px;
+    padding: 5px;
+  }
+}
+@media (max-width: 760px) {
+  #home .hSticky:has(input) {
+    flex-wrap: wrap;
+  }
+}
+#home .hRouteTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#home .hRouteTabs button {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px 14px;
+  gap: 3px;
+}
+#home #board .key.routed {
+  outline: 2px solid var(--hot);
+  outline-offset: -1px;
+  z-index: 2;
+}
+#home #hRoute {
+  padding: 4px 10px;
+  min-height: 28px;
+  font-size: 12px;
+}
+</style>
   </head>
   <body>
+    <div id="home" hidden>
+      <div id="hBar">
+        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.2</small></div>
+        <button id="hModel"></button><span id="hLink"></span>
+        <button id="hUndo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4"/></svg></button>
+        <button id="hRedo" aria-label="Повторить"><svg viewBox="0 0 24 24"><path d="m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h4"/></svg></button>
+        <button id="hPower"></button><button id="hUSB">Подключить USB</button>
+      </div>
+      <div id="hRail">
+        <nav id="hNav" aria-label="Разделы редактора"></nav>
+        <div id="hMore">
+          <button id="hTrial">Быстрый режим</button><button id="hPro">Редактор Pro</button>
+        </div>
+      </div>
+      <div id="hStage">
+        <div id="hSurface"><div id="hBoard"></div></div>
+        <div id="hStrip">
+          <span id="hState"></span><button hidden id="hRecover">Включить клавиши</button>
+          <label>Общая яркость <input id="hMaster" type="range" min="0" max="100"/><output id="hValue"></output></label>
+        </div>
+      </div>
+      <div id="hBottom">
+        <div id="hHead"><h2 id="hTitle"></h2><button id="hRoute" hidden>Клавиши</button><span id="homeNote" role="status"></span><small id="hStored"></small><button id="hBlank">+ Пустой профиль</button></div>
+        <div id="hContent"><div id="hLibrary"></div><div id="hDetails"></div></div>
+      </div>
+    </div>
     <header>
       <div class="wrap line">
         <svg
@@ -6353,7 +7122,7 @@ body[data-finish] #mixDialog {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 2.1</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.2</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -6410,6 +7179,7 @@ body[data-finish] #mixDialog {
             >
               Alt + 1–5
             </button>
+            <button id="toHome">Главное меню</button>
             <button id="trialOpen" title="Быстрая проверка эффектов и откликов">
               <svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg>Быстрый
               режим
@@ -6999,7 +7769,7 @@ body[data-finish] #mixDialog {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 2.1</small>
+        ><small>PRISM · 2.2</small>
       </div>
     </main>
     <dialog id="naming">
@@ -7310,7 +8080,7 @@ body[data-finish] #mixDialog {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 2.1 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.2 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -7414,6 +8184,7 @@ body[data-finish] #mixDialog {
               <path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" />
             </svg>
           </button>
+          <button id="trialHome">Главная</button>
           <button id="trialExit" title="Открыть полный редактор · Esc">
             <svg viewBox="0 0 24 24">
               <path d="M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10" />
@@ -11394,6 +12165,10 @@ function outputRGB(l, i, cfg, events) {
     return [0, 0, 0];
   const zone = caseStyles[caseZones.indexOf(l.zone)];
   if (zone?.mode === "off") return [0, 0, 0];
+  if (home.sample) {
+    if (l.zone !== "Клавиши") return darkPixel;
+    return renderPixel(home.sample[i], i, events).map(v=>Math.round(v*p.master/100));
+  }
   const separate = zone && zone.mode !== "layers";
   const external =
     board.lamps[i] === l && (!separate || p.syncCase) && sequenceRGB?.[i];
@@ -13398,7 +14173,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 2.1 · последняя версия";
+        : "PRISM 2.2 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -13916,12 +14691,13 @@ function openPreferredView() {
   try {
     if (
       storageBlocked ||
-      localStorage.getItem("prism.editor") === "true" ||
       (window.prismPC &&
         JSON.parse(localStorage.getItem("prism.games"))?.enabled)
     )
       return;
-    $("trialOpen").click();
+    const view=JSON.parse(localStorage.getItem("prism.workspace"));
+    if(view!=="pro")return homeShow();
+    if(localStorage.getItem("prism.editor")!=="true")$("trialOpen").click();
   } catch {}
 }
 function trialSettings(show) {
@@ -15834,6 +16610,1373 @@ function setupZones() {
 }
 </script>
     <script>"use strict";
+
+// The main workspace edits the same profile and uses the same output path as Pro.
+// Merely browsing a section must not write, select a layer or simulate a hit.
+const home = {
+  open: false,
+  page: "light",
+  category: 0,
+  zone: 1,
+  hex: "#ff734b",
+  pen: "color",
+  query: "",
+  isolate: false,
+  selectedResponse: null,
+};
+const homePages = {
+  light: ["Подсветка", "M2 12h3l3-9 5 18 3-13 3 4h3"],
+  response: ["При нажатии", "M4 5h16v13H4z M8 10v4h8v-4 M12 2v5"],
+  themes: ["Темы", "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+  ink: ["Закраска", "M9 14 18 3q4-2 3 3L11 16 M4 17q2-5 6-1t-8 5z"],
+  shell: ["Корпус", "M3 8h18v9H3z M6 4h12 M6 21h12"],
+  layers: ["Слои", "M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"],
+  profiles: ["Профили", "M3 5h6l2 2h10v13H3z M7 12h10 M7 16h6"],
+  device: ["Устройство", "M2 5h20v14H2z M6 9h1m4 0h1m4 0h1M7 15h10"],
+};
+const homeThemes = [
+  ["Сцены", scenes],
+  ["Рисунки", pictures],
+  ["RGB", reel],
+  ["Маршруты", trails],
+];
+const homeColors = [
+  "#ff5544",
+  "#ff9c36",
+  "#ffda54",
+  "#7bea72",
+  "#22ebba",
+  "#30caff",
+  "#536dff",
+  "#aa72ff",
+  "#ff55ac",
+  "#ffffff",
+];
+const homeReact = (s) => s && (s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react);
+const homeTiles = new Map();
+const homeInk = () => profile().stack.find((l) => l.role === "paint");
+const homePure = (l) =>
+  l.pixels.some(homeReact) &&
+  l.pixels.every((s) => !s || s.only || [10, 11].includes(s.fx));
+function homeResponses() {
+  const p = profile(),
+    list = p.stack.filter(homePure);
+  if (p.background && p.settings.some(homeReact))
+    list.unshift({ base: true, pixels: p.settings, enabled: true });
+  return list;
+}
+function homeTarget() {
+  const list = homeResponses();
+  return (
+    list.find(
+      (l) =>
+        l === home.selectedResponse || (l.base && home.selectedResponse?.base),
+    ) ||
+    list.find((l) => l.enabled) ||
+    list[0]
+  );
+}
+function homeDescribe(styles, response) {
+  const names = new Set();
+  for (const s of styles) {
+    if (!s || !s.level || s.opacity === 0) continue;
+    if (response && homeReact(s)) names.add(reactions[homeReact(s)]);
+    if (!response && !s.only && ![10, 11].includes(s.fx))
+      names.add(fxName(s.fx));
+  }
+  return [...names];
+}
+const homeNames = (names) =>
+  names.length
+    ? names[0] + (names.length > 1 ? " +" + (names.length - 1) : "")
+    : "Выкл.";
+function homeNote(message) {
+  $("homeNote").textContent = message;
+}
+function homeGuard(layer) {
+  if (layer?.locked) {
+    homeNote("Слой защищён. Снимите защиту в разделе «Слои».");
+    return false;
+  }
+  if (!layer && profile().stack.length >= limitLayers) {
+    homeNote("Заняты все 8 слоёв. Освободите один в разделе «Слои».");
+    return false;
+  }
+  return true;
+}
+function homeEdit(fn, record = true, rebuild = true) {
+  if (record) checkpoint();
+  fn(profile());
+  fadeFrom = null;
+  home.quiet = !rebuild;
+  try {
+    refresh();
+  } finally {
+    home.quiet = false;
+  }
+}
+// A legacy background may contain a reaction. Extract it lazily, preserving
+// each pixel's palette and timing, before changing either half independently.
+function homeExtract(p) {
+  if (!p.background || !p.settings.some(homeReact)) return null;
+  const layer = emptyLayer(all.length, "При нажатии");
+  layer.pixels = p.settings.map((s) =>
+    homeReact(s)
+      ? { ...s, fx: 9, react: homeReact(s), only: true, blend: "screen" }
+      : null,
+  );
+  p.settings = p.settings.map((s) =>
+    homeReact(s)
+      ? {
+          ...s,
+          fx: [10, 11].includes(s.fx) ? 9 : s.fx,
+          level: s.only || [10, 11].includes(s.fx) ? 0 : s.level,
+          only: false,
+          react: 0,
+        }
+      : s,
+  );
+  p.stack.push(layer);
+  p.active = p.stack.length - 1;
+  return layer;
+}
+function homeLight(changes, record = true, rebuild = true) {
+  const p = profile();
+  if (p.background && p.settings.some(homeReact) && !homeGuard(null)) return;
+  homeEdit(
+    (p) => {
+      const layer = homeExtract(p);
+      if (layer) home.selectedResponse = layer;
+      if (changes === null) {
+        p.background = false;
+        return;
+      }
+      const source = p.settings.find((s) => s.level && !s.only) || defaults;
+      if (changes.fx != null) {
+        delete p.piece;
+        const style = {
+          ...defaults,
+          ...motionChange(changes.fx),
+          react: 0,
+          level: source.level || 85,
+          speed: source.speed,
+          size: source.size,
+          angle: source.angle,
+          colors:
+            changes.fx >= reelStart ? fxPalette(changes.fx) : source.colors,
+        };
+        p.settings = all.map(() => structuredClone(style));
+      } else
+        p.settings = p.settings.map((s) => ({ ...s, react: 0, ...changes }));
+      p.background = true;
+    },
+    record,
+    rebuild,
+  );
+}
+function homeResponse(changes, record = true, rebuild = true) {
+  let layer = homeTarget();
+  if (!homeGuard(layer?.base ? null : layer)) return;
+  homeEdit(
+    (p) => {
+      if (layer?.base) layer = homeExtract(p);
+      if (!layer) {
+        layer = emptyLayer(all.length, "При нажатии");
+        for (const k of board.keys)
+          for (const i of k.ids)
+            layer.pixels[i] = {
+              ...defaults,
+              fx: 9,
+              level: 100,
+              react: 1,
+              only: true,
+              blend: "screen",
+            };
+        p.stack.push(layer);
+      }
+      home.selectedResponse = layer;
+      p.active = p.stack.indexOf(layer);
+      layer.enabled = changes !== null;
+      if (!changes) return;
+      if (changes.react) layer.name = reactions[changes.react];
+      layer.pixels = layer.pixels.map((s) =>
+        s ? { ...s, fx: 9, only: true, blend: "screen", ...changes } : null,
+      );
+    },
+    record,
+    rebuild,
+  );
+}
+function homeTheme(item) {
+  if (profile().stack.some((l) => l.locked && l.role !== "paint"))
+    return homeNote(
+      "Тема заменит защищённые слои. Сначала снимите защиту или создайте пустой профиль.",
+    );
+  homeEdit((p) => {
+    resetSequence();
+    const ink = homeInk();
+    p.stack = ink ? [ink] : [];
+    p.active = p.stack.length - 1;
+    p.settings = recipe(board, item);
+    p.background = true;
+    p.piece = item.name;
+    home.selectedResponse = homeExtract(p);
+    rememberPreset(item.name);
+  });
+}
+// Pick a source and destination without leaving the profile or opening a dialog.
+// Only pointer clicks edit groups. Real keys always audition the current routing.
+function homeCodes(layer, field) {
+  return board.keys
+    .filter((k) =>
+      field === "source"
+        ? !layer.sourceKeys || layer.sourceKeys.includes(k.code)
+        : k.ids.some(
+            (i) =>
+              homeReact(layer.pixels[i]) &&
+              (!layer.mask || layer.mask.includes(i)),
+          ),
+    )
+    .map((k) => k.code);
+}
+function homeRoute(field, codes) {
+  let layer = homeTarget();
+  if (!layer?.enabled || !homeGuard(layer.base ? null : layer)) return;
+  if (!codes.length)
+    return homeNote("Оставьте хотя бы одну клавишу или отключите отклик.");
+  if (
+    field === "source" &&
+    codes.length === 1 &&
+    pairedEffect(homeReact(layer.pixels.find(homeReact)))
+  )
+    return homeNote("Для этого отклика нужны две клавиши запуска.");
+  homeNote("");
+  home.routing = field;
+  homeEdit((p) => {
+    if (layer.base) layer = homeExtract(p);
+    home.selectedResponse = layer;
+    p.active = p.stack.indexOf(layer);
+    if (field === "source") {
+      if (codes.length === board.keys.length) delete layer.sourceKeys;
+      else layer.sourceKeys = codes;
+    } else {
+      // Retain original pixel settings outside the mask for subsequent expansion.
+      const sample = layer.pixels.find(homeReact);
+      const ids = board.keys
+        .filter((k) => codes.includes(k.code))
+        .flatMap((k) => k.ids);
+      for (const i of ids)
+        if (!layer.pixels[i]) layer.pixels[i] = structuredClone(sample);
+      layer.mask = ids;
+    }
+  });
+}
+function homeRouteKey(k) {
+  const codes = homeCodes(homeTarget(), home.routing);
+  const next =
+    codes.length === board.keys.length
+      ? [k.code]
+      : codes.includes(k.code)
+        ? codes.filter((c) => c !== k.code)
+        : [...codes, k.code];
+  homeRoute(home.routing, next);
+}
+function homeRoutePanel(root, layer) {
+  const row = add(root, "div", "", "hRouteTabs");
+  for (const [field, title] of [
+    ["source", "Что запускает"],
+    ["target", "Где светится"],
+  ]) {
+    const codes = homeCodes(layer, field);
+    const b = homeButton(
+      row,
+      "",
+      () => {
+        home.routing = field;
+        homeSync();
+      },
+      home.routing === field,
+    );
+    b.dataset.route = field;
+    add(b, "b", title);
+    add(
+      b,
+      "small",
+      codes.length === board.keys.length
+        ? "Все клавиши"
+        : codes.length > 6
+          ? "Клавиш · " + codes.length
+          : keyNames(codes),
+    );
+  }
+  const group = add(root, "div", "", "hOptions");
+  const selected = new Set(homeCodes(layer, home.routing));
+  for (const [title, re] of [
+    ["Все", /.*/],
+    ["WASD", /^Key[WASD]$/],
+    ["Стрелки", /^Arrow/],
+    ["Пробел", /^Space$/],
+    ["Цифры", /^Digit/],
+  ]) {
+    const codes = board.keys.filter((k) => re.test(k.code)).map((k) => k.code);
+    homeButton(
+      group,
+      title,
+      () => homeRoute(home.routing, codes),
+      codes.length === selected.size && codes.every((c) => selected.has(c)),
+    );
+  }
+  for (const k of board.keys)
+    k.caption.parentElement.classList.toggle("routed", selected.has(k.code));
+  add(
+    root,
+    "p",
+    "Выберите группу или отметьте клавиши на макете. На физической клавиатуре можно сразу проверить отклик.",
+  );
+  const actions = add(root, "div", "", "hOptions");
+  homeButton(actions, "Проверить", homeDemo);
+  homeButton(actions, "К эффектам", () => {
+    home.routing = null;
+    homeSync(true);
+  });
+}
+
+function homeDemo() {
+  const layer = homeTarget();
+  if (!layer?.enabled) return;
+  const react = homeReact(layer.pixels.find(homeReact));
+  const keys = homeCodes(layer, "target");
+  hits = [];
+  for (const k of demoCodes({ react, keys, sourceKeys: layer.sourceKeys })) {
+    const event = hit(k.ids);
+    event.up = clock + 0.78;
+  }
+}
+// Isolated audition is transient. It respects hard mutes, map and master brightness.
+function homeSample() {
+  home.sample = null;
+  if (!home.open || !home.isolate) return;
+  const l = homeTarget();
+  if (!l?.enabled) return;
+  home.sample = all.map((i) => {
+    const s = l.pixels[i];
+    if (!homeReact(s) || (l.mask && !l.mask.includes(i))) return null;
+    return {
+      ...prepare({
+        ...s,
+        fx: 9,
+        react: homeReact(s),
+        only: true,
+        delayMs: l.delayMs || 0,
+        durationMs: l.durationMs || 0,
+        speed: (s.speed * (l.rate ?? 100)) / 100,
+        angle: s.angle + (l.rotation ?? 0),
+        reverse: !!s.reverse !== !!l.rev,
+      }),
+      gate: l.sourceKeys,
+      opacity: ((l.opacity ?? 100) * (s.opacity ?? 100)) / 100,
+    };
+  });
+}
+function homeInkStroke(keys, pen, record) {
+  const ids = keys.flatMap((k) => k.ids),
+    ink = homeInk();
+  if (!ids.length || (pen === "erase" && !ink)) return false;
+  if ((pen === "color" || pen === "erase") && !homeGuard(ink)) return false;
+  const p = profile();
+  const split = pen === "color" && p.background && p.settings.some(homeReact);
+  if (split && p.stack.length + (ink ? 1 : 2) > limitLayers) {
+    homeNote("Освободите место для отдельного слоя закраски и отклика.");
+    return false;
+  }
+  if (record) checkpoint();
+  if (split) home.selectedResponse = homeExtract(p);
+  let layer = ink;
+  if (pen === "color" && !layer) {
+    layer = emptyLayer(all.length, "Закраска");
+    layer.role = "paint";
+    const index = p.stack.findIndex(homePure);
+    p.stack.splice(index < 0 ? p.stack.length : index, 0, layer);
+    p.active = p.stack.indexOf(layer);
+  }
+  if (pen === "color") layer.enabled = true;
+  for (const i of ids) {
+    if (pen === "color") {
+      setMuted(i, false);
+      layer.pixels[i] = {
+        ...defaults,
+        level: 100,
+        fx: 9,
+        react: 0,
+        colors: Array(3).fill(home.hex),
+      };
+    } else if (pen === "erase") layer.pixels[i] = null;
+    else setMuted(i, pen === "off");
+    compile(i);
+  }
+  return true;
+}
+function homeBrushEnd(e) {
+  const stroke = home.stroke;
+  if (!stroke || (e?.pointerId != null && stroke.id !== e.pointerId)) return;
+  home.stroke = null;
+  if (stroke.changed) refresh();
+}
+function homeBoard() {
+  const root = $("board");
+  const keyAt = (el) =>
+    board.keys.find((k) => k.caption.parentElement === el?.closest(".key"));
+  root.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!home.open) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (home.stroke || ![0, 2].includes(e.button)) return;
+      const k = keyAt(e.target);
+      if (!k) {
+        const led = e.target.closest(".led"),
+          dot = e.target.closest(".caseDot");
+        const zone = dot
+          ? +dot.dataset.zone
+          : led
+            ? caseZones.indexOf(board.lamps[+led.dataset.id].zone)
+            : -1;
+        if (zone >= 0) {
+          home.zone = zone;
+          homePage("shell");
+        }
+        return;
+      }
+      if (home.routing) {
+        homeRouteKey(k);
+        return;
+      }
+      root.setPointerCapture(e.pointerId);
+      if (home.page !== "ink") {
+        press(k, "home" + e.pointerId);
+        return;
+      }
+      const pen = e.button === 2 ? "erase" : home.pen;
+      const changed = homeInkStroke([k], pen, true);
+      if (changed)
+        home.stroke = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          changed,
+          pen,
+          visited: new Set([k]),
+        };
+    },
+    true,
+  );
+  root.addEventListener(
+    "click",
+    (e) => {
+      if (home.open) e.stopImmediatePropagation();
+    },
+    true,
+  );
+  root.addEventListener("pointermove", (e) => {
+    const d = home.stroke;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x,
+      dy = e.clientY - d.y;
+    const count = Math.ceil(
+      Math.hypot(dx, dy) / Math.max(4, root.clientWidth / 55),
+    );
+    for (let i = 1; i <= count; i++) {
+      const k = keyAt(
+        document.elementFromPoint(
+          d.x + (dx * i) / count,
+          d.y + (dy * i) / count,
+        ),
+      );
+      if (k && !d.visited.has(k)) {
+        d.visited.add(k);
+        homeInkStroke([k], d.pen, false);
+      }
+    }
+    d.x = e.clientX;
+    d.y = e.clientY;
+  });
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
+    root.addEventListener(name, (e) => {
+      release("home" + e.pointerId);
+      homeBrushEnd(e);
+    });
+  window.addEventListener("blur", homeBrushEnd);
+}
+
+function homeButton(parent, label, fn, active, cls = "") {
+  const b = add(parent, "button", label, cls);
+  b.onclick = fn;
+  if (active != null) b.setAttribute("aria-pressed", active);
+  return b;
+}
+function homeGroup(root, label) {
+  const block = add(root, "div", "", "hGroup");
+  add(block, "strong", label);
+  return add(block, "div", "", "hOptions");
+}
+function homeRange(parent, label, value, fn, max = 100, min = 0) {
+  const row = add(parent, "label", "", "hRange");
+  add(row, "span", label);
+  const out = add(row, "output", value + "%");
+  const input = add(row, "input");
+  input.type = "range";
+  input.min = min;
+  input.max = max;
+  input.value = value;
+  input.setAttribute("aria-label", label);
+  tintRange(input);
+  let fresh = true;
+  input.oninput = () => {
+    out.value = input.value + "%";
+    tintRange(input);
+    fn(+input.value, fresh);
+    fresh = false;
+  };
+  input.onchange = () => {
+    fresh = true;
+  };
+}
+function homeSwatches(parent, hex, fn, auto = false) {
+  const colors = homeGroup(parent, "Цвет");
+  colors.classList.add("hSwatches");
+  for (const color of homeColors) {
+    const b = homeButton(colors, "", () => fn(color), color === hex, "hDot");
+    b.style.setProperty("--chip", color);
+    b.ariaLabel = color;
+  }
+  const input = add(colors, "input");
+  input.type = "text";
+  input.maxLength = 7;
+  input.placeholder = "#RRGGBB";
+  input.value = hex || "";
+  input.ariaLabel = "Цвет HEX";
+  input.oninput = () =>
+    input.setAttribute("aria-invalid", !validHex(input.value));
+  input.onkeydown = (e) => {
+    if (e.key === "Enter" && validHex(input.value))
+      fn(input.value.toLowerCase());
+  };
+  homeButton(colors, "Принять", () => {
+    if (validHex(input.value)) fn(input.value.toLowerCase());
+    else input.focus();
+  });
+  if (auto) homeButton(colors, "Авто", () => fn(null), !hex);
+}
+function homeLibrary(root, response) {
+  const layer = homeTarget(),
+    p = profile();
+  const bar = add(root, "div", "", "hOptions hSticky");
+  if (response) {
+    homeButton(
+      bar,
+      homeResponses().length > 1 ? "Отключить слой" : "Без отклика",
+      () => homeResponse(null),
+      !layer?.enabled,
+    ).disabled = !layer?.enabled;
+    homeButton(
+      bar,
+      "Только отклик",
+      () => {
+        home.isolate = !home.isolate;
+        hits = [];
+        fadeFrom = null;
+        homeSync();
+        if (home.isolate) homeDemo();
+      },
+      home.isolate,
+    ).disabled = !layer?.enabled;
+    homeButton(bar, "Проверить", homeDemo).disabled = !layer?.enabled;
+  } else
+    homeButton(bar, "Без фона", () => homeLight(null), !p.background).disabled =
+      !p.background;
+  const search = add(bar, "input");
+  search.type = "search";
+  search.placeholder = "Поиск по названию";
+  search.ariaLabel = search.placeholder;
+  search.value = home.query;
+  const grid = add(root, "div", "", "hGrid");
+  const ids = response
+    ? reactions.slice(1).map((_, i) => i + 1)
+    : motionIds.filter((i) => i !== 10 && i !== 11);
+  const names = homeDescribe(
+    response
+      ? layer?.enabled
+        ? layer.pixels
+        : []
+      : p.background
+        ? p.settings
+        : [],
+    response,
+  );
+  function filter() {
+    home.query = search.value;
+    const normalize = (s) => s.toLowerCase().replaceAll("ё", "е").trim();
+    for (const b of grid.children)
+      b.hidden = !normalize(b.textContent).includes(normalize(home.query));
+    empty.hidden = !!grid.querySelector("button:not([hidden])");
+  }
+  for (const id of ids) {
+    const name = response ? reactions[id] : fxName(id);
+    const cacheKey = (response ? "r" : "m") + id;
+    let b = homeTiles.get(cacheKey);
+    if (b) {
+      b.setAttribute("aria-pressed", names.includes(name));
+      grid.append(b);
+      continue;
+    }
+    b = homeButton(
+      grid,
+      "",
+      () => {
+        if (response) {
+          homeResponse({ react: id });
+          homeDemo();
+        } else homeLight({ fx: id });
+      },
+      names.includes(name),
+    );
+    effectTile(b, id, name, response);
+    b.removeAttribute("title");
+    b.dataset.effect = id;
+    homeTiles.set(cacheKey, b);
+  }
+  const empty = add(root, "p", "Нет совпадений. Попробуйте другое название.");
+  search.oninput = filter;
+  filter();
+}
+function homeSettings(root, response) {
+  const p = profile(),
+    layer = homeTarget(),
+    list = homeResponses();
+  if (response && list.length > 1) {
+    const row = homeGroup(root, "Какой отклик изменить");
+    for (const l of list)
+      homeButton(
+        row,
+        (l.enabled ? "" : "○ ") + (l.base ? "Встроенный" : l.name),
+        () => {
+          home.selectedResponse = l;
+          homeSync();
+        },
+        l === layer || (l.base && layer?.base),
+      );
+  }
+  if (response && !layer?.enabled) {
+    add(root, "p", "Нажмите на карточку, затем на любую клавишу.");
+    if (layer) homeButton(root, "Вернуть отклик", () => homeResponse({}));
+    return;
+  }
+  if (
+    !response &&
+    p.stack.some(
+      (l) =>
+        l.enabled && l !== homeInk() && homeDescribe(l.pixels, false).length,
+    )
+  ) {
+    homeButton(root, "Изменить дополнительные слои", () => homePage("layers"));
+  }
+  if (!response && !p.background) {
+    add(root, "p", "Фон выключен. Закраска и отклики работают независимо.");
+    if (p.settings.some((s) => s.level && !s.only))
+      homeButton(root, "Вернуть фон", () => homeLight({}));
+    return;
+  }
+  const styles = response ? layer.pixels : p.settings;
+  const s = response
+    ? styles.find(homeReact)
+    : styles.find((s) => s.level) || styles[0];
+  const set = response ? homeResponse : homeLight;
+  add(root, "strong", homeNames(homeDescribe(styles, response)), "hNow");
+  if (response) {
+    const tr = homeGroup(root, "Запуск");
+    for (const [id, title] of [
+      ["press", "Нажатие"],
+      ["hold", "Удержание"],
+      ["release", "Отпускание"],
+    ])
+      homeButton(
+        tr,
+        title,
+        () => {
+          set({ trigger: id });
+          homeDemo();
+        },
+        (s.trigger || "press") === id,
+      );
+    if (layer.sourceKeys)
+      add(root, "p", "Клавиши запуска · " + keyNames(layer.sourceKeys));
+  }
+  homeRange(root, "Яркость", s.level, (level, f) => set({ level }, f, false));
+  if (!response && ![8, 9].includes(s.fx))
+    homeRange(root, "Скорость", s.speed, (speed, f) =>
+      set({ speed }, f, false),
+    );
+  if (response) {
+    homeRange(
+      root,
+      "Длительность",
+      s.decay ?? 100,
+      (decay, f) => set({ decay }, f, false),
+      200,
+      40,
+    );
+    homeSwatches(
+      root,
+      s.accent,
+      (accent) => {
+        set({ accent });
+        homeDemo();
+      },
+      true,
+    );
+  } else if (s.fx === 9)
+    homeSwatches(root, s.colors[0], (hex) =>
+      set({ colors: Array(3).fill(hex) }),
+    );
+  else if (s.fx !== 2 && s.fx < reelStart) {
+    const row = homeGroup(root, "Палитра");
+    for (const [name, colors] of Object.entries(presets)) {
+      const b = homeButton(
+        row,
+        "",
+        () => set({ colors }),
+        String(s.colors) === String(colors),
+        "hGradient",
+      );
+      b.ariaLabel = name;
+      b.style.setProperty(
+        "--gradient",
+        "linear-gradient(110deg," + colors.join(",") + ")",
+      );
+    }
+  }
+}
+function homeThemesPanel(root, side) {
+  const row = add(root, "div", "", "hOptions hSticky");
+  homeThemes.forEach(([title], i) =>
+    homeButton(
+      row,
+      title,
+      () => {
+        home.category = i;
+        homeSync(true);
+      },
+      i === home.category,
+    ),
+  );
+  const grid = add(root, "div", "", "hGrid hArt");
+  for (const item of homeThemes[home.category][1]) {
+    const b = homeButton(
+      grid,
+      "",
+      () => homeTheme(item),
+      profile().piece === item.name,
+    );
+    catalogShape(b, item);
+    add(b, "span", item.name);
+  }
+  add(side, "strong", profile().piece || "Темы подсветки", "hNow");
+  add(
+    side,
+    "p",
+    "Тема заменит фон и эффекты профиля. Закраска и отключённые клавиши сохранятся.",
+  );
+  homeButton(side, "Сделать копию профиля", homeCopy);
+  const row2 = homeGroup(side, "Оформление приложения");
+  [...$("themes").children].forEach((b, i) =>
+    homeButton(
+      row2,
+      ["Графит", "Слоновая кость", "Титан"][i],
+      () => {
+        b.click();
+        homeSync();
+      },
+      b.dataset.theme === document.body.dataset.finish,
+    ),
+  );
+}
+function homePicker(root) {
+  const area = add(root, "div", "", "hPick");
+  const marker = add(area, "i");
+  let [h, s, v] = hsv(home.hex);
+  const strip = add(root, "input", "", "hHue");
+  strip.type = "range";
+  strip.min = 0;
+  strip.max = 359;
+  strip.value = h;
+  strip.ariaLabel = "Оттенок";
+  const update = () => {
+    area.style.setProperty("--hue", h);
+    marker.style.left = s * 100 + "%";
+    marker.style.top = (1 - v) * 100 + "%";
+    marker.style.background = fromHSV(h, s, v);
+  };
+  const paint = () => {
+    update();
+    home.hex = fromHSV(h, s, v);
+    const input = root.querySelector("input[type=text]");
+    input.value = home.hex;
+    input.removeAttribute("aria-invalid");
+    for (const b of root.querySelectorAll(".hDot"))
+      b.setAttribute("aria-pressed", b.ariaLabel === home.hex);
+    if (home.pen !== "color") {
+      home.pen = "color";
+      homePaintTools($("hLibrary"));
+    }
+  };
+  const choose = (e) => {
+    const r = area.getBoundingClientRect();
+    s = clamp((e.clientX - r.left) / r.width);
+    v = 1 - clamp((e.clientY - r.top) / r.height);
+    paint();
+  };
+  area.onpointerdown = (e) => {
+    area.setPointerCapture(e.pointerId);
+    choose(e);
+  };
+  area.onpointermove = (e) => {
+    if (area.hasPointerCapture(e.pointerId)) choose(e);
+  };
+  strip.oninput = () => {
+    h = +strip.value;
+    if (!s) s = 1;
+    if (!v) v = 1;
+    paint();
+  };
+  update();
+}
+function homePaintTools(root) {
+  root.replaceChildren();
+  const ink = homeInk();
+  const tools = homeGroup(root, "Инструмент");
+  for (const [id, label] of [
+    ["color", "Кисть"],
+    ["erase", "Ластик"],
+    ["off", "Выключить"],
+    ["on", "Включить"],
+  ])
+    homeButton(
+      tools,
+      label,
+      () => {
+        home.pen = id;
+        homeSync();
+      },
+      home.pen === id,
+    );
+  add(
+    root,
+    "p",
+    {
+      color: "Проведите по клавишам. Правая кнопка стирает краску.",
+      erase: "Снимите краску, чтобы вернуть свет нижнего слоя.",
+      off: "Клавиша останется тёмной на всех слоях, даже при нажатии.",
+      on: "Снимите запрет подсветки с клавиши.",
+    }[home.pen],
+  );
+  const groups = homeGroup(root, "Применить инструмент к группе");
+  for (const [name, re] of [
+    ["WASD", /^Key[WASD]$/],
+    ["Стрелки", /^Arrow/],
+    ["Цифры", /^Digit/],
+    ["Пробел", /^Space$/],
+    ["Все клавиши", /.*/],
+  ]) {
+    homeButton(groups, name, () => {
+      if (
+        homeInkStroke(
+          board.keys.filter((k) => re.test(k.code)),
+          home.pen,
+          true,
+        )
+      )
+        refresh();
+    });
+  }
+  const clear = homeGroup(root, "Сброс");
+  homeButton(clear, "Убрать закраску", () => {
+    if (homeGuard(ink)) homeEdit(() => ink.pixels.fill(null));
+  }).disabled = !ink?.pixels.some(Boolean);
+  homeButton(clear, "Вернуть выключенные", () =>
+    homeEdit((p) => (p.offKeys = [])),
+  ).disabled = !mutedKeys.size;
+}
+function homePaintPanel(root, side) {
+  homePaintTools(root);
+  homePicker(side);
+  homeSwatches(side, home.hex, (hex) => {
+    home.hex = hex;
+    home.pen = "color";
+    homeSync();
+  });
+
+  add(side, "p", "Отключено LED · " + mutedKeys.size);
+}
+function homeShellPanel(root, side) {
+  const p = profile(),
+    idx = home.zone,
+    z = (p.shell ?? defaultCase())[idx],
+    zone = caseZones[idx];
+  const row = add(root, "div", "", "hOptions hSticky");
+  const change = (patch, record = true, rebuild = true) =>
+    homeEdit(
+      (p) => {
+        p.shell ??= defaultCase();
+        Object.assign(p.shell[idx], patch);
+        if (patch.mode) p.disabled = p.disabled.filter((v) => v !== zone);
+      },
+      record,
+      rebuild,
+    );
+  zoneLabels.forEach((name, i) =>
+    homeButton(
+      row,
+      name,
+      () => {
+        home.zone = i;
+        homeSync(true);
+      },
+      i === idx,
+    ),
+  );
+  const buttons = homeGroup(root, "Режим зоны");
+  for (const [mode, label] of Object.entries(caseModes))
+    homeButton(
+      buttons,
+      label,
+      () => change({ mode }),
+      (p.disabled.includes(zone) ? "off" : z.mode) === mode,
+    );
+  add(root, "p", $("caseStatus").textContent);
+  if (model !== "68") {
+    homeButton(root, $("hive").textContent, () => $("hive").click()).disabled =
+      $("hive").disabled;
+    if (!housing)
+      add(root, "p", "Для вывода на корпус по USB загрузите карту Hive.");
+  }
+  add(
+    side,
+    "strong",
+    zoneLabels[idx] +
+      " · " +
+      caseModes[p.disabled.includes(zone) ? "off" : z.mode],
+    "hNow",
+  );
+  if (z.mode === "off" || p.disabled.includes(zone)) return;
+  homeRange(side, "Яркость", z.level, (level, f) =>
+    change({ level }, f, false),
+  );
+  if (!["layers", "solid"].includes(z.mode))
+    homeRange(side, "Скорость", z.speed, (speed, f) =>
+      change({ speed }, f, false),
+    );
+  if (["solid", "breath", "pulse"].includes(z.mode))
+    homeSwatches(side, z.color, (color) => change({ color }));
+}
+function homeLayersPanel(root, side) {
+  const p = profile();
+  add(root, "strong", "Сверху вниз · " + p.stack.length + " / " + limitLayers);
+  for (const [i, l] of [...p.stack.entries()].reverse()) {
+    const row = add(root, "div", "", "hLine");
+    const names = [
+      ...homeDescribe(l.pixels, false),
+      ...homeDescribe(l.pixels, true),
+    ];
+    const caption = add(row, "div");
+    add(caption, "b", l.name);
+    add(caption, "small", names.join(" · ") || "Пусто");
+    homeButton(
+      row,
+      l.enabled ? "Вкл." : "Выкл.",
+      () => homeEdit(() => (l.enabled = !l.enabled)),
+      l.enabled,
+    ).disabled = !!l.locked;
+    const act = (op) => {
+      p.active = i;
+      stackAction(op);
+    };
+    for (const [op, label, blocked] of [
+      ["raise", "↑", i === p.stack.length - 1],
+      ["lower", "↓", i === 0],
+      ["delete", "Удалить", false],
+    ]) {
+      const b = homeButton(row, label, () => act(op));
+      b.ariaLabel =
+        { raise: "Выше", lower: "Ниже", delete: "Удалить" }[op] +
+        " · " +
+        l.name;
+      b.disabled = !!l.locked || blocked;
+    }
+    if (l.locked)
+      homeButton(row, "Снять защиту", () => homeEdit(() => (l.locked = false)));
+  }
+  add(
+    root,
+    "p",
+    "Фон · " +
+      (p.background ? homeNames(homeDescribe(p.settings, false)) : "Выкл."),
+  );
+  const links = homeGroup(side, "Добавить на клавиатуру");
+  for (const page of ["light", "response", "ink"])
+    homeButton(links, homePages[page][0], () => homePage(page));
+  add(
+    side,
+    "p",
+    "Для масок, смешивания и точной настройки слоёв откройте Pro.",
+  );
+  homeButton(side, "Редактор Pro", homePro);
+}
+function homeCopy() {
+  const name = profile().name.slice(0, 35) + " · копия";
+  const p = { ...structuredClone(profile()), name, workbench: false };
+  for (let i = 2; profiles.some((other) => other.name === p.name); i++)
+    p.name = name + " " + i;
+  profiles.push(p);
+  switchProfile(profiles.length - 1);
+  homePage("profiles");
+}
+function homeProfilesPanel(root, side) {
+  const list = add(root, "div", "", "hProfiles");
+  profiles.forEach((p, i) => {
+    const b = homeButton(list, "", () => switchProfile(i), i === current);
+    add(b, "b", $("profile").options[i].textContent);
+    add(
+      b,
+      "small",
+      p.blackout ? "Выключен" : p.piece || "Слоёв · " + p.stack.length,
+    );
+  });
+  const row = homeGroup(side, "Название профиля");
+  const input = add(row, "input");
+  input.type = "text";
+  input.ariaLabel = "Название профиля";
+  input.value = profile().name;
+  input.maxLength = 50;
+  const rename = () => {
+    if (!input.value.trim()) return;
+    profile().name = input.value.trim();
+    $("profile").options[current].textContent = profile().name;
+    showSlots();
+    store();
+    homeSync();
+  };
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") rename();
+  };
+  homeButton(row, "Переименовать", rename);
+  const file = homeGroup(side, "Профили");
+  homeButton(file, "Пустой профиль", homeBlank);
+  homeButton(file, "Копия", homeCopy);
+  homeButton(file, "Импорт JSON", () => $("imp").click());
+  homeButton(file, "Экспорт JSON", () => $("exp").click());
+}
+function homeDevicePanel(root, side) {
+  const models = homeGroup(root, "Модель клавиатуры");
+  for (const opt of $("model").options) {
+    const button = homeButton(
+      models,
+      opt.textContent,
+      () => {
+        if ($("model").disabled || model === opt.value) return;
+        $("model").value = opt.value;
+        load();
+      },
+      opt.value === model,
+    );
+    button.disabled = $("model").disabled;
+  }
+  add(
+    root,
+    "p",
+    $("model").disabled
+      ? "Перед сменой модели отключите USB в PRISM."
+      : "Выберите раскладку до подключения USB. Для каждой раскладки хранятся свои профили.",
+  );
+  add(root, "p", $("msg").textContent);
+  add(side, "strong", $("status").textContent);
+  add(
+    side,
+    "p",
+    "Закройте Hive и подключите клавиатуру кабелем. Для точных откликов оставьте окно PRISM активным.",
+  );
+  homeButton(side, "Настроить корпус", () => homePage("shell"));
+}
+function homePage(page) {
+  homeBrushEnd();
+  home.routing = null;
+  home.page = page;
+  home.query = "";
+  home.isolate = false;
+  homeNote("");
+  homeSync(true);
+}
+function homeSync(reset = false) {
+  if (!home.open) return;
+  const p = profile(),
+    layer = homeTarget(),
+    ink = homeInk();
+  if (!layer?.enabled) {
+    home.isolate = false;
+    home.routing = null;
+  }
+  $("hRoute").hidden = home.page !== "response" || !layer?.enabled;
+  $("hRoute").setAttribute("aria-pressed", !!home.routing);
+  if (!home.routing)
+    for (const k of board.keys)
+      k.caption.parentElement.classList.remove("routed");
+  $("hRecover").hidden = !p.disabled.includes("Клавиши");
+  homeSample();
+  $("hUndo").disabled = !historyStack.length;
+  $("hRedo").disabled = !redoStack.length;
+  $("hPower").setAttribute("aria-pressed", !p.blackout);
+  $("hPower").textContent = p.blackout ? "Включить свет" : "Погасить всё";
+  $("hMaster").value = p.master;
+  $("hValue").value = p.master + "%";
+  tintRange($("hMaster"));
+  $("hModel").textContent = $("model").selectedOptions[0].textContent;
+  $("hProfiles").textContent = p.name;
+  $("hDevice").textContent = model === "68" ? "MADE68 Ultra V2" : "Centauri80";
+
+  const active = p.stack.filter((l) => l.enabled && l.opacity !== 0);
+  const extra = active.filter(
+    (l) => l !== ink && homeDescribe(l.pixels, false).length,
+  );
+  $("hLight").textContent = homeNames([
+    ...new Set([
+      ...(p.background ? homeDescribe(p.settings, false) : []),
+      ...extra.flatMap((l) => homeDescribe(l.pixels, false)),
+    ]),
+  ]);
+  $("hResponse").textContent = homeNames([
+    ...new Set([
+      ...(p.background ? homeDescribe(p.settings, true) : []),
+      ...active.flatMap((l) => homeDescribe(l.pixels, true)),
+    ]),
+  ]);
+  $("hThemes").textContent = p.piece || "Коллекция";
+  const count = board.keys.filter((k) =>
+    k.ids.some((i) => ink?.pixels[i]),
+  ).length;
+  $("hInk").textContent = ink && !ink.enabled ? "Скрыта" : "Клавиш · " + count;
+  $("hLayers").textContent =
+    "Активно · " + active.filter((l) => l.pixels.some(Boolean)).length;
+  $("hShell").textContent = !housing && model !== "68" ? "Макет" : "3 зоны";
+  $("hState").textContent = p.blackout
+    ? "Подсветка выключена"
+    : !p.master
+      ? "Общая яркость 0%"
+      : p.disabled.includes("Клавиши")
+        ? "Клавиши отключены"
+        : home.isolate
+          ? "Проверка на чёрном фоне"
+          : sequenceRGB
+            ? "Внешний источник · Pro"
+            : home.page === "ink"
+              ? "Рисуйте по клавишам"
+              : extra.length
+                ? "Доп. слои · " + extra.map((l) => l.name).join(", ")
+                : "Нажмите клавишу для проверки";
+  if (home.routing)
+    $("hState").textContent =
+      home.routing === "source"
+        ? "Выберите клавиши запуска"
+        : "Выберите клавиши подсветки";
+  $("hStored").textContent = $("storage").textContent;
+  if (home.quiet) return;
+  $("home").dataset.page = home.page;
+  $("hTitle").textContent = homePages[home.page][0];
+  for (const b of $("hNav").children)
+    b.setAttribute("aria-pressed", b.dataset.page === home.page);
+  const root = $("hLibrary"),
+    side = $("hDetails");
+  const y = root.scrollTop,
+    z = side.scrollTop;
+  const focus = document.activeElement;
+  const buttons = () => [...$("hContent").querySelectorAll("button,input")];
+  const idx = focus.matches(":focus-visible") ? buttons().indexOf(focus) : -1;
+  hoveredTile = null;
+  root.replaceChildren();
+  side.replaceChildren();
+  if (["light", "response"].includes(home.page)) {
+    if (home.routing) homeRoutePanel(root, layer);
+    else homeLibrary(root, home.page === "response");
+    homeSettings(side, home.page === "response");
+  } else
+    ({
+      themes: homeThemesPanel,
+      ink: homePaintPanel,
+      shell: homeShellPanel,
+      layers: homeLayersPanel,
+      profiles: homeProfilesPanel,
+      device: homeDevicePanel,
+    })[home.page](root, side);
+  root.scrollTop = reset ? 0 : y;
+  side.scrollTop = reset ? 0 : z;
+  if (!reset && idx >= 0) buttons()[idx]?.focus({ preventScroll: true });
+}
+function homeBlank() {
+  newBlank();
+  homePage("light");
+}
+function homePro() {
+  homeBrushEnd();
+  home.open = false;
+  home.sample = null;
+  home.isolate = false;
+  home.parent.append($("board"));
+  document.body.classList.remove("atHome");
+  $("home").hidden = true;
+  saveLocal("workspace", "pro");
+  saveLocal("editor", true);
+  clearPressed();
+  hoveredTile = null;
+  sync();
+}
+function homeShow() {
+  if (home.open) return;
+  if (paused) $("pause").click();
+  if (testing) $("cal").click();
+  if (playMode) testMode(false);
+  if (document.body.classList.contains("focus")) toggleFocus(false);
+  closeZoneFocus();
+  centerMode(false);
+  endPreview();
+  clearPressed();
+  hits = [];
+  demoBrush = null;
+  soloLayer = null;
+  if (!$("catalog").hidden) $("catalogClose").click();
+  tool = "select";
+  all.forEach(compile);
+  select(all);
+  home.open = true;
+  $("home").hidden = false;
+  document.body.classList.add("atHome");
+  $("hBoard").append($("board"));
+  saveLocal("workspace", "home");
+  homePage(home.page);
+}
+function homeKey(e) {
+  if (home.routing && e.code === "Escape") {
+    $("hRoute").click();
+    return;
+  }
+  if (e.target.matches("input[type=text],input[type=search]")) {
+    if (e.code === "Escape") {
+      e.target.value = "";
+      e.target.dispatchEvent(new Event("input"));
+      e.target.blur();
+    }
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && ["KeyZ", "KeyY"].includes(e.code)) {
+    e.preventDefault();
+    if (!home.stroke)
+      $(e.shiftKey || e.code === "KeyY" ? "redo" : "undo").click();
+    return;
+  }
+  if (e.altKey && /^Digit[1-5]$/.test(e.code)) {
+    if (!home.stroke) openSlot(+e.code.at(-1) - 1);
+    return;
+  }
+  if (
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.key === "Tab" ||
+    (e.target.matches("button:focus-visible") &&
+      ["Enter", "Space"].includes(e.code)) ||
+    (e.target.matches("input") && e.code.startsWith("Arrow"))
+  )
+    return;
+  const k = board.keys.find((k) => k.code === e.code);
+  if (k) {
+    e.preventDefault();
+    if (!e.repeat) press(k, e.code);
+  }
+}
+function setupHome() {
+  home.parent = $("board").parentElement;
+  homeBoard();
+  for (const [page, [label, path]] of Object.entries(homePages)) {
+    const b = homeButton($("hNav"), "", () => homePage(page));
+    b.dataset.page = page;
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + path + '"/></svg>';
+    const line = add(b, "span");
+    add(line, "b", label);
+    add(line, "small").id = "h" + page[0].toUpperCase() + page.slice(1);
+  }
+  $("hRoute").onclick = () => {
+    home.routing = home.routing ? null : "source";
+    homeNote("");
+    homeSync(true);
+  };
+  $("hBlank").onclick = homeBlank;
+  $("hRecover").onclick = () =>
+    homeEdit((p) => (p.disabled = p.disabled.filter((z) => z !== "Клавиши")));
+  $("hPro").onclick = homePro;
+  $("trialHome").onclick = () => {
+    $("trialExit").click();
+    homeShow();
+  };
+  $("toHome").onclick = homeShow;
+  $("hTrial").onclick = () => {
+    homePro();
+    $("trialOpen").click();
+  };
+  $("hModel").onclick = () => homePage("device");
+  $("hUSB").onclick = () => {
+    if (!link && model !== "68") {
+      homePage("device");
+      const side = $("hDetails");
+      side.replaceChildren();
+      add(side, "strong", "Проверка USB · Centauri80");
+      add(
+        side,
+        "p",
+        "Экспериментальный режим RGB. Порядок LED может отличаться.",
+      );
+      homeButton(side, "Подключить", () => {
+        home.confirmed = model;
+        $("connect").click();
+      });
+      homeButton(side, "Отмена", () => homePage("device"));
+    } else $("connect").click();
+  };
+  for (const [id, target] of [
+    ["hUndo", "undo"],
+    ["hRedo", "redo"],
+    ["hPower", "lighting"],
+  ])
+    $(id).onclick = () => $(target).click();
+  const master = $("hMaster");
+  let changing = false;
+  master.oninput = () => {
+    homeEdit((p) => (p.master = +master.value), !changing, false);
+    changing = true;
+  };
+  master.onchange = () => (changing = false);
+  function usb() {
+    $("hUSB").disabled = $("connect").disabled;
+    $("hUSB").textContent = $("connect").textContent;
+    $("hLink").textContent = link?.running ? "USB" : "Предпросмотр";
+    $("hLink").classList.toggle("linked", !!link?.running);
+    if (home.open && home.page === "device") homeSync();
+  }
+  new MutationObserver(usb).observe($("connect"), {
+    attributes: true,
+    childList: true,
+  });
+  usb();
+}
+</script>
+    <script>"use strict";
 const $ = (id) => document.getElementById(id);
 const add = (root, tag, txt = "", cls = "") => {
   const el = document.createElement(tag);
@@ -15971,6 +18114,7 @@ function validate(p, n = board.lamps.length) {
 }
 function message(t) {
   if ($("trial").open) showTrialMessage(t);
+  if(home.open) homeNote(t);
   $("msg").hidden = !t;
   $("msg").textContent = t;
 }
@@ -16094,8 +18238,10 @@ function refresh() {
   demoBrush = null;
   select([...selected]);
   store();
+  homeSync();
 }
 function switchProfile(i) {
+  home.isolate=false;home.selectedResponse=null;
   closeZoneFocus();
   beginFade();
   soloLayer = null;
@@ -16642,6 +18788,7 @@ for (const type of ["pointerup", "pointercancel", "blur"])
 window.onkeydown = (e) => {
   if ($("trial").open || $("outputDialog").open) return;
   if ($("lab").open || $("studioDialog").open || $("layerDialog").open) return;
+  if(home.open) return homeKey(e);
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") {
@@ -16960,7 +19107,8 @@ $("upload").onchange = async (e) => {
     switchProfile(profiles.length - 1);
     $("menu").close();
   } catch (err) {
-    alert(err.message);
+    if(home.open) homeNote(err.message);
+    else alert(err.message);
   }
   e.target.value = "";
 };
@@ -16988,6 +19136,8 @@ async function disconnect(error) {
 }
 $("connect").onclick = async () => {
   if (link) return disconnect();
+  const approved=home.open && home.confirmed===model;
+  home.confirmed=null;
   if (!navigator.hid)
     return message("Откройте файл в настольном Chrome или Edge с WebHID.");
   $("mapOpen").disabled =
@@ -17018,7 +19168,7 @@ $("connect").onclick = async () => {
       );
     if (
       model !== "68" &&
-      !confirm(
+      !approved && !confirm(
         "Экспериментальный USB-режим Centauri80. Порядок LED может отличаться. Начать проверку режима RGB?",
       )
     )
@@ -17135,6 +19285,7 @@ setupLab();
 setupTrial();
 setupAtelier();
 setupQuality();
+setupHome();
 setupMix();
 setupZones();
 try {

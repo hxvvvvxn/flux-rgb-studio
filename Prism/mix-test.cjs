@@ -25,6 +25,7 @@ const fs = require("node:fs");
         el.dispatchEvent(new Event("change"));
       }, value);
     await p.goto("http://localhost:3000/");
+    await p.click("#hTrial");
     await click("mixTab");
     const dark = () =>
       p.waitForFunction(() => !document.querySelector("#trialBoard .lit"));

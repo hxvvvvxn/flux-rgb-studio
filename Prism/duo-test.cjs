@@ -59,6 +59,7 @@ const { chromium } = require("playwright");
       }),
     );
     await p.goto("http://localhost:3000/");
+    await p.click("#hTrial");
     await p.click("#trialExit");
     const click = (id) => p.click("#" + id);
     await p.selectOption("#model", "79");

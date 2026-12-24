@@ -73,6 +73,7 @@ const assert = require("node:assert/strict");
       return issues;
     };
     await p.goto("http://localhost:3000/");
+    await p.click("#hTrial");
     await p.evaluate(() => {
       link = { running: true, draw: (data) => (window.usbFrame = data) };
     });

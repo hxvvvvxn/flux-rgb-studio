@@ -13,6 +13,7 @@ const assert = require("node:assert/strict");
       r.fulfill({ path: __dirname + "/Prism.html", contentType: "text/html" }),
     );
     await p.goto("http://localhost:3000/");
+    await p.click("#hTrial");
     await p.click("#mixTab");
     await p.click("#mixBrowse");
     await p.setInputFiles("#mixFile", __dirname + "/presets/Space-WASD.json");

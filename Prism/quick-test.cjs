@@ -49,6 +49,7 @@ const assert = require("node:assert/strict");
       r.fulfill({ path: __dirname + "/Prism.html", contentType: "text/html" }),
     );
     await p.goto("http://localhost:3000/");
+    await p.click("#hTrial");
     const click = (id) => p.click("#" + id);
     const choose = (id) => p.click('#trialChoices [data-mode="' + id + '"]');
     const black = () =>

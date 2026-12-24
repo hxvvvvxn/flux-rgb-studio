@@ -111,6 +111,10 @@ function outputRGB(l, i, cfg, events) {
     return [0, 0, 0];
   const zone = caseStyles[caseZones.indexOf(l.zone)];
   if (zone?.mode === "off") return [0, 0, 0];
+  if (home.sample) {
+    if (l.zone !== "Клавиши") return darkPixel;
+    return renderPixel(home.sample[i], i, events).map(v=>Math.round(v*p.master/100));
+  }
   const separate = zone && zone.mode !== "layers";
   const external =
     board.lamps[i] === l && (!separate || p.syncCase) && sequenceRGB?.[i];
