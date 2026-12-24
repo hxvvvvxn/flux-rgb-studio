@@ -80,6 +80,8 @@ const reelEffects = [
   "Аврора Pro",
   "Ртуть",
   "Сияние льда",
+  "Жидкий хром",
+  "Неоновый дождь",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -133,6 +135,10 @@ const reactions = [
   "Неоновый след",
   "Разряд",
   "Инерция",
+  "Коллапс",
+  "Цепной разряд",
+  "Тепловой след",
+  "Ударный фронт",
 ];
 const defaults = {
   fx: 0,
@@ -274,6 +280,9 @@ function prepare(s) {
   const rad = (s.angle * Math.PI) / 180;
   return {
     ...s,
+    ...(s.react > 0 && s.react < 41 && s.trail != null
+      ? { decay: Math.max(20, (s.decay ?? 100) * (0.52 + s.trail / 100)) }
+      : {}),
     accentRGB: s.accent
       ? s.accent
           .slice(1)
@@ -568,6 +577,132 @@ function kineticColor(s, l, now, hits, base) {
   const tint = s.accentRGB || mix(palette(s.rgb, hue), [255, 255, 255], white);
   return mix(base, tint, clamp((strength * (s.power ?? 100)) / 100));
 }
+// Distance is in key pitches. Accumulate light in linear intensity and
+// compress peaks at the end so rapid typing still leaves visible colour.
+function pulseLight(s, l, now, hits, base) {
+  if (!hits.length || s.power === 0) return base;
+  const rate = 0.36 + s.speed / 64,
+    lifetime = (s.decay ?? 100) / 100;
+  const radius = 1.5 + s.size * 0.15,
+    tail = 0.1 + (s.trail ?? 48) * 0.014;
+  const turn = s.reverse ? -1 : 1;
+  let previous,
+    heat = 0,
+    energy = 0,
+    red = 0,
+    green = 0,
+    blue = 0;
+  for (const h of hits) {
+    const span = contactWindow(h, s.trigger, now);
+    if (!span) continue;
+    const age = ((now - span.start) * rate) / lifetime;
+    const released = (Math.max(0, now - span.end) * rate) / lifetime;
+    const dx = l.x - h.x,
+      dy = l.y - h.y,
+      d = Math.hypot(dx, dy);
+    const u = dx * s.cos + dy * s.sin,
+      v = dy * s.cos - dx * s.sin;
+    let a = 0,
+      tint;
+    if (s.react === 41) {
+      // A contracting ring and three spiral arms collapse into a hot core.
+      if (age > 2.6 + tail || d > radius) continue;
+      const r = d / radius,
+        phase = (Math.atan2(v, u) * turn) / Math.PI;
+      const fall = clamp(age / 1.26),
+        front = (1 - fall * fall) * radius;
+      const arm = wave(phase * 1.5 + r * 1.9 + age * (1.3 + fall)) ** 3;
+      const disk =
+        Math.exp(-Math.abs(d - front) / (0.34 + tail)) * (0.36 + 0.64 * arm);
+      const core = Math.exp(-d * d * 1.3) * (0.32 + 0.68 * fall);
+      a =
+        (disk + core) *
+        clamp(1.35 - r) *
+        Math.exp((-Math.max(0, age - 1.26) * 4) / tail);
+      tint = mix([110, 33, 255], [86, 245, 255], arm);
+    } else if (s.react === 42) {
+      // Join each consecutive pair, including intermediate keys in a chord.
+      const prior = previous;
+      previous = { ...h, start: span.start };
+      if (age > 1.3 + tail) continue;
+      a = Math.exp(-d * d * 2 - (age * 4) / tail);
+      if (prior && span.start - prior.start < 1.6) {
+        const x = prior.x - h.x,
+          y = prior.y - h.y,
+          len = Math.hypot(x, y);
+        if (len > 0.01) {
+          const q = clamp((x * dx + y * dy) / (len * len));
+          const bend =
+            Math.sin(Math.PI * q) *
+            (0.12 + s.size * 0.008) *
+            turn *
+            (0.7 * Math.sin(q * 24 + age * 28 + s.cos) +
+              0.35 * Math.cos(q * 51 - age * 22 + s.sin));
+          const distance = Math.hypot(
+            dx - q * x - (y * bend) / len,
+            dy - q * y + (x * bend) / len,
+          );
+          const lag = age - (1 - q) * 0.19;
+          if (lag > 0)
+            a +=
+              Math.exp(
+                (-distance * distance) / (0.095 + s.size * 0.005) -
+                  (lag * 4) / tail,
+              ) * 1.8;
+        }
+      }
+      tint = mix([88, 97, 255], [212, 255, 255], clamp(a));
+    } else if (s.react === 43) {
+      // A tap deposits heat. Held contacts sustain it and neighbours warm up.
+      if (released > 5 || d > radius) continue;
+      heat +=
+        Math.exp(
+          (-d * d) / (0.24 + s.size * 0.026) - (released * 2.7) / (0.35 + tail),
+        ) *
+        (0.46 + 0.24 * clamp(age * 2));
+      continue;
+    } else {
+      // A sharp pressure front, two trailing bands and a short central flash.
+      const lag = age - d / 9.5;
+      if (d > radius || lag < -0.1 || lag > 2 * tail + 0.8) continue;
+      const ring = Math.exp(-((lag / 0.074) ** 2));
+      const wake =
+        lag > 0
+          ? Math.exp((-lag * 3.6) / tail) * (0.32 + 0.6 * wave(lag * 5))
+          : 0;
+      const directional = 0.82 + (0.18 * turn * u) / (d + 0.01);
+      a = (ring + wake) * clamp((radius - d) / 1.3) * directional;
+      tint = mix([255, 64, 114], [255, 226, 145], ring);
+    }
+    if (a < 0.003) continue;
+    const c = s.accentRGB || tint;
+    energy += a;
+    red += a * c[0];
+    green += a * c[1];
+    blue += a * c[2];
+  }
+  if (heat > 0.003) {
+    const c =
+      s.accentRGB ||
+      mix(
+        mix([233, 16, 45], [255, 132, 15], clamp(heat)),
+        [255, 250, 176],
+        clamp(heat - 1),
+      );
+    return mix(
+      base,
+      c,
+      clamp(((1 - Math.exp(-heat * 1.6)) * (s.power ?? 100)) / 100),
+    );
+  }
+  if (energy < 0.003) return base;
+  return mix(
+    base,
+    [red / energy, green / energy, blue / energy],
+    clamp(((1 - Math.exp(-energy * 1.9)) * (s.power ?? 100)) / 100),
+  );
+}
+
 // Timing belongs to a layer. The motion beneath its reaction uses the original clock.
 // Reuse the same event window for all LEDs sampled in the same frame.
 const timingCache = new WeakMap();
@@ -613,7 +748,7 @@ function color(s, l, id, seconds, hits) {
   // A fading chord may use a partner only while that contact is still in the window.
   for (const { hit, weight } of tails) {
     const events = [hit];
-    if ([35, 38, 39].includes(s.react)) {
+    if ([35, 38, 39, 42].includes(s.react)) {
       const index = hits.indexOf(hit);
       const partner = hits[index - 1];
       if (
@@ -641,6 +776,37 @@ function rawColor(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 59: {
+      // Moving caustics of a curved chrome sheet with a narrow specular band.
+      const a = 6.7 * u + 1.6 * Math.sin(5.2 * v - t * 4) + t * 3;
+      const b = 9 * v + 1.1 * Math.sin(5 * u + t * 4.4) - t * 2.7;
+      const normal =
+        0.54 * Math.cos(a) + 0.31 * Math.sin(b) + 0.15 * Math.sin(2 * a - b);
+      const reflected = clamp(0.46 + normal * 0.67);
+      const edge = Math.exp(-128 * (normal - 0.22) ** 2);
+      const spec = wave(0.85 * normal + 0.3) ** 12;
+      rgb = mix(
+        mix(s.rgb[0], s.rgb[1], reflected),
+        s.rgb[2],
+        clamp(edge + 0.73 * spec),
+      );
+      g = 0.24 + 0.76 * clamp(reflected + edge + spec);
+      break;
+    }
+    case 60: {
+      // Stable column seeds avoid frame-to-frame random jumps.
+      const lateral = y * s.cos - x * s.sin,
+        down = x * s.cos + y * s.sin;
+      const col = Math.floor(lateral + 0.5);
+      const hash = frac(Math.sin(col * 71.37 + 3.1) * 3279.52);
+      const path = 11 + s.size * 0.05;
+      const lag = frac(hash + t * (0.74 + 0.92 * hash) - down / path) * path;
+      const len = 0.9 + (s.trail ?? 48) * 0.065;
+      const head = Math.exp(-((lag - 0.45) ** 2) / 0.19);
+      g = clamp(head + Math.exp((-lag * 3.1) / len) * clamp((len - lag) * 2));
+      rgb = mix(palette(s.rgb, hash + 0.09 * t), [235, 255, 255], head * 0.7);
+      break;
+    }
     case 57: {
       // Reflections across the changing normal of a liquid surface.
       const ax = 8 * u + t * 2.7 + 1.35 * Math.sin(10 * v - t * 3);
@@ -1100,7 +1266,8 @@ function rawColor(s, l, id, seconds, hits) {
   rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
-  if (mode >= 37) rgb = kineticColor(s, l, seconds, hits, rgb);
+  if (mode >= 41) rgb = pulseLight(s, l, seconds, hits, rgb);
+  else if (mode >= 37) rgb = kineticColor(s, l, seconds, hits, rgb);
   else if (mode >= 34 && mode <= 36)
     rgb = contactColor(s, mode, l, id, seconds, hits, k, rgb);
   else if (mode >= 31 && mode <= 33)

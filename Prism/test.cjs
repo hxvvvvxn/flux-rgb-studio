@@ -140,10 +140,10 @@ assert(
   ),
 );
 console.log(
-  "Layout, 7257 effect combinations, RGB reports, Hive and device filters OK",
+  "Layout, 8235 effect combinations, RGB reports, Hive and device filters OK",
 );
 
-assert.equal(reactions.length, 41);
+assert.equal(reactions.length, 45);
 assert.deepEqual(
   composite([20, 40, 60], [60, 80, 100], "normal", 50),
   [40, 60, 80],
@@ -169,7 +169,7 @@ for (let react = 1; react < reactions.length; react++) {
     reactions[react],
   );
 }
-console.log("40 reactive modes and 3 blend modes OK");
+console.log("44 reactive modes and 3 blend modes OK");
 const stroke = { ...key, time: 0, ids: [20], up: null };
 for (const trigger of ["press", "hold", "release"]) {
   const s = prepare({ ...defaults, fx: 9, react: 2, trigger, only: true });
@@ -288,7 +288,7 @@ for (const model of ["68", "79", "81"]) {
   );
   assert.equal(bright(react(36, a, 14, released)), 0);
   const frames = new Set();
-  for (const fx of [54, 55, 56, 57, 58]) {
+  for (const fx of [54, 55, 56, 57, 58, 59, 60]) {
     const draw = (reverse, t) =>
       b.lamps.map((lamp, i) =>
         color(prepare({ ...defaults, fx, react: 0, reverse }), lamp, i, t, []),
@@ -298,8 +298,8 @@ for (const model of ["68", "79", "81"]) {
     assert.notDeepEqual(still, draw(true, 1));
     frames.add(JSON.stringify(still));
   }
-  assert.equal(frames.size, 5);
-  for (const id of [37, 38, 39, 40]) {
+  assert.equal(frames.size, 7);
+  for (const id of [37, 38, 39, 40, 41, 42, 43, 44]) {
     const taps = [
       { ...a, up: 0.1 },
       { ...l, time: 0.2, up: 0.26 },

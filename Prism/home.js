@@ -153,9 +153,12 @@ function homeLight(changes, record = true, rebuild = true) {
           level: source.level || 85,
           speed: source.speed,
           size: source.size,
-          angle: source.angle,
+          angle: changes.fx === 60 && source.fx !== 60 ? 90 : source.angle,
           colors:
             changes.fx >= reelStart ? fxPalette(changes.fx) : source.colors,
+          reverse: source.reverse,
+          trail: source.trail,
+          ...changes,
         };
         p.settings = all.map(() => structuredClone(style));
       } else
@@ -434,6 +437,14 @@ function homeBoard() {
       e.preventDefault();
       if (home.stroke || ![0, 2].includes(e.button)) return;
       const k = keyAt(e.target);
+      cancelAudition();
+      if (home.cinema) {
+        if (k) {
+          root.setPointerCapture(e.pointerId);
+          press(k, "home" + e.pointerId);
+        }
+        return;
+      }
       if (!k) {
         const led = e.target.closest(".led"),
           dot = e.target.closest(".caseDot");
@@ -446,6 +457,23 @@ function homeBoard() {
           home.zone = zone;
           homePage("shell");
         }
+        return;
+      }
+      if (home.page === "inspect") {
+        if (home.stamp && e.button === 0) stampKey(home.stamp, k);
+        else {
+          home.stamp = null;
+          inspectKey(k);
+        }
+        return;
+      }
+      if (
+        e.button === 2 &&
+        home.page !== "ink" &&
+        !home.picking &&
+        !home.routing
+      ) {
+        inspectKey(k);
         return;
       }
       if (home.routing) {
@@ -623,6 +651,8 @@ function homeLibrary(root, response) {
   const ids = response
     ? reactions.slice(1).map((_, i) => i + 1)
     : motionIds.filter((i) => i !== 10 && i !== 11);
+  const first = response ? 41 : 59;
+  ids.sort((a, b) => Number(b >= first) - Number(a >= first));
   const names = home.picking
     ? []
     : homeDescribe(
@@ -661,13 +691,14 @@ function homeLibrary(root, response) {
         if (response) {
           homeResponse({ react: id });
           homeDemo();
-        } else homeLight({ fx: id });
+        } else lightTransition(() => homeLight({ fx: id }));
       },
       names.includes(name),
     );
     effectTile(b, id, name, response);
     b.removeAttribute("title");
     b.dataset.effect = id;
+    connectTile(b, id, response);
     homeTiles.set(cacheKey, b);
   }
   const empty = add(root, "p", "Нет совпадений. Попробуйте другое название.");
@@ -699,6 +730,7 @@ function homeSettings(root, response) {
       );
   }
   if (response && !layer?.enabled) {
+    if (benchSettings(root, null, true, homeResponse)) return;
     add(root, "p", "Нажмите на карточку, затем на любую клавишу.");
     if (layer) homeButton(root, "Вернуть отклик", () => homeResponse({}));
     return;
@@ -716,6 +748,7 @@ function homeSettings(root, response) {
     homeButton(root, "Изменить дополнительные слои", () => homePage("layers"));
   }
   if (!response && !zone && !p.background) {
+    if (benchSettings(root, null, false, homeLight)) return;
     add(root, "p", "Фон выключен. Закраска и отклики работают независимо.");
     if (p.settings.some((s) => s.level && !s.only))
       homeButton(root, "Вернуть фон", () => homeLight({}));
@@ -730,6 +763,7 @@ function homeSettings(root, response) {
     ? styles.find(homeReact)
     : styles.find((s) => s.level) || styles[0];
   const set = response ? homeResponse : homeLight;
+  if (benchSettings(root, s, response, set)) return;
   add(root, "strong", homeNames(homeDescribe(styles, response)), "hNow");
   if (response) {
     const tr = homeGroup(root, "Запуск");
@@ -1212,7 +1246,15 @@ function homeDevicePanel(root, side) {
   );
   homeButton(side, "Настроить корпус", () => homePage("shell"));
 }
+function resetBench() {
+  cancelAudition();
+  benchTools.page = "main";
+  home.stamp = null;
+  for (const k of board.keys)
+    k.caption.parentElement.classList.remove("inspecting");
+}
 function homePage(page) {
+  resetBench();
   endLayerSolo();
   homeBrushEnd();
   home.picking = null;
@@ -1225,6 +1267,8 @@ function homePage(page) {
 }
 function homeSync(reset = false) {
   if (!home.open) return;
+  cancelAudition();
+  $("hInspect").setAttribute("aria-pressed", home.page === "inspect");
   compareBar();
   const p = profile(),
     layer = homeTarget(),
@@ -1307,7 +1351,11 @@ function homeSync(reset = false) {
   areaOutline(null);
   $("home").dataset.page = home.page;
   $("hTitle").textContent =
-    home.page === "compare" ? "Сравнение" : homePages[home.page][0];
+    home.page === "inspect"
+      ? "Клавиша"
+      : home.page === "compare"
+        ? "Сравнение"
+        : homePages[home.page][0];
   for (const b of $("hNav").children)
     b.setAttribute("aria-pressed", b.dataset.page === home.page);
   const root = $("hLibrary"),
@@ -1352,6 +1400,7 @@ function homeSync(reset = false) {
       layers: homeLayersPanel,
       profiles: homeProfilesPanel,
       device: homeDevicePanel,
+      inspect: inspectPanel,
       compare: comparePanel,
     })[home.page](root, side);
   root.scrollTop = reset ? 0 : y;
@@ -1363,6 +1412,7 @@ function homeBlank() {
   homePage("light");
 }
 function homePro() {
+  resetBench();
   endLayerSolo();
   homeBrushEnd();
   areaOutline(null);
@@ -1406,6 +1456,22 @@ function homeShow() {
   homePage(home.page);
 }
 function homeKey(e) {
+  cancelAudition();
+  if (home.cinema) {
+    if (e.code === "Escape") cinema(false);
+    else {
+      const key = board.keys.find((k) => k.code === e.code);
+      if (key) {
+        e.preventDefault();
+        if (!e.repeat) press(key, e.code);
+      }
+    }
+    return;
+  }
+  if (home.page === "inspect" && e.code === "Escape") {
+    exitInspect();
+    return;
+  }
   if (e.code === "Escape" && home.page === "compare") {
     compareExitPage();
     return;
@@ -1454,6 +1520,7 @@ function homeKey(e) {
   const k = board.keys.find((k) => k.code === e.code);
   if (k) {
     e.preventDefault();
+    if (home.page === "inspect" && !home.stamp && !e.repeat) inspectKey(k);
     if (!e.repeat) press(k, e.code);
   }
 }

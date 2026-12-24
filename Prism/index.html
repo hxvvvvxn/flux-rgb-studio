@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 2.4</title>
+    <title>PRISM Studio · 2.5</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -22,7 +22,7 @@
   <body>
     <div id="home" hidden>
       <div id="hBar">
-        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.4</small></div>
+        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.5</small></div>
         <button id="hModel"></button><span id="hLink"></span>
         <button id="hUndo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4"/></svg></button>
         <button id="hRedo" aria-label="Повторить"><svg viewBox="0 0 24 24"><path d="m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h4"/></svg></button>
@@ -38,6 +38,7 @@
         <div id="hSurface"><div id="hBoard"></div></div>
         <div id="hStrip">
           <div id="hCompare" aria-label="Сравнение профилей"></div><span id="hState"></span><button hidden id="hRecover">Включить клавиши</button>
+          <div id="benchButtons"><button id="hInspect">Клавиша</button><button id="hCinema">На весь экран</button></div>
           <label>Общая яркость <input id="hMaster" type="range" min="0" max="100"/><output id="hValue"></output></label>
         </div>
       </div>
@@ -58,7 +59,7 @@
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 2.4</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.5</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -705,7 +706,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 2.4</small>
+        ><small>PRISM · 2.5</small>
       </div>
     </main>
     <dialog id="naming">
@@ -1016,7 +1017,7 @@
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 2.4 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.5 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -1425,6 +1426,7 @@
     <script src="zones.js"></script>
     <script src="compare.js"></script>
     <script src="areas.js"></script>
+    <script src="workbench.js"></script>
     <script src="home.js"></script>
     <script src="app.js"></script>
   </body>

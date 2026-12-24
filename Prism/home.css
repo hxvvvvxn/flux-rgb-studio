@@ -889,3 +889,100 @@ body.atHome {
     display: none;
   }
 }
+#home #benchButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+#home #benchButtons button {
+  min-height: 26px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+#home #board .key.inspecting,
+#home #board .led.dropLED {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+#home .hGrid button[draggable="true"] {
+  cursor: grab;
+}
+#home .hGrid button[draggable="true"]:active {
+  cursor: grabbing;
+}
+#home .benchLED {
+  display: grid;
+  grid-template-columns: 19px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--thin);
+  font-variant-numeric: tabular-nums;
+}
+.benchLED i {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--stroke);
+  border-radius: 50%;
+}
+#home .benchTabs {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 0.7fr;
+  gap: 3px;
+  padding: 3px;
+  background: var(--bed);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+#home #hDetails .benchTabs button {
+  padding: 4px 2px;
+  font-size: 12px;
+  min-height: 27px;
+  border-color: transparent;
+}
+#home .benchSaved .hOptions {
+  flex-wrap: nowrap;
+  margin-top: 8px;
+}
+#home .benchSaved button:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#home.cinema {
+  display: block;
+  height: 100dvh;
+  background: var(--bed);
+}
+#home.cinema
+  :is(
+    #hBar,
+    #hRail,
+    #hBottom,
+    #hCompare,
+    #hInspect,
+    #hState,
+    #hRecover,
+    #hStrip label
+  ) {
+  display: none !important;
+}
+#home.cinema #hStage {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 42px;
+}
+#home.cinema #hBoard {
+  width: min(94cqw, 198cqh);
+}
+#home.cinema #hStrip {
+  justify-content: center;
+}
+@media (max-width: 1100px) {
+  #home #hStrip {
+    gap: 6px;
+  }
+  #home #benchButtons button {
+    padding: 4px 6px;
+  }
+}

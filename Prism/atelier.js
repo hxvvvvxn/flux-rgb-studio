@@ -18,7 +18,7 @@ function casePosition(x, zone, made) {
         ? (x * 17) / 16
         : x;
 }
-const pairedEffect = (id) => [35, 38, 39].includes(id);
+const pairedEffect = (id) => [35, 38, 39, 42].includes(id);
 function demoPartner(origin, mask) {
   const first = board.lamps[origin];
   let partner = null,

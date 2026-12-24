@@ -116,6 +116,7 @@ function areaStyle(fx) {
   return {
     ...defaults,
     fx,
+    angle: fx === 60 ? 90 : defaults.angle,
     react: 0,
     level: 100,
     blend: "normal",
@@ -181,7 +182,11 @@ function areaEdit(layer, changes, record, rebuild) {
       p.active = p.stack.indexOf(layer);
       layer.enabled = changes !== null;
       if (!changes) return;
-      const patch = changes.fx == null ? changes : motionChange(changes.fx);
+      const patch = changes.fx == null ? changes : {
+        ...motionChange(changes.fx),
+        ...(changes.fx === 60 ? { angle: 90 } : {}),
+        ...changes,
+      };
       for (const s of layer.pixels)
         if (s) Object.assign(s, structuredClone(patch));
     },

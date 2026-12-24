@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 2.4</title>
+    <title>PRISM Studio · 2.5</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -7230,12 +7230,109 @@ body.atHome {
     display: none;
   }
 }
+#home #benchButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+#home #benchButtons button {
+  min-height: 26px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+#home #board .key.inspecting,
+#home #board .led.dropLED {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+#home .hGrid button[draggable="true"] {
+  cursor: grab;
+}
+#home .hGrid button[draggable="true"]:active {
+  cursor: grabbing;
+}
+#home .benchLED {
+  display: grid;
+  grid-template-columns: 19px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--thin);
+  font-variant-numeric: tabular-nums;
+}
+.benchLED i {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--stroke);
+  border-radius: 50%;
+}
+#home .benchTabs {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 0.7fr;
+  gap: 3px;
+  padding: 3px;
+  background: var(--bed);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+#home #hDetails .benchTabs button {
+  padding: 4px 2px;
+  font-size: 12px;
+  min-height: 27px;
+  border-color: transparent;
+}
+#home .benchSaved .hOptions {
+  flex-wrap: nowrap;
+  margin-top: 8px;
+}
+#home .benchSaved button:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#home.cinema {
+  display: block;
+  height: 100dvh;
+  background: var(--bed);
+}
+#home.cinema
+  :is(
+    #hBar,
+    #hRail,
+    #hBottom,
+    #hCompare,
+    #hInspect,
+    #hState,
+    #hRecover,
+    #hStrip label
+  ) {
+  display: none !important;
+}
+#home.cinema #hStage {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 42px;
+}
+#home.cinema #hBoard {
+  width: min(94cqw, 198cqh);
+}
+#home.cinema #hStrip {
+  justify-content: center;
+}
+@media (max-width: 1100px) {
+  #home #hStrip {
+    gap: 6px;
+  }
+  #home #benchButtons button {
+    padding: 4px 6px;
+  }
+}
 </style>
   </head>
   <body>
     <div id="home" hidden>
       <div id="hBar">
-        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.4</small></div>
+        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.5</small></div>
         <button id="hModel"></button><span id="hLink"></span>
         <button id="hUndo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4"/></svg></button>
         <button id="hRedo" aria-label="Повторить"><svg viewBox="0 0 24 24"><path d="m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h4"/></svg></button>
@@ -7251,6 +7348,7 @@ body.atHome {
         <div id="hSurface"><div id="hBoard"></div></div>
         <div id="hStrip">
           <div id="hCompare" aria-label="Сравнение профилей"></div><span id="hState"></span><button hidden id="hRecover">Включить клавиши</button>
+          <div id="benchButtons"><button id="hInspect">Клавиша</button><button id="hCinema">На весь экран</button></div>
           <label>Общая яркость <input id="hMaster" type="range" min="0" max="100"/><output id="hValue"></output></label>
         </div>
       </div>
@@ -7271,7 +7369,7 @@ body.atHome {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 2.4</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.5</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -7918,7 +8016,7 @@ body.atHome {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 2.4</small>
+        ><small>PRISM · 2.5</small>
       </div>
     </main>
     <dialog id="naming">
@@ -8229,7 +8327,7 @@ body.atHome {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 2.4 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.5 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -8703,6 +8801,8 @@ const reelEffects = [
   "Аврора Pro",
   "Ртуть",
   "Сияние льда",
+  "Жидкий хром",
+  "Неоновый дождь",
 ];
 const reelStart = effects.length + routeEffects.length;
 const motionIds = [
@@ -8756,6 +8856,10 @@ const reactions = [
   "Неоновый след",
   "Разряд",
   "Инерция",
+  "Коллапс",
+  "Цепной разряд",
+  "Тепловой след",
+  "Ударный фронт",
 ];
 const defaults = {
   fx: 0,
@@ -8897,6 +9001,9 @@ function prepare(s) {
   const rad = (s.angle * Math.PI) / 180;
   return {
     ...s,
+    ...(s.react > 0 && s.react < 41 && s.trail != null
+      ? { decay: Math.max(20, (s.decay ?? 100) * (0.52 + s.trail / 100)) }
+      : {}),
     accentRGB: s.accent
       ? s.accent
           .slice(1)
@@ -9191,6 +9298,132 @@ function kineticColor(s, l, now, hits, base) {
   const tint = s.accentRGB || mix(palette(s.rgb, hue), [255, 255, 255], white);
   return mix(base, tint, clamp((strength * (s.power ?? 100)) / 100));
 }
+// Distance is in key pitches. Accumulate light in linear intensity and
+// compress peaks at the end so rapid typing still leaves visible colour.
+function pulseLight(s, l, now, hits, base) {
+  if (!hits.length || s.power === 0) return base;
+  const rate = 0.36 + s.speed / 64,
+    lifetime = (s.decay ?? 100) / 100;
+  const radius = 1.5 + s.size * 0.15,
+    tail = 0.1 + (s.trail ?? 48) * 0.014;
+  const turn = s.reverse ? -1 : 1;
+  let previous,
+    heat = 0,
+    energy = 0,
+    red = 0,
+    green = 0,
+    blue = 0;
+  for (const h of hits) {
+    const span = contactWindow(h, s.trigger, now);
+    if (!span) continue;
+    const age = ((now - span.start) * rate) / lifetime;
+    const released = (Math.max(0, now - span.end) * rate) / lifetime;
+    const dx = l.x - h.x,
+      dy = l.y - h.y,
+      d = Math.hypot(dx, dy);
+    const u = dx * s.cos + dy * s.sin,
+      v = dy * s.cos - dx * s.sin;
+    let a = 0,
+      tint;
+    if (s.react === 41) {
+      // A contracting ring and three spiral arms collapse into a hot core.
+      if (age > 2.6 + tail || d > radius) continue;
+      const r = d / radius,
+        phase = (Math.atan2(v, u) * turn) / Math.PI;
+      const fall = clamp(age / 1.26),
+        front = (1 - fall * fall) * radius;
+      const arm = wave(phase * 1.5 + r * 1.9 + age * (1.3 + fall)) ** 3;
+      const disk =
+        Math.exp(-Math.abs(d - front) / (0.34 + tail)) * (0.36 + 0.64 * arm);
+      const core = Math.exp(-d * d * 1.3) * (0.32 + 0.68 * fall);
+      a =
+        (disk + core) *
+        clamp(1.35 - r) *
+        Math.exp((-Math.max(0, age - 1.26) * 4) / tail);
+      tint = mix([110, 33, 255], [86, 245, 255], arm);
+    } else if (s.react === 42) {
+      // Join each consecutive pair, including intermediate keys in a chord.
+      const prior = previous;
+      previous = { ...h, start: span.start };
+      if (age > 1.3 + tail) continue;
+      a = Math.exp(-d * d * 2 - (age * 4) / tail);
+      if (prior && span.start - prior.start < 1.6) {
+        const x = prior.x - h.x,
+          y = prior.y - h.y,
+          len = Math.hypot(x, y);
+        if (len > 0.01) {
+          const q = clamp((x * dx + y * dy) / (len * len));
+          const bend =
+            Math.sin(Math.PI * q) *
+            (0.12 + s.size * 0.008) *
+            turn *
+            (0.7 * Math.sin(q * 24 + age * 28 + s.cos) +
+              0.35 * Math.cos(q * 51 - age * 22 + s.sin));
+          const distance = Math.hypot(
+            dx - q * x - (y * bend) / len,
+            dy - q * y + (x * bend) / len,
+          );
+          const lag = age - (1 - q) * 0.19;
+          if (lag > 0)
+            a +=
+              Math.exp(
+                (-distance * distance) / (0.095 + s.size * 0.005) -
+                  (lag * 4) / tail,
+              ) * 1.8;
+        }
+      }
+      tint = mix([88, 97, 255], [212, 255, 255], clamp(a));
+    } else if (s.react === 43) {
+      // A tap deposits heat. Held contacts sustain it and neighbours warm up.
+      if (released > 5 || d > radius) continue;
+      heat +=
+        Math.exp(
+          (-d * d) / (0.24 + s.size * 0.026) - (released * 2.7) / (0.35 + tail),
+        ) *
+        (0.46 + 0.24 * clamp(age * 2));
+      continue;
+    } else {
+      // A sharp pressure front, two trailing bands and a short central flash.
+      const lag = age - d / 9.5;
+      if (d > radius || lag < -0.1 || lag > 2 * tail + 0.8) continue;
+      const ring = Math.exp(-((lag / 0.074) ** 2));
+      const wake =
+        lag > 0
+          ? Math.exp((-lag * 3.6) / tail) * (0.32 + 0.6 * wave(lag * 5))
+          : 0;
+      const directional = 0.82 + (0.18 * turn * u) / (d + 0.01);
+      a = (ring + wake) * clamp((radius - d) / 1.3) * directional;
+      tint = mix([255, 64, 114], [255, 226, 145], ring);
+    }
+    if (a < 0.003) continue;
+    const c = s.accentRGB || tint;
+    energy += a;
+    red += a * c[0];
+    green += a * c[1];
+    blue += a * c[2];
+  }
+  if (heat > 0.003) {
+    const c =
+      s.accentRGB ||
+      mix(
+        mix([233, 16, 45], [255, 132, 15], clamp(heat)),
+        [255, 250, 176],
+        clamp(heat - 1),
+      );
+    return mix(
+      base,
+      c,
+      clamp(((1 - Math.exp(-heat * 1.6)) * (s.power ?? 100)) / 100),
+    );
+  }
+  if (energy < 0.003) return base;
+  return mix(
+    base,
+    [red / energy, green / energy, blue / energy],
+    clamp(((1 - Math.exp(-energy * 1.9)) * (s.power ?? 100)) / 100),
+  );
+}
+
 // Timing belongs to a layer. The motion beneath its reaction uses the original clock.
 // Reuse the same event window for all LEDs sampled in the same frame.
 const timingCache = new WeakMap();
@@ -9236,7 +9469,7 @@ function color(s, l, id, seconds, hits) {
   // A fading chord may use a partner only while that contact is still in the window.
   for (const { hit, weight } of tails) {
     const events = [hit];
-    if ([35, 38, 39].includes(s.react)) {
+    if ([35, 38, 39, 42].includes(s.react)) {
       const index = hits.indexOf(hit);
       const partner = hits[index - 1];
       if (
@@ -9264,6 +9497,37 @@ function rawColor(s, l, id, seconds, hits) {
     g = 1,
     rgb;
   switch (s.fx) {
+    case 59: {
+      // Moving caustics of a curved chrome sheet with a narrow specular band.
+      const a = 6.7 * u + 1.6 * Math.sin(5.2 * v - t * 4) + t * 3;
+      const b = 9 * v + 1.1 * Math.sin(5 * u + t * 4.4) - t * 2.7;
+      const normal =
+        0.54 * Math.cos(a) + 0.31 * Math.sin(b) + 0.15 * Math.sin(2 * a - b);
+      const reflected = clamp(0.46 + normal * 0.67);
+      const edge = Math.exp(-128 * (normal - 0.22) ** 2);
+      const spec = wave(0.85 * normal + 0.3) ** 12;
+      rgb = mix(
+        mix(s.rgb[0], s.rgb[1], reflected),
+        s.rgb[2],
+        clamp(edge + 0.73 * spec),
+      );
+      g = 0.24 + 0.76 * clamp(reflected + edge + spec);
+      break;
+    }
+    case 60: {
+      // Stable column seeds avoid frame-to-frame random jumps.
+      const lateral = y * s.cos - x * s.sin,
+        down = x * s.cos + y * s.sin;
+      const col = Math.floor(lateral + 0.5);
+      const hash = frac(Math.sin(col * 71.37 + 3.1) * 3279.52);
+      const path = 11 + s.size * 0.05;
+      const lag = frac(hash + t * (0.74 + 0.92 * hash) - down / path) * path;
+      const len = 0.9 + (s.trail ?? 48) * 0.065;
+      const head = Math.exp(-((lag - 0.45) ** 2) / 0.19);
+      g = clamp(head + Math.exp((-lag * 3.1) / len) * clamp((len - lag) * 2));
+      rgb = mix(palette(s.rgb, hash + 0.09 * t), [235, 255, 255], head * 0.7);
+      break;
+    }
     case 57: {
       // Reflections across the changing normal of a liquid surface.
       const ax = 8 * u + t * 2.7 + 1.35 * Math.sin(10 * v - t * 3);
@@ -9723,7 +9987,8 @@ function rawColor(s, l, id, seconds, hits) {
   rgb = s.only ? [0, 0, 0] : (rgb || palette(s.rgb, f)).map((c) => c * g);
   const mode = s.fx === 10 ? 1 : s.fx === 11 ? 2 : s.react;
   let heat = 0;
-  if (mode >= 37) rgb = kineticColor(s, l, seconds, hits, rgb);
+  if (mode >= 41) rgb = pulseLight(s, l, seconds, hits, rgb);
+  else if (mode >= 37) rgb = kineticColor(s, l, seconds, hits, rgb);
   else if (mode >= 34 && mode <= 36)
     rgb = contactColor(s, mode, l, id, seconds, hits, k, rgb);
   else if (mode >= 31 && mode <= 33)
@@ -12019,10 +12284,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v11.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v12.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v11 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v11."));
+  if (v11 !== null) return v11;
   const v10 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v10."));
   if (v10 !== null) return v10;
   const v9 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v9."));
@@ -12055,7 +12322,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v(?:[2-9]|10|11)\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v(?:[2-9]|10|11|12)\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -13310,6 +13577,8 @@ function fxPalette(id) {
       ["#00ffc4", "#388cff", "#cd55ff"],
       ["#121823", "#8392ac", "#fffcf2"],
       ["#a6ffe0", "#14db9e", "#7057ff"],
+      ["#080e20","#539ae6","#fff8e6"],
+      ["#00ffde","#347aff","#ff32a0"],
     ][id - 42] || fullRGB
   );
 }
@@ -14325,7 +14594,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 2.4 · последняя версия";
+        : "PRISM 2.5 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -15459,7 +15728,7 @@ function casePosition(x, zone, made) {
         ? (x * 17) / 16
         : x;
 }
-const pairedEffect = (id) => [35, 38, 39].includes(id);
+const pairedEffect = (id) => [35, 38, 39, 42].includes(id);
 function demoPartner(origin, mask) {
   const first = board.lamps[origin];
   let partner = null,
@@ -17166,6 +17435,7 @@ function areaStyle(fx) {
   return {
     ...defaults,
     fx,
+    angle: fx === 60 ? 90 : defaults.angle,
     react: 0,
     level: 100,
     blend: "normal",
@@ -17231,7 +17501,11 @@ function areaEdit(layer, changes, record, rebuild) {
       p.active = p.stack.indexOf(layer);
       layer.enabled = changes !== null;
       if (!changes) return;
-      const patch = changes.fx == null ? changes : motionChange(changes.fx);
+      const patch = changes.fx == null ? changes : {
+        ...motionChange(changes.fx),
+        ...(changes.fx === 60 ? { angle: 90 } : {}),
+        ...changes,
+      };
       for (const s of layer.pixels)
         if (s) Object.assign(s, structuredClone(patch));
     },
@@ -17451,6 +17725,539 @@ function areaHint(node, layer) {
 </script>
     <script>"use strict";
 
+// Temporary previews are consumed only after the actual USB pixel is written.
+const benchTools = { fade: 250, page: "main", drag: null, sample: null };
+function cancelAudition() {
+  clearTimeout(benchTools.timer);
+  if (benchTools.sample) $("hState").textContent = benchTools.sample.label;
+  benchTools.sample = null;
+}
+function auditionTile(btn, id, response) {
+  if (
+    !home.open ||
+    home.cinema ||
+    benchTools.drag ||
+    !btn.matches(":hover") ||
+    pressed.size
+  )
+    return;
+  const target = home.picking ? null : response ? homeTarget() : currentArea();
+  const mask = home.picking?.keys.size
+    ? [...home.picking.keys]
+    : target
+      ? areaKeys(target)
+      : board.keys;
+  const selected = new Set(mask.flatMap((k) => k.ids));
+  const style =
+    target?.pixels.find(Boolean) ||
+    (!response && profile().background ? profile().settings[0] : null);
+  const cfg = prepare(
+    response
+      ? { ...defaults, ...style, react: id, only: true, fx: 9, level: 100 }
+      : {
+          ...areaStyle(id),
+          speed: style?.speed ?? 45,
+          angle:
+            id === 60 && style?.fx !== 60
+              ? 90
+              : (style?.angle ?? defaults.angle),
+          size: style?.size ?? defaults.size,
+          trail: style?.trail,
+          level: style?.level || defaults.level,
+          reverse: style?.reverse,
+          colors:
+            id >= reelStart ? fxPalette(id) : style?.colors || defaults.colors,
+        },
+  );
+  const origins = demoCodes({
+    react: id,
+    keys: mask.map((k) => k.code),
+    sourceKeys: target?.sourceKeys,
+  });
+
+  const events = origins.map((k, n) => ({
+    ...board.lamps[k.ids[0]],
+    ids: k.ids,
+    time: n * 0.11,
+    up: 0.68 + n * 0.1,
+  }));
+  if (response) cfg.gate = target?.sourceKeys;
+  benchTools.sample = {
+    cfg,
+    events,
+    selected,
+    start: clock,
+    response,
+    label: $("hState").textContent,
+  };
+  $("hState").textContent = "На макете · " + btn.textContent;
+}
+function auditionPixel(i, rgb) {
+  const sample = benchTools.sample;
+  if (
+    !sample?.selected.has(i) ||
+    mutedKeys.has(i) ||
+    profile().disabled.includes("Клавиши")
+  )
+    return rgb;
+  const t = (clock - sample.start) % 2.4;
+  const next = color(sample.cfg, board.lamps[i], i, t, sample.events).map((v) =>
+    Math.round((v * profile().master * idleScale) / 100),
+  );
+  return corrected(next);
+}
+function clearTileDrag() {
+  benchTools.drag = null;
+  $("board")
+    .querySelectorAll(".dropLED")
+    .forEach((l) => l.classList.remove("dropLED"));
+}
+function connectTile(btn, id, response) {
+  btn.draggable = true;
+  btn.onpointerenter = (e) => {
+    cancelAudition();
+    if (e.pointerType !== "touch" && !reduceMotion.matches)
+      benchTools.timer = setTimeout(() => auditionTile(btn, id, response), 280);
+  };
+  btn.onpointerdown = btn.onpointerleave = cancelAudition;
+  btn.ondragstart = (e) => {
+    cancelAudition();
+    benchTools.drag = { id, response };
+    e.dataTransfer.effectAllowed = "copy";
+    e.dataTransfer.setData("text/plain", btn.textContent);
+  };
+  btn.ondragend = clearTileDrag;
+}
+function dragTarget(e) {
+  const key = board.keys.find(
+    (k) => k.caption.parentElement === e.target.closest(".key"),
+  );
+  if (!key) return null;
+  return home.picking?.keys.has(key) ? home.picking.keys : new Set([key]);
+}
+function benchDrop() {
+  const root = $("board");
+  root.addEventListener("dragover", (e) => {
+    if (!benchTools.drag) return;
+    const keys = dragTarget(e);
+    const ids = new Set(keys ? [...keys].flatMap((k) => k.ids) : []);
+    for (const i of all) leds[i].classList.toggle("dropLED", ids.has(i));
+    if (!keys) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  });
+  root.addEventListener("drop", (e) => {
+    if (!benchTools.drag || !home.open) return;
+    e.preventDefault();
+    const keys = dragTarget(e),
+      { id, response } = benchTools.drag;
+    clearTileDrag();
+    if (!keys || !homeGuard(null)) return;
+    if (
+      profile().background &&
+      profile().settings.some(homeReact) &&
+      profile().stack.length + 2 > limitLayers
+    )
+      return homeNote(
+        "Для зоны и встроенного отклика нужны два свободных слоя.",
+      );
+    home.picking = { keys, layer: null, reaction: response };
+    areaCommit(id);
+  });
+  window.addEventListener("blur", () => {
+    clearTileDrag();
+    cancelAudition();
+  });
+}
+function lightTransition(fn) {
+  const before = lastColors.slice();
+  fn();
+  if (
+    !reduceMotion.matches &&
+    benchTools.fade &&
+    before.length === all.length &&
+    !profile().blackout
+  ) {
+    fadeFrom = before;
+    fadeStart = performance.now();
+    fadeDuration = benchTools.fade;
+  }
+}
+function benchSettings(root, s, response, set) {
+  const tabs = add(root, "div", "", "hOptions benchTabs");
+  for (const [code, label] of [
+    ["main", "Основное"],
+    ["motion", "Движение"],
+    ["saved", "Мои"],
+  ])
+    homeButton(
+      tabs,
+      label,
+      () => {
+        benchTools.page = code;
+        homeSync();
+        $("hDetails").scrollTop = 0;
+      },
+      benchTools.page === code,
+    );
+  if (benchTools.page === "main") return false;
+  if (benchTools.page === "saved") {
+    savedPanel(root, s, response, set);
+    return true;
+  }
+  if (!s) {
+    add(root, "p", "Сначала выберите эффект.");
+    return true;
+  }
+  const moving = response || ![8, 9].includes(s.fx);
+  function range(label, field, value) {
+    homeRange(root, label, value, (n, f) => {
+      set({ [field]: n }, f, false);
+      if (response) homeDemo();
+    });
+  }
+  if (moving) range("Скорость", "speed", s.speed);
+  if (response) range("Интенсивность", "power", s.power ?? 100);
+  // Only surface parameters that actually affect the chosen renderer.
+  const mode = homeReact(s);
+  const scale = response
+    ? [1, 3, 4, 12, 14, 17, 22, 24, 29, 30].includes(mode) || mode >= 31
+    : ![4, 9, 28].includes(s.fx);
+  const rotate = response
+    ? [14, 30, 32, 33, 40, 41, 42, 44].includes(mode)
+    : ![4, 6, 9, 12, 27, 28, 37].includes(s.fx);
+  const reverse = response
+    ? [30, 31, 32, 33, 34, 37, 40, 41, 42, 44].includes(mode)
+    : ![8, 9, 14].includes(s.fx);
+  if (scale) range(response ? "Радиус" : "Масштаб", "size", s.size);
+  if (response || s.fx === 60) range("Длина следа", "trail", s.trail ?? 48);
+  if (rotate || reverse) {
+    const angles = homeGroup(root, "Направление");
+    if (rotate)
+      for (const [angle, label] of [
+        [0, "→"],
+        [90, "↓"],
+        [180, "←"],
+        [270, "↑"],
+      ])
+        homeButton(
+          angles,
+          label,
+          () => {
+            set({ angle });
+            if (response) homeDemo();
+          },
+          angle === s.angle,
+        ).ariaLabel = "Угол " + angle;
+    if (reverse)
+      homeButton(
+        angles,
+        "Реверс",
+        () => {
+          set({ reverse: !s.reverse });
+          if (response) homeDemo();
+        },
+        !!s.reverse,
+      );
+  }
+  if (!response) {
+    const row = homeGroup(root, "Переход между эффектами");
+    for (const [ms, label] of [
+      [0, "Сразу"],
+      [250, "0,25 с"],
+      [600, "0,6 с"],
+    ])
+      homeButton(
+        row,
+        label,
+        () => {
+          benchTools.fade = ms;
+          saveLocal("effectFade", ms);
+          homeSync();
+        },
+        ms === benchTools.fade,
+      );
+  }
+  return true;
+}
+function readEffects() {
+  try {
+    const list = JSON.parse(localStorage.getItem("prism.customEffects"));
+    if (Array.isArray(list))
+      return list
+        .filter(
+          (it) =>
+            it &&
+            typeof it.name === "string" &&
+            typeof it.response === "boolean" &&
+            it.style &&
+            typeof it.style === "object",
+        )
+        .slice(0, 40);
+  } catch {}
+  return [];
+}
+function effectValues(s, response) {
+  s = {
+    ...(response
+      ? { trigger: "press", decay: 100, power: 100, accent: null }
+      : {}),
+    ...s,
+  };
+  const fields = response
+    ? ["react", "power", "decay", "trigger", "accent", "colors"]
+    : ["fx", "colors"];
+  const values = {};
+  if (response) s.react = homeReact(s);
+  for (const k of [
+    ...fields,
+    "speed",
+    "level",
+    "angle",
+    "reverse",
+    "size",
+    "trail",
+  ])
+    if (s[k] !== undefined) values[k] = structuredClone(s[k]);
+  values.reverse = !!s.reverse;
+  values.trail = s.trail ?? 48;
+  return values;
+}
+function savedPanel(root, s, response, set) {
+  const list = readEffects();
+  if (s && (response || !isRoute(s.fx))) {
+    const row = homeGroup(root, "Сохранить параметры");
+    const name = add(row, "input");
+    name.type = "text";
+    name.maxLength = 35;
+    name.ariaLabel = "Имя эффекта";
+    name.value = response ? reactions[homeReact(s)] : fxName(s.fx);
+    homeButton(row, "★ Сохранить", () => {
+      if (!name.value.trim()) return name.focus();
+      if (list.length >= 40)
+        return homeNote("В избранном 40 эффектов. Уберите один.");
+      list.unshift({
+        response,
+        name: name.value.trim(),
+        style: effectValues(s, response),
+      });
+      saveLocal("customEffects", list);
+      homeSync();
+    });
+  }
+  const rows = add(root, "div", "", "benchSaved");
+  list.forEach((v, i) => {
+    if (v.response !== response) return;
+    const row = add(rows, "div", "", "hOptions");
+    homeButton(row, v.name, () => {
+      const style = effectValues(v.style, response);
+      try {
+        if (
+          response
+            ? !Number.isInteger(style.react) || style.react < 1
+            : !motionIds.includes(style.fx) || [10, 11].includes(style.fx)
+        )
+          throw Error();
+        const p = fresh();
+        p.settings[0] = { ...defaults, ...style };
+        validate(p);
+        if (response) {
+          set(style);
+          homeDemo();
+        } else lightTransition(() => set(style));
+      } catch {
+        homeNote("Параметры недоступны для этой версии.");
+      }
+    });
+    homeButton(row, "×", () => {
+      list.splice(i, 1);
+      saveLocal("customEffects", list);
+      homeSync();
+    }).ariaLabel = "Убрать " + v.name;
+  });
+  if (!rows.children.length)
+    add(
+      root,
+      "p",
+      "Здесь будут ваши настройки " + (response ? "откликов." : "подсветки."),
+    );
+}
+function inspectKey(k) {
+  if (!k) return;
+  home.inspect = k.code;
+  if (home.page !== "inspect") {
+    home.previous = home.page;
+    homePage("inspect");
+  } else homeSync(true);
+}
+function stampKey(from, to) {
+  const p = profile();
+  if (!from || from === to) return;
+  const pairs = to.ids.map((i, n) => [
+    from.ids[Math.floor(((n + 0.5) * from.ids.length) / to.ids.length)],
+    i,
+  ]);
+  const affected = (l) =>
+    pairs.some(([src, dest]) => l.pixels[src] || l.pixels[dest]) ||
+    l.sourceKeys?.includes(from.code) ||
+    l.sourceKeys?.includes(to.code);
+  if (p.stack.some((l) => l.locked && affected(l)))
+    return homeNote("Слой защищён. Сначала снимите защиту.");
+  if (
+    p.stack.some(
+      (l) => l.sourceKeys?.length === 1 && l.sourceKeys[0] === to.code,
+    )
+  )
+    return homeNote(
+      "Сначала назначьте другой запуск для отклика этой клавиши.",
+    );
+  homeEdit(() => {
+    for (const [src, dest] of pairs) {
+      p.settings[dest] = structuredClone(p.settings[src]);
+      setMuted(dest, mutedKeys.has(src));
+      for (const l of p.stack) {
+        if (l.locked) continue;
+        l.pixels[dest] = structuredClone(l.pixels[src]);
+        if (l.mask) {
+          const mask = new Set(l.mask);
+          if (mask.has(src)) mask.add(dest);
+          else mask.delete(dest);
+          l.mask = [...mask];
+        }
+      }
+    }
+    for (const l of p.stack)
+      if (!l.locked && l.sourceKeys) {
+        const gate = new Set(l.sourceKeys);
+        if (gate.has(from.code)) gate.add(to.code);
+        else if (gate.size > 1) gate.delete(to.code);
+        l.sourceKeys = [...gate];
+      }
+  });
+}
+function inspectPanel(root, side) {
+  const p = profile();
+  const k =
+    board.keys.find((k) => k.code === home.inspect) ||
+    board.keys.find((k) => k.code === "KeyG");
+  const i = k.ids[Math.floor(k.ids.length / 2)];
+  for (const key of board.keys)
+    key.caption.parentElement.classList.toggle("inspecting", key === k);
+  const bar = add(root, "div", "", "hOptions hSticky");
+  add(bar, "strong", k.label + " · " + k.ids.length + " LED");
+  homeButton(bar, "Проверить", () => hit(k.ids));
+  homeButton(
+    bar,
+    home.stamp ? "Завершить" : "Пипетка",
+    () => {
+      home.stamp = home.stamp ? null : k;
+      homeSync();
+    },
+    !!home.stamp,
+  );
+  const muted = k.ids.every((id) => mutedKeys.has(id));
+  homeButton(bar, muted ? "Включить" : "Выключить", () =>
+    homeEdit(() => k.ids.forEach((id) => setMuted(id, !muted))),
+  );
+  const styles = [...p.stack].reverse();
+  if (p.background)
+    styles.push({ name: "Фон", enabled: true, pixels: p.settings });
+  for (const l of styles) {
+    const pixels = k.ids.map((id) => l.pixels[id]).filter(Boolean);
+    const source = l.sourceKeys?.includes(k.code);
+    if (!source && !pixels.length) continue;
+    const row = add(root, "div", "", "hLine");
+    const label = add(row, "div");
+    add(label, "b", l.name);
+    const names = [
+      ...homeDescribe(pixels, false),
+      ...homeDescribe(pixels, true),
+    ];
+    if (source) names.push("Запускает отклик");
+    if (
+      !l.enabled ||
+      l.opacity === 0 ||
+      (l.mask && !k.ids.some((id) => l.mask.includes(id)))
+    )
+      names.push("Скрыт");
+    add(label, "small", names.join(" · ") || "Выкл.");
+    if (p.stack.includes(l))
+      homeButton(row, "К слою", () => {
+        home.inspected = l;
+        homePage("layers");
+      });
+  }
+  if (root.childElementCount === 1)
+    add(root, "p", "На этой клавише нет эффектов.");
+  add(
+    side,
+    "strong",
+    home.stamp ? "Копирование · " + home.stamp.label : "Цвет на выходе",
+    "hNow",
+  );
+  for (const id of k.ids) {
+    const row = add(side, "div", "", "benchLED");
+    row.dataset.lamp = id;
+    add(row, "i");
+    add(row, "span", "LED " + p.map[id]);
+    add(row, "code");
+  }
+  add(
+    side,
+    "p",
+    home.stamp
+      ? "Нажимайте на макете клавиши назначения. Заменятся их цвета, слои и отключение. Ctrl+Z отменяет один шаг."
+      : "Щёлкните клавишу на макете или нажмите её на клавиатуре. Пипетка копирует настройки на другую клавишу.",
+  );
+  homeButton(side, "Назад", exitInspect);
+}
+function exitInspect() {
+  homePage(home.previous || "light");
+}
+function updateReadout(data, map) {
+  for (const el of $("hDetails").querySelectorAll("[data-lamp]")) {
+    const rgb = data[map[+el.dataset.lamp]],
+      hex = hexOf(rgb).toUpperCase();
+    if (el.lastChild.textContent === hex) continue;
+    el.lastChild.textContent = hex;
+    el.firstChild.style.background = hex;
+  }
+}
+function cinema(on) {
+  cancelAudition();
+  home.cinema = on;
+  $("home").classList.toggle("cinema", on);
+  $("hCinema").textContent = on ? "Выйти · Esc" : "На весь экран";
+  if (on) {
+    $("hCinema").blur();
+    if (document.fullscreenEnabled)
+      $("home")
+        .requestFullscreen()
+        .catch(() => {});
+  } else if (document.fullscreenElement === $("home"))
+    document.exitFullscreen().catch(() => {});
+}
+function setupWorkbench() {
+  try {
+    const ms = JSON.parse(localStorage.getItem("prism.effectFade"));
+    if ([0, 250, 600].includes(ms)) benchTools.fade = ms;
+  } catch {}
+  benchDrop();
+  $("hInspect").onclick = () =>
+    home.page === "inspect"
+      ? exitInspect()
+      : inspectKey(
+          board.keys.find((k) => k.code === home.inspect) ||
+            board.keys.find((k) => k.code === "KeyG"),
+        );
+  $("hCinema").onclick = () => cinema(!home.cinema);
+  document.addEventListener("fullscreenchange", () => {
+    if (home.cinema && !document.fullscreenElement) cinema(false);
+  });
+}
+</script>
+    <script>"use strict";
+
 // The main workspace edits the same profile and uses the same output path as Pro.
 // Merely browsing a section must not write, select a layer or simulate a hit.
 const home = {
@@ -17604,9 +18411,12 @@ function homeLight(changes, record = true, rebuild = true) {
           level: source.level || 85,
           speed: source.speed,
           size: source.size,
-          angle: source.angle,
+          angle: changes.fx === 60 && source.fx !== 60 ? 90 : source.angle,
           colors:
             changes.fx >= reelStart ? fxPalette(changes.fx) : source.colors,
+          reverse: source.reverse,
+          trail: source.trail,
+          ...changes,
         };
         p.settings = all.map(() => structuredClone(style));
       } else
@@ -17885,6 +18695,14 @@ function homeBoard() {
       e.preventDefault();
       if (home.stroke || ![0, 2].includes(e.button)) return;
       const k = keyAt(e.target);
+      cancelAudition();
+      if (home.cinema) {
+        if (k) {
+          root.setPointerCapture(e.pointerId);
+          press(k, "home" + e.pointerId);
+        }
+        return;
+      }
       if (!k) {
         const led = e.target.closest(".led"),
           dot = e.target.closest(".caseDot");
@@ -17897,6 +18715,23 @@ function homeBoard() {
           home.zone = zone;
           homePage("shell");
         }
+        return;
+      }
+      if (home.page === "inspect") {
+        if (home.stamp && e.button === 0) stampKey(home.stamp, k);
+        else {
+          home.stamp = null;
+          inspectKey(k);
+        }
+        return;
+      }
+      if (
+        e.button === 2 &&
+        home.page !== "ink" &&
+        !home.picking &&
+        !home.routing
+      ) {
+        inspectKey(k);
         return;
       }
       if (home.routing) {
@@ -18074,6 +18909,8 @@ function homeLibrary(root, response) {
   const ids = response
     ? reactions.slice(1).map((_, i) => i + 1)
     : motionIds.filter((i) => i !== 10 && i !== 11);
+  const first = response ? 41 : 59;
+  ids.sort((a, b) => Number(b >= first) - Number(a >= first));
   const names = home.picking
     ? []
     : homeDescribe(
@@ -18112,13 +18949,14 @@ function homeLibrary(root, response) {
         if (response) {
           homeResponse({ react: id });
           homeDemo();
-        } else homeLight({ fx: id });
+        } else lightTransition(() => homeLight({ fx: id }));
       },
       names.includes(name),
     );
     effectTile(b, id, name, response);
     b.removeAttribute("title");
     b.dataset.effect = id;
+    connectTile(b, id, response);
     homeTiles.set(cacheKey, b);
   }
   const empty = add(root, "p", "Нет совпадений. Попробуйте другое название.");
@@ -18150,6 +18988,7 @@ function homeSettings(root, response) {
       );
   }
   if (response && !layer?.enabled) {
+    if (benchSettings(root, null, true, homeResponse)) return;
     add(root, "p", "Нажмите на карточку, затем на любую клавишу.");
     if (layer) homeButton(root, "Вернуть отклик", () => homeResponse({}));
     return;
@@ -18167,6 +19006,7 @@ function homeSettings(root, response) {
     homeButton(root, "Изменить дополнительные слои", () => homePage("layers"));
   }
   if (!response && !zone && !p.background) {
+    if (benchSettings(root, null, false, homeLight)) return;
     add(root, "p", "Фон выключен. Закраска и отклики работают независимо.");
     if (p.settings.some((s) => s.level && !s.only))
       homeButton(root, "Вернуть фон", () => homeLight({}));
@@ -18181,6 +19021,7 @@ function homeSettings(root, response) {
     ? styles.find(homeReact)
     : styles.find((s) => s.level) || styles[0];
   const set = response ? homeResponse : homeLight;
+  if (benchSettings(root, s, response, set)) return;
   add(root, "strong", homeNames(homeDescribe(styles, response)), "hNow");
   if (response) {
     const tr = homeGroup(root, "Запуск");
@@ -18663,7 +19504,15 @@ function homeDevicePanel(root, side) {
   );
   homeButton(side, "Настроить корпус", () => homePage("shell"));
 }
+function resetBench() {
+  cancelAudition();
+  benchTools.page = "main";
+  home.stamp = null;
+  for (const k of board.keys)
+    k.caption.parentElement.classList.remove("inspecting");
+}
 function homePage(page) {
+  resetBench();
   endLayerSolo();
   homeBrushEnd();
   home.picking = null;
@@ -18676,6 +19525,8 @@ function homePage(page) {
 }
 function homeSync(reset = false) {
   if (!home.open) return;
+  cancelAudition();
+  $("hInspect").setAttribute("aria-pressed", home.page === "inspect");
   compareBar();
   const p = profile(),
     layer = homeTarget(),
@@ -18758,7 +19609,11 @@ function homeSync(reset = false) {
   areaOutline(null);
   $("home").dataset.page = home.page;
   $("hTitle").textContent =
-    home.page === "compare" ? "Сравнение" : homePages[home.page][0];
+    home.page === "inspect"
+      ? "Клавиша"
+      : home.page === "compare"
+        ? "Сравнение"
+        : homePages[home.page][0];
   for (const b of $("hNav").children)
     b.setAttribute("aria-pressed", b.dataset.page === home.page);
   const root = $("hLibrary"),
@@ -18803,6 +19658,7 @@ function homeSync(reset = false) {
       layers: homeLayersPanel,
       profiles: homeProfilesPanel,
       device: homeDevicePanel,
+      inspect: inspectPanel,
       compare: comparePanel,
     })[home.page](root, side);
   root.scrollTop = reset ? 0 : y;
@@ -18814,6 +19670,7 @@ function homeBlank() {
   homePage("light");
 }
 function homePro() {
+  resetBench();
   endLayerSolo();
   homeBrushEnd();
   areaOutline(null);
@@ -18857,6 +19714,22 @@ function homeShow() {
   homePage(home.page);
 }
 function homeKey(e) {
+  cancelAudition();
+  if (home.cinema) {
+    if (e.code === "Escape") cinema(false);
+    else {
+      const key = board.keys.find((k) => k.code === e.code);
+      if (key) {
+        e.preventDefault();
+        if (!e.repeat) press(key, e.code);
+      }
+    }
+    return;
+  }
+  if (home.page === "inspect" && e.code === "Escape") {
+    exitInspect();
+    return;
+  }
   if (e.code === "Escape" && home.page === "compare") {
     compareExitPage();
     return;
@@ -18905,6 +19778,7 @@ function homeKey(e) {
   const k = board.keys.find((k) => k.code === e.code);
   if (k) {
     e.preventDefault();
+    if (home.page === "inspect" && !home.stamp && !e.repeat) inspectKey(k);
     if (!e.repeat) press(k, e.code);
   }
 }
@@ -19105,6 +19979,7 @@ function validate(p, n = board.lamps.length) {
       (s.blend !== undefined && !blendModes.includes(s.blend)) ||
       (s.opacity !== undefined &&
         (!Number.isInteger(s.opacity) || s.opacity < 0 || s.opacity > 100)) ||
+      (s.trail !== undefined && !percent(s.trail)) ||
       (s.power !== undefined &&
         (!Number.isInteger(s.power) || s.power < 0 || s.power > 100)) ||
       (s.only !== undefined && typeof s.only !== "boolean") ||
@@ -19251,6 +20126,8 @@ function refresh() {
   homeSync();
 }
 function switchProfile(i) {
+  home.stamp = null;
+  cancelAudition();
   compareBeforeSwitch(i);
   home.inspected=null;
   home.isolate=false;home.selectedResponse=null;resetArea();
@@ -20266,6 +21143,8 @@ function frame(now, timer = false) {
     if (!testing) rgb = corrected(finalLight(rgb, i, now));
     else lastColors = [];
     data[map[i]] = rgb;
+    if (home.open && benchTools.sample && !profile().blackout)
+      rgb = auditionPixel(i, rgb);
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
       rgb = corrected(outputRGB(l, i, preview.cfg[i], previewHits));
@@ -20284,6 +21163,7 @@ function frame(now, timer = false) {
     }
   }
   renderCasePreview(previewHits);
+  if (home.open && home.page === "inspect") updateReadout(data, map);
   updateStrip(now);
   animateTiles(now);
   link?.draw(data);
@@ -20307,6 +21187,7 @@ setupTrial();
 setupAtelier();
 setupQuality();
 setupHome();
+setupWorkbench();
 setupMix();
 setupZones();
 try {

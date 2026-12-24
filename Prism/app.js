@@ -119,6 +119,7 @@ function validate(p, n = board.lamps.length) {
       (s.blend !== undefined && !blendModes.includes(s.blend)) ||
       (s.opacity !== undefined &&
         (!Number.isInteger(s.opacity) || s.opacity < 0 || s.opacity > 100)) ||
+      (s.trail !== undefined && !percent(s.trail)) ||
       (s.power !== undefined &&
         (!Number.isInteger(s.power) || s.power < 0 || s.power > 100)) ||
       (s.only !== undefined && typeof s.only !== "boolean") ||
@@ -265,6 +266,8 @@ function refresh() {
   homeSync();
 }
 function switchProfile(i) {
+  home.stamp = null;
+  cancelAudition();
   compareBeforeSwitch(i);
   home.inspected=null;
   home.isolate=false;home.selectedResponse=null;resetArea();
@@ -1280,6 +1283,8 @@ function frame(now, timer = false) {
     if (!testing) rgb = corrected(finalLight(rgb, i, now));
     else lastColors = [];
     data[map[i]] = rgb;
+    if (home.open && benchTools.sample && !profile().blackout)
+      rgb = auditionPixel(i, rgb);
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
       rgb = corrected(outputRGB(l, i, preview.cfg[i], previewHits));
@@ -1298,6 +1303,7 @@ function frame(now, timer = false) {
     }
   }
   renderCasePreview(previewHits);
+  if (home.open && home.page === "inspect") updateReadout(data, map);
   updateStrip(now);
   animateTiles(now);
   link?.draw(data);
@@ -1321,6 +1327,7 @@ setupTrial();
 setupAtelier();
 setupQuality();
 setupHome();
+setupWorkbench();
 setupMix();
 setupZones();
 try {

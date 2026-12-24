@@ -47,7 +47,7 @@ const assert = require("node:assert/strict");
       await black();
       assert.equal(await p.locator("#trialChoices [data-mode]").count(), 6);
       await click("trialAll");
-      assert.equal(await p.locator("#trialChoices [data-mode]").count(), 40);
+      assert.equal(await p.locator("#trialChoices [data-mode]").count(), 44);
       assert.equal(
         await p.locator("#trialBoard button").count(),
         model === "68" ? 68 : 79,
@@ -78,7 +78,7 @@ const assert = require("node:assert/strict");
           !window.lastFrame[1].some(Boolean),
       );
       await click("trialMotions");
-      assert.equal(await p.locator("#trialChoices [data-mode]").count(), 53);
+      assert.equal(await p.locator("#trialChoices [data-mode]").count(), 55);
       await p.waitForFunction(() => window.lastFrame[2].some(Boolean));
       await choose(56);
       await click("trialBlack");

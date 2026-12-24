@@ -84,7 +84,7 @@ const assert = require("node:assert/strict");
       await p.click("#undo");
       await p.click("#cal");
       assert.equal(await p.locator("#library").count(), 0);
-      assert.equal(await p.locator("#react option").count(), 41);
+      assert.equal(await p.locator("#react option").count(), 45);
       await p.click("#clear");
       await p.waitForFunction(
         () =>
@@ -359,7 +359,7 @@ const assert = require("node:assert/strict");
     await p.click("#centerReset");
     assert(await p.evaluate(() => config().center === null));
     await p.click("#reactionTab");
-    assert.equal(await p.locator("#reactGrid button").count(), 40);
+    assert.equal(await p.locator("#reactGrid button").count(), 44);
     await p.locator("#reactGrid button").nth(1).click();
     await p.selectOption("#trigger", "release");
     await p.check("#only");
