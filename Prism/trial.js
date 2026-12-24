@@ -7,6 +7,7 @@ function trialTime() {
   return (performance.now() - trial.start) / 1000;
 }
 function resetTrial() {
+  flowFrames = [];
   endTrialHover();
   trial.events = [];
   trial.held.clear();
@@ -15,7 +16,13 @@ function resetTrial() {
 }
 function trialDown(key, token, demo = false) {
   endTrialHover();
-  if (!key || !trial.cfg || trial.held.has(token)) return;
+  if (
+    !key ||
+    !trial.cfg ||
+    trial.held.has(token) ||
+    (trial.mixing && !trial.cfg.length)
+  )
+    return;
   const lamp = board.lamps[key.ids[Math.floor(key.ids.length / 2)]];
   const time = trialTime();
   const event = {
@@ -155,6 +162,7 @@ function previewTrial(button, id, name) {
   button.onpointerleave = endTrialHover;
 }
 function configureTrial() {
+  if (trial.mixing) return updateMix();
   endTrialHover();
   const level = +$("trialBrightness").value;
   for (const el of [$("trialBrightness"), $("trialSpeed")]) {
@@ -282,6 +290,7 @@ function drawTrialChoices() {
   configureTrial();
 }
 function trialTab(reaction) {
+  if (trial.mixing || (!trial.cfg && trial.id === undefined)) setMixUI(false);
   trial.reaction = reaction;
   $("trialReactions").setAttribute("aria-pressed", reaction);
   $("trialMotions").setAttribute("aria-pressed", !reaction);
@@ -417,7 +426,9 @@ function trialBoard() {
   }
 }
 function trialPixel(cfg, i, t, events, scale, underTime) {
-  let rgb = color(cfg, board.lamps[i], i, t, events);
+  let rgb = trial.mixing
+    ? mixPixel(cfg, i, t, events)
+    : color(cfg, board.lamps[i], i, t, events);
   if (trial.under)
     rgb = composite(
       color(trial.under, board.lamps[i], i, underTime, []),
@@ -425,7 +436,7 @@ function trialPixel(cfg, i, t, events, scale, underTime) {
       "screen",
       100,
     );
-  return scale === 1 ? rgb : rgb.map((c) => Math.round(c * scale));
+  return corrected(scale === 1 ? rgb : rgb.map((c) => Math.round(c * scale)));
 }
 function renderTrial(now) {
   const time = trialTime(),
@@ -475,27 +486,32 @@ function saveTrial() {
   if (!trial.cfg || storageBlocked) return;
   const p = fresh(),
     previous = profile(),
-    name = trialName();
+    name = trial.mixing ? "Микс · " + mixLabel(mixTracks()) : trialName();
   p.name = name;
   for (let n = 2; profiles.some((other) => other.name === p.name); n++)
-    p.name = name + " " + n;
+    p.name = name.slice(0, 44) + " " + n;
   p.map = previous.map.slice();
   p.master = previous.master;
   p.offKeys = [...mutedKeys];
   p.disabled = previous.disabled.slice();
   p.blackout = !!previous.blackout;
   p.background = false;
-  p.stack[0].name = name;
-  for (const key of board.keys)
-    for (const i of key.ids)
-      p.stack[0].pixels[i] = structuredClone(trial.style);
-  if (trial.back) {
-    const background = emptyLayer(all.length, fxName(trial.back.fx));
-    for (const k of board.keys)
-      for (const id of k.ids)
-        background.pixels[id] = structuredClone(trial.back);
-    p.stack.unshift(background);
-    p.active = 1;
+  if (trial.mixing) {
+    p.stack = makeMixLayers();
+    p.active = p.stack.length - 1;
+  } else {
+    p.stack[0].name = name;
+    for (const key of board.keys)
+      for (const i of key.ids)
+        p.stack[0].pixels[i] = structuredClone(trial.style);
+    if (trial.back) {
+      const background = emptyLayer(all.length, fxName(trial.back.fx));
+      for (const k of board.keys)
+        for (const id of k.ids)
+          background.pixels[id] = structuredClone(trial.back);
+      p.stack.unshift(background);
+      p.active = 1;
+    }
   }
   const reaction = trial.reaction;
   profiles.push(p);
@@ -537,7 +553,13 @@ function setupTrial() {
   };
   $("trialReactions").onclick = () => trialTab(true);
   $("trialMotions").onclick = () => trialTab(false);
-  $("trialBlack").onclick = () => chooseTrial(null);
+  $("trialBlack").onclick = () => {
+    if (trial.mixing) {
+      resetTrial();
+      trial.mixOff = !trial.mixOff;
+      showTrialMessage("");
+    } else chooseTrial(null);
+  };
   $("trialExit").onclick = () => {
     saveLocal("editor", true);
     dialog.close();
@@ -546,6 +568,10 @@ function setupTrial() {
   $("trialBrightness").oninput = $("trialSpeed").oninput = () =>
     showTrialMessage("");
   $("trialDemo").onclick = () => {
+    if (trial.mixing) {
+      showTrialMessage("");
+      return startMixDemo();
+    }
     showTrialMessage("");
     resetTrial();
     for (const code of pairedEffect(trial.id) ? ["KeyA", "KeyL"] : ["KeyG"])
@@ -556,7 +582,7 @@ function setupTrial() {
       );
   };
   window.addEventListener("keydown", (e) => {
-    if (!dialog.open) return;
+    if (!dialog.open || $("mixDialog").open || $("outputDialog").open) return;
     if (e.target.matches("input[type=search]")) {
       if (e.code === "Escape") {
         e.preventDefault();
@@ -598,6 +624,7 @@ function setupTrial() {
     endTrialHover();
     hoveredTile = null;
     saveLocal("editor", true);
+    flowFrames = [];
     trial = null;
     $("trialBoard").replaceChildren();
     $("trialChoices").replaceChildren();

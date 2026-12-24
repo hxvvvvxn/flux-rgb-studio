@@ -251,6 +251,7 @@ function emptyPixel(i) {
 const config = () =>
   brushTools.includes(tool) ? brush : source(selected.values().next().value);
 function refresh() {
+  flowFrames = [];
   clearPressed();
   compiled = Array(all.length);
   all.forEach(compile);
@@ -804,7 +805,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
-  if ($("trial").open) return;
+  if ($("trial").open || $("outputDialog").open) return;
   if ($("lab").open || $("studioDialog").open || $("layerDialog").open) return;
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
@@ -1201,7 +1202,9 @@ navigator.hid?.addEventListener("disconnect", (e) => {
 window.addEventListener("pagehide", () => disconnect());
 function frame(now, timer = false) {
   if (!timer) requestAnimationFrame(frame);
-  if (now - last < 32) return;
+  if (now + 1 < nextFrame) return;
+  const period = 1000 / quality.refreshRate;
+  nextFrame = (now - nextFrame >= period ? now : nextFrame) + period;
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
   updateOutput(now);
@@ -1245,12 +1248,12 @@ function frame(now, timer = false) {
         : [0, 0, 0]
       : outputRGB(l, i, cfg, hits);
     if (profile().blackout || mutedKeys.has(i)) rgb = [0, 0, 0];
-    if (!testing) rgb = finalLight(rgb, i, now);
+    if (!testing) rgb = corrected(finalLight(rgb, i, now));
     else lastColors = [];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
-      rgb = outputRGB(l, i, preview.cfg[i], previewHits);
+      rgb = corrected(outputRGB(l, i, preview.cfg[i], previewHits));
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
       leds[i].style.setProperty("--rgb", css);
@@ -1287,6 +1290,8 @@ setupFinish();
 setupLab();
 setupTrial();
 setupAtelier();
+setupQuality();
+setupMix();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

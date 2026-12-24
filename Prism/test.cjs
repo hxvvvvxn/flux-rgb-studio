@@ -330,3 +330,24 @@ for (const model of ["68", "79", "81"]) {
 console.log(
   "New animations, reverse, long holds, held chords and black release OK",
 );
+
+// Layer timing is in wall time and never changes the event shared with another layer.
+for (const trigger of ["press", "hold", "release"]) {
+  const event = Object.freeze({ ...key, time: 1, up: 2, ids: [20] });
+  const start = trigger === "release" ? 2 : trigger === "hold" ? 1.16 : 1;
+  const cfg = prepare({
+    ...defaults,
+    fx: 9,
+    react: 36,
+    only: true,
+    trigger,
+    delayMs: 180,
+    durationMs: 500,
+  });
+  const sample = (t) => Math.max(...color(cfg, key, 20, t, [event]));
+  assert.equal(sample(start + 0.179), 0);
+  assert(sample(start + 0.19) > 0);
+  assert(sample(start + 0.675) < sample(start + 0.19));
+  assert.equal(sample(start + 0.681), 0);
+}
+console.log("Press, hold and release delays, fade and cutoff OK");

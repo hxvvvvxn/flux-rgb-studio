@@ -131,7 +131,7 @@ function renderCasePreview(previewHits) {
           preview?.cfg[closest] ?? demoBrush?.s ?? compiled[closest],
           preview?.cfg[closest] ? previewHits : hits,
         );
-    const css = "rgb(" + rgb.join(",") + ")";
+    const css = "rgb(" + corrected(rgb).join(",") + ")";
     if (dot.rgb !== css) {
       dot.style.setProperty("--rgb", css);
       dot.classList.toggle("unlit", !rgb.some(Boolean));

@@ -80,6 +80,7 @@ function makePairMap(target) {
 async function stopPair(reason) {
   const old = pairLink;
   pairLink = null;
+  flowFrames = [];
   pairMap = [];
   if (old) {
     pairBusy = true;
@@ -148,10 +149,7 @@ async function connectPair() {
 }
 const darkPixel = [0, 0, 0];
 function drawPair(data, map) {
-  if (pairLink?.running)
-    pairLink.draw(
-      pairMap.map((src) => (testing || src < 0 ? darkPixel : data[map[src]])),
-    );
+  if (pairLink?.running) pairLink.draw(flowPair(data, map, performance.now()));
 }
 function paintRamp() {
   if (locked()) return;
@@ -258,7 +256,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 1.5 · последняя версия";
+        : "PRISM 2.0 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {

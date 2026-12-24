@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 1.5</title>
+    <title>PRISM Studio · 2.0</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -5775,6 +5775,388 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
   border-color: var(--hot);
 }
 </style>
+    <style>/* The deck keeps the board visible while editing a response. */
+body[data-finish] #trial .simpleNav {
+  background: var(--paper);
+}
+body[data-finish] #trial .simpleWidth {
+  width: min(1240px, 94%);
+}
+body[data-finish] #trialStage {
+  background:
+    radial-gradient(
+      ellipse at 50% 20%,
+      color-mix(in srgb, var(--bed), var(--ink) 13%),
+      transparent 74%
+    ),
+    var(--bed);
+}
+#trial .wordmark svg {
+  stroke: var(--hot);
+  width: 29px;
+  height: 29px;
+}
+#trial .stageLine {
+  min-width: 0;
+}
+#trial #trialTitle {
+  font-size: clamp(16px, 1.45vw, 22px);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#trialDevice {
+  flex-shrink: 0;
+}
+#trial #trialQuality {
+  border-color: transparent;
+  border-radius: 50%;
+  min-width: 36px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+}
+#trial #trialQuality:hover {
+  border-color: var(--stroke);
+}
+#trial .trialPanel {
+  padding-block: clamp(10px, 1.8vh, 22px);
+  gap: clamp(9px, 1.5vh, 16px);
+}
+#trial #trialChoices:not(.expanded) button[data-mode] {
+  height: clamp(76px, 10vh, 100px);
+  justify-content: center;
+}
+#trial .modeSwitch button {
+  font-weight: 580;
+  letter-spacing: -0.015em;
+  min-width: 0;
+  padding: 7px 16px;
+}
+#trial .modeSwitch button[aria-pressed="true"] {
+  color: var(--hot);
+  background: var(--selected);
+}
+#trial .trialFooter {
+  min-height: 37px;
+}
+#trial #trialSave {
+  border: 0;
+  border-radius: 10px;
+  padding-inline: 20px;
+}
+#trial :is(#mixBanks, #mixLibrary, #mixRail, #mixTracks, #mixTools) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#trial #mixBanks {
+  gap: 4px;
+  padding-right: 12px;
+  border-right: 1px solid var(--stroke);
+}
+#trial :is(#mixA, #mixB, #mixCopy) {
+  min-height: 30px;
+  font-size: 12px;
+  padding: 6px 11px;
+  font-variant-numeric: tabular-nums;
+}
+#trial
+  :is(#mixBanks, #mixTracks, #mixLibrary, #mixTools)
+  button[aria-pressed="true"],
+#finishes button[aria-pressed="true"] {
+  color: var(--hot);
+  background: var(--selected);
+  border-color: color-mix(in srgb, var(--hot), transparent 40%);
+}
+#trial #mixPanel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#trial #mixRail {
+  min-height: 40px;
+}
+#trial #mixTracks {
+  max-width: 100%;
+}
+#trial #mixTracks:empty {
+  display: none;
+}
+#trial #mixTracks button {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  border-radius: 10px;
+  padding-inline: 12px;
+  background: var(--bed);
+  max-width: 230px;
+}
+#trial #mixTracks button span {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#mixTracks i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #8883;
+}
+#mixTracks .bypassed span {
+  text-decoration: line-through;
+  color: var(--caption);
+}
+#mixTracks .bypassed i {
+  opacity: 0.32;
+}
+#trial #mixAdd {
+  flex-shrink: 0;
+  border: 1px dashed var(--stroke);
+  color: var(--caption);
+}
+#trial #mixTools {
+  background: var(--bed);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  padding: 14px;
+  gap: clamp(10px, 1.75vw, 26px);
+}
+#trial #mixTools label {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 8px 4px;
+  color: var(--caption);
+  font-size: 12px;
+}
+#trial #mixTools output {
+  width: auto;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 12px;
+}
+#trial #mixTools input[type="range"] {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 4px 0;
+  min-width: 0;
+}
+#trial #mixEffect {
+  width: clamp(135px, 15vw, 210px);
+  background: var(--paper);
+  font-weight: 600;
+  min-width: 0;
+}
+#trial #mixColor {
+  background: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  border: 0;
+}
+#mixColor::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+#mixColor::-webkit-color-swatch {
+  border-radius: 9px;
+  border: 1px solid #8886;
+}
+#trial #mixEnable {
+  width: 60px;
+  padding-inline: 4px;
+}
+#trial #mixRemove {
+  display: grid;
+  place-items: center;
+  padding: 6px 9px;
+  border: 0;
+  color: var(--caption);
+}
+#trial #mixRemove:hover {
+  color: #fa654e;
+}
+#trial #mixStar {
+  font: 20px/1 system-ui;
+  padding: 6px 9px;
+}
+#trial #mixEmpty {
+  color: var(--caption);
+  font-size: 13px;
+  padding: 16px 0;
+}
+#trial .trialFooter:has(#mixLibrary:not([hidden])) {
+  gap: 12px;
+}
+#outputDialog #finishes {
+  flex-wrap: nowrap;
+}
+#finishes button {
+  flex: 1;
+}
+#outputDialog label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+#outputDialog :is(button, select),
+#mixDialog button {
+  font-size: 13px;
+}
+#outputDialog small,
+#mixDialog small {
+  line-height: 1.55;
+  color: var(--caption);
+}
+body[data-finish] #mixDialog {
+  width: min(655px, 92vw);
+}
+#mixGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 10px;
+  overflow: auto;
+  max-height: 58vh;
+}
+#mixGrid button {
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+  background: var(--bed);
+  display: grid;
+  gap: 10px;
+}
+#mixGrid button:hover {
+  border-color: var(--hot);
+}
+#mixGrid button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mixGrid canvas {
+  width: 100%;
+  max-width: 300px;
+  display: block;
+  margin: auto;
+}
+@media (min-height: 780px) and (min-width: 1300px) {
+  #trialBoard {
+    width: min(89%, 1180px, 265cqh);
+  }
+  #trialBoard.centauri {
+    width: min(89%, 1180px, 224cqh);
+  }
+}
+@media (max-width: 1090px) {
+  #trial #mixTools {
+    gap: 9px;
+    padding: 10px;
+  }
+  #trial #mixTools label,
+  #trial #mixTools output {
+    font-size: 11px;
+  }
+  #trial #mixTools label {
+    grid-template-columns: auto;
+    gap: 3px;
+  }
+  #trial #mixTools output {
+    text-align: left;
+  }
+  #trial .modeSwitch button {
+    padding-inline: 10px;
+  }
+  #trial #trialSearch {
+    width: 145px;
+  }
+  #trial .simpleNav > .simpleWidth {
+    gap: 6px;
+  }
+  #trial .trialTabs {
+    gap: 7px;
+  }
+  #trial #mixEffect {
+    width: 135px;
+    padding-inline: 6px;
+  }
+  #trial #mixTracks button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  #trial #trialSave {
+    padding-inline: 12px;
+  }
+  #trial .trialFooter:has(#mixLibrary:not([hidden])) input {
+    width: 125px;
+  }
+}
+@media (max-height: 700px) {
+  #trial:has(#mixPanel:not([hidden])) #trialStage {
+    min-height: 232px;
+  }
+  #trial #mixPanel {
+    gap: 6px;
+  }
+  #trial #mixTools {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 790px) {
+  #trial .simpleWidth {
+    width: 96%;
+  }
+  #trial .wordmark {
+    font-size: 0;
+    gap: 0;
+    margin-right: 0;
+  }
+  #trial #mixTools,
+  #trial #mixRail,
+  #trial #mixTracks,
+  #trial .trialFooter,
+  #trial .trialTabs {
+    flex-wrap: wrap;
+  }
+  #trial #mixTools label {
+    min-width: 92px;
+  }
+  #trial #mixBanks {
+    padding-right: 0;
+    border: 0;
+  }
+  #trial .trialTabs > .push {
+    display: none;
+  }
+  #trial .modeSwitch button {
+    padding-inline: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mixPanel:not([hidden]),
+  #trialOptions:not([hidden]) {
+    animation: appear 0.16s ease-out;
+  }
+}
+</style>
   </head>
   <body>
     <header>
@@ -5789,7 +6171,7 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 1.5</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.0</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -6435,7 +6817,7 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 1.5</small>
+        ><small>PRISM · 2.0</small>
       </div>
     </main>
     <dialog id="naming">
@@ -6592,6 +6974,22 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
           id="rotationVal"
         ></output
       ></label>
+      <label
+        >Задержка отклика<input
+          type="range"
+          min="0"
+          max="2000"
+          step="10"
+          id="delayMs" /><output id="delayMsVal"></output
+      ></label>
+      <label
+        >Длительность<input
+          type="range"
+          min="0"
+          max="5000"
+          step="50"
+          id="durationMs" /><output id="durationMsVal"></output
+      ></label>
       <h3 id="maskTitle">Маска</h3>
       <div class="line">
         <button id="mask">Только выделенные</button
@@ -6635,6 +7033,7 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
         ><button data-theme="ivory">Ivory</button
         ><button data-theme="titanium">Titanium</button>
       </div>
+      <button id="outputSettings">Цвет и частота обновления</button>
       <button id="openLab">
         <span>Конструктор эффектов</span
         ><small>Палитра · движение · отклик</small>
@@ -6719,7 +7118,7 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 1.5 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.0 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -6813,6 +7212,16 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
           <select id="trialModel" aria-label="Клавиатура"></select>
           <button id="trialUSB">Подключить USB</button>
           <div class="push"></div>
+          <button
+            id="trialQuality"
+            title="Оформление и вывод"
+            aria-label="Оформление и вывод"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" />
+            </svg>
+          </button>
           <button id="trialExit" title="Открыть полный редактор · Esc">
             <svg viewBox="0 0 24 24">
               <path d="M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10" />
@@ -6843,6 +7252,7 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
           <div class="modeSwitch">
             <button id="trialReactions">Отклики</button
             ><button id="trialMotions">Эффекты</button>
+            <button id="mixTab" aria-pressed="false">Конструктор</button>
           </div>
           <button id="trialAll" aria-expanded="false"></button>
           <input
@@ -6853,12 +7263,62 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
             hidden
           />
           <div class="push"></div>
+          <div id="mixBanks" hidden>
+            <button id="mixA" title="Вариант A">A</button>
+            <button id="mixB" title="Вариант B">B</button>
+            <button id="mixCopy" title="Скопировать в соседний вариант">
+              A → B
+            </button>
+          </div>
           <button id="trialBlack">
             <svg viewBox="0 0 24 24">
               <path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg
             >Погасить
           </button>
         </div>
+        <section id="mixPanel" hidden aria-label="Компоненты отклика">
+          <div id="mixRail">
+            <div id="mixTracks"></div>
+            <button id="mixAdd" title="Добавить отклик">＋ Добавить</button>
+          </div>
+          <div id="mixTools">
+            <select id="mixEffect" aria-label="Отклик"></select>
+            <input id="mixColor" type="color" aria-label="Цвет отклика" />
+            <label
+              >Скорость<output></output
+              ><input id="mixSpeed" type="range" min="0" max="100"
+            /></label>
+            <label
+              >Задержка<output></output
+              ><input id="mixDelay" type="range" min="0" max="2000" step="10"
+            /></label>
+            <label
+              >Длительность<output></output
+              ><input
+                id="mixDuration"
+                type="range"
+                min="100"
+                max="5000"
+                step="50"
+            /></label>
+            <button
+              id="mixEnable"
+              aria-label="Включить или выключить отклик"
+            ></button>
+            <button
+              id="mixRemove"
+              title="Удалить отклик"
+              aria-label="Удалить отклик"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M3 6h18M10 3h4M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+              </svg>
+            </button>
+          </div>
+          <div id="mixEmpty" hidden>
+            Добавьте первый отклик на тёмное полотно.
+          </div>
+        </section>
         <div id="trialChoices"></div>
         <div id="trialOptions" hidden>
           <div id="trialSwatches" aria-label="Цвет">
@@ -6906,6 +7366,16 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
           >
             Настроить
           </button>
+          <div id="mixLibrary" hidden>
+            <button
+              id="mixStar"
+              title="Сохранить в избранное"
+              aria-label="Сохранить в избранное"
+            >
+              ☆
+            </button>
+            <button id="mixBrowse">Мои миксы</button>
+          </div>
           <div class="push"></div>
           <button
             class="primary"
@@ -6916,6 +7386,70 @@ body[data-finish="ivory"] #trial #trialDemo:hover {
           </button>
         </div>
       </div>
+    </dialog>
+    <dialog id="outputDialog" class="pro">
+      <div class="line">
+        <h2>Оформление и вывод</h2>
+        <div class="push"></div>
+        <button data-close>Готово</button>
+      </div>
+      <div id="finishes" class="line"></div>
+      <label
+        >Частота обновления<select id="refreshRate">
+          <option value="20">20 Гц</option>
+          <option value="30">30 Гц</option>
+          <option value="60">60 Гц</option>
+        </select></label
+      >
+      <label
+        >Насыщенность<input
+          id="saturation"
+          type="range"
+          min="0"
+          max="170"
+          value="100" /><output></output
+      ></label>
+      <label
+        >Гамма<input
+          id="gamma"
+          type="range"
+          min="60"
+          max="220"
+          value="100"
+          step="5" /><output></output
+      ></label>
+      <label
+        >Вторая клавиатура<select id="pairFlow">
+          <option value="0">Синхронно</option>
+          <option value="150">Волна · 150 мс</option>
+          <option value="350">Волна · 350 мс</option>
+          <option value="650">Волна · 650 мс</option>
+        </select></label
+      >
+      <small
+        >Частота зависит от экрана и USB. Вторую клавиатуру можно подключить в
+        студии редактора.</small
+      >
+      <button id="qualityReset">Сбросить параметры вывода</button>
+    </dialog>
+    <dialog id="mixDialog" class="pro">
+      <div class="line">
+        <h2>Мои миксы</h2>
+        <div class="push"></div>
+        <button data-close>Готово</button>
+      </div>
+      <div class="line">
+        <button id="mixImport">Импорт JSON</button
+        ><button id="mixExport">Экспорт текущего</button>
+        <input
+          id="mixFile"
+          type="file"
+          accept=".json,application/json"
+          hidden
+        />
+      </div>
+      <div id="mixGrid"></div>
+      <small id="mixNotice" role="status"></small>
     </dialog>
     <script>"use strict";
 const presets = {
@@ -7486,7 +8020,67 @@ function kineticColor(s, l, now, hits, base) {
   const tint = s.accentRGB || mix(palette(s.rgb, hue), [255, 255, 255], white);
   return mix(base, tint, clamp((strength * (s.power ?? 100)) / 100));
 }
+// Timing belongs to a layer. The motion beneath its reaction uses the original clock.
+// Reuse the same event window for all LEDs sampled in the same frame.
+const timingCache = new WeakMap();
+function responseWindow(s, seconds, hits) {
+  const delay = (s.delayMs || 0) / 1000,
+    duration = (s.durationMs || 0) / 1000;
+  let memo = timingCache.get(hits);
+  if (!memo || memo.seconds !== seconds || memo.size !== hits.length) {
+    memo = { seconds, size: hits.length, windows: new Map() };
+    timingCache.set(hits, memo);
+  }
+  const key = [delay, duration, s.trigger].join("/");
+  if (memo.windows.has(key)) return memo.windows.get(key);
+  const now = seconds - delay,
+    active = [],
+    tails = [];
+  for (const h of hits) {
+    const span = contactWindow(h, s.trigger, now);
+    if (!span) continue;
+    const age = now - span.start;
+    if (duration && age >= duration) continue;
+    const fade = Math.min(0.32, duration * 0.38);
+    if (duration && age > duration - fade) {
+      const t = clamp((duration - age) / fade);
+      tails.push({ hit: h, weight: t * t * (3 - 2 * t) });
+    } else active.push(h);
+  }
+  const view = { now, active, tails };
+  memo.windows.set(key, view);
+  return view;
+}
 function color(s, l, id, seconds, hits) {
+  if (
+    !(s.delayMs || s.durationMs) ||
+    !hits.length ||
+    !(s.react || s.fx === 10 || s.fx === 11)
+  )
+    return rawColor(s, l, id, seconds, hits);
+  const { now, active, tails } = responseWindow(s, seconds, hits);
+  const base = s.only ? null : rawColor(s, l, id, seconds, []);
+  const layer = s.only ? s : { ...s, only: true };
+  let light = active.length ? rawColor(layer, l, id, now, active) : [0, 0, 0];
+  // A fading chord may use a partner only while that contact is still in the window.
+  for (const { hit, weight } of tails) {
+    const events = [hit];
+    if ([35, 38, 39].includes(s.react)) {
+      const index = hits.indexOf(hit);
+      const partner = hits[index - 1];
+      if (
+        partner &&
+        (active.includes(partner) || tails.some((t) => t.hit === partner))
+      )
+        events.unshift(partner);
+    }
+    const rgb = rawColor(layer, l, id, now, events);
+    for (let j = 0; j < 3; j++)
+      light[j] = Math.max(light[j], Math.round(rgb[j] * weight));
+  }
+  return s.only ? light : composite(base, light, "screen", 100);
+}
+function rawColor(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
     y = l.y - (s.center?.[1] ?? 2.5),
@@ -9022,6 +9616,8 @@ function composeAt(i, override = null, onBase = false) {
       continue;
     const next = prepare({
       ...s,
+      delayMs: layer.delayMs || 0,
+      durationMs: layer.durationMs || 0,
       speed: (s.speed * (layer.rate ?? 100)) / 100,
       angle: s.angle + (layer.rotation ?? 0),
       reverse: !!s.reverse !== !!layer.rev,
@@ -10252,10 +10848,12 @@ const bankName = /^prism\.v1\.(68|79|81)(?:\.([1-9]\d{0,2}))?$/;
 const hiveName = /^prism\.hive\.(79|81)$/;
 // Keep the logical layout IDs stable in backups. Pre-route editors cannot
 // validate these effects, so preserve their last compatible local copy.
-const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v9.");
+const bankStorage = (id) => id.replace(/^prism\.v1\./, "prism.v10.");
 function readBank(id) {
   const saved = localStorage.getItem(bankStorage(id));
   if (saved !== null || !bankName.test(id)) return saved;
+  const v9 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v9."));
+  if (v9 !== null) return v9;
   const v8 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v8."));
   if (v8 !== null) return v8;
   const v7 = localStorage.getItem(id.replace(/^prism\.v1\./, "prism.v7."));
@@ -10284,7 +10882,7 @@ function readBank(id) {
 function makeBackup() {
   const entries = {};
   for (const storageId of Object.keys(localStorage)) {
-    const id = storageId.replace(/^prism\.v[23456789]\./, "prism.v1.");
+    const id = storageId.replace(/^prism\.v(?:[2-9]|10)\./, "prism.v1.");
     if (
       (bankName.test(id) || hiveName.test(id)) &&
       id !== key() &&
@@ -10562,7 +11160,7 @@ function renderCasePreview(previewHits) {
           preview?.cfg[closest] ?? demoBrush?.s ?? compiled[closest],
           preview?.cfg[closest] ? previewHits : hits,
         );
-    const css = "rgb(" + rgb.join(",") + ")";
+    const css = "rgb(" + corrected(rgb).join(",") + ")";
     if (dot.rgb !== css) {
       dot.style.setProperty("--rgb", css);
       dot.classList.toggle("unlit", !rgb.some(Boolean));
@@ -11495,6 +12093,8 @@ function validLayer(l, n) {
     ) &&
     [
       ["rotation", 360],
+      ["delayMs", 2000],
+      ["durationMs", 5000],
       ["rate", 200],
     ].every(
       ([k, max]) =>
@@ -11605,6 +12205,8 @@ function syncPro() {
     "revLayer",
     "rate",
     "rotation",
+    "delayMs",
+    "durationMs",
     "mask",
     "maskAdd",
     "maskCut",
@@ -11619,9 +12221,12 @@ function syncPro() {
   for (const [id, value, suffix] of [
     ["rate", l.rate ?? 100, "%"],
     ["rotation", l.rotation ?? 0, "°"],
+    ["delayMs", l.delayMs ?? 0, " мс"],
+    ["durationMs", l.durationMs ?? 0, " мс"],
   ]) {
     $(id).value = value;
-    $(id + "Val").textContent = value + suffix;
+    $(id + "Val").textContent =
+      id === "durationMs" && !value ? "Авто" : value + suffix;
     tintRange($(id));
   }
   $("toggleGroup").disabled = !l.group;
@@ -11677,7 +12282,7 @@ function setupPro() {
       change(activeLayer());
       refresh();
     };
-  for (const id of ["rate", "rotation"]) {
+  for (const id of ["rate", "rotation", "delayMs", "durationMs"]) {
     let changing = false;
     $(id).oninput = (e) => {
       if (!changing) checkpoint();
@@ -12158,7 +12763,7 @@ function setupSources() {
   });
   setInterval(() => {
     if (document.hidden) frame(performance.now(), true);
-  }, 33);
+  }, 16);
   let rules = {},
     auto = false,
     busy = false,
@@ -12361,6 +12966,7 @@ function makePairMap(target) {
 async function stopPair(reason) {
   const old = pairLink;
   pairLink = null;
+  flowFrames = [];
   pairMap = [];
   if (old) {
     pairBusy = true;
@@ -12429,10 +13035,7 @@ async function connectPair() {
 }
 const darkPixel = [0, 0, 0];
 function drawPair(data, map) {
-  if (pairLink?.running)
-    pairLink.draw(
-      pairMap.map((src) => (testing || src < 0 ? darkPixel : data[map[src]])),
-    );
+  if (pairLink?.running) pairLink.draw(flowPair(data, map, performance.now()));
 }
 function paintRamp() {
   if (locked()) return;
@@ -12539,7 +13142,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 1.5 · последняя версия";
+        : "PRISM 2.0 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -12998,6 +13601,7 @@ function trialTime() {
   return (performance.now() - trial.start) / 1000;
 }
 function resetTrial() {
+  flowFrames = [];
   endTrialHover();
   trial.events = [];
   trial.held.clear();
@@ -13006,7 +13610,13 @@ function resetTrial() {
 }
 function trialDown(key, token, demo = false) {
   endTrialHover();
-  if (!key || !trial.cfg || trial.held.has(token)) return;
+  if (
+    !key ||
+    !trial.cfg ||
+    trial.held.has(token) ||
+    (trial.mixing && !trial.cfg.length)
+  )
+    return;
   const lamp = board.lamps[key.ids[Math.floor(key.ids.length / 2)]];
   const time = trialTime();
   const event = {
@@ -13146,6 +13756,7 @@ function previewTrial(button, id, name) {
   button.onpointerleave = endTrialHover;
 }
 function configureTrial() {
+  if (trial.mixing) return updateMix();
   endTrialHover();
   const level = +$("trialBrightness").value;
   for (const el of [$("trialBrightness"), $("trialSpeed")]) {
@@ -13273,6 +13884,7 @@ function drawTrialChoices() {
   configureTrial();
 }
 function trialTab(reaction) {
+  if (trial.mixing || (!trial.cfg && trial.id === undefined)) setMixUI(false);
   trial.reaction = reaction;
   $("trialReactions").setAttribute("aria-pressed", reaction);
   $("trialMotions").setAttribute("aria-pressed", !reaction);
@@ -13408,7 +14020,9 @@ function trialBoard() {
   }
 }
 function trialPixel(cfg, i, t, events, scale, underTime) {
-  let rgb = color(cfg, board.lamps[i], i, t, events);
+  let rgb = trial.mixing
+    ? mixPixel(cfg, i, t, events)
+    : color(cfg, board.lamps[i], i, t, events);
   if (trial.under)
     rgb = composite(
       color(trial.under, board.lamps[i], i, underTime, []),
@@ -13416,7 +14030,7 @@ function trialPixel(cfg, i, t, events, scale, underTime) {
       "screen",
       100,
     );
-  return scale === 1 ? rgb : rgb.map((c) => Math.round(c * scale));
+  return corrected(scale === 1 ? rgb : rgb.map((c) => Math.round(c * scale)));
 }
 function renderTrial(now) {
   const time = trialTime(),
@@ -13466,27 +14080,32 @@ function saveTrial() {
   if (!trial.cfg || storageBlocked) return;
   const p = fresh(),
     previous = profile(),
-    name = trialName();
+    name = trial.mixing ? "Микс · " + mixLabel(mixTracks()) : trialName();
   p.name = name;
   for (let n = 2; profiles.some((other) => other.name === p.name); n++)
-    p.name = name + " " + n;
+    p.name = name.slice(0, 44) + " " + n;
   p.map = previous.map.slice();
   p.master = previous.master;
   p.offKeys = [...mutedKeys];
   p.disabled = previous.disabled.slice();
   p.blackout = !!previous.blackout;
   p.background = false;
-  p.stack[0].name = name;
-  for (const key of board.keys)
-    for (const i of key.ids)
-      p.stack[0].pixels[i] = structuredClone(trial.style);
-  if (trial.back) {
-    const background = emptyLayer(all.length, fxName(trial.back.fx));
-    for (const k of board.keys)
-      for (const id of k.ids)
-        background.pixels[id] = structuredClone(trial.back);
-    p.stack.unshift(background);
-    p.active = 1;
+  if (trial.mixing) {
+    p.stack = makeMixLayers();
+    p.active = p.stack.length - 1;
+  } else {
+    p.stack[0].name = name;
+    for (const key of board.keys)
+      for (const i of key.ids)
+        p.stack[0].pixels[i] = structuredClone(trial.style);
+    if (trial.back) {
+      const background = emptyLayer(all.length, fxName(trial.back.fx));
+      for (const k of board.keys)
+        for (const id of k.ids)
+          background.pixels[id] = structuredClone(trial.back);
+      p.stack.unshift(background);
+      p.active = 1;
+    }
   }
   const reaction = trial.reaction;
   profiles.push(p);
@@ -13528,7 +14147,13 @@ function setupTrial() {
   };
   $("trialReactions").onclick = () => trialTab(true);
   $("trialMotions").onclick = () => trialTab(false);
-  $("trialBlack").onclick = () => chooseTrial(null);
+  $("trialBlack").onclick = () => {
+    if (trial.mixing) {
+      resetTrial();
+      trial.mixOff = !trial.mixOff;
+      showTrialMessage("");
+    } else chooseTrial(null);
+  };
   $("trialExit").onclick = () => {
     saveLocal("editor", true);
     dialog.close();
@@ -13537,6 +14162,10 @@ function setupTrial() {
   $("trialBrightness").oninput = $("trialSpeed").oninput = () =>
     showTrialMessage("");
   $("trialDemo").onclick = () => {
+    if (trial.mixing) {
+      showTrialMessage("");
+      return startMixDemo();
+    }
     showTrialMessage("");
     resetTrial();
     for (const code of pairedEffect(trial.id) ? ["KeyA", "KeyL"] : ["KeyG"])
@@ -13547,7 +14176,7 @@ function setupTrial() {
       );
   };
   window.addEventListener("keydown", (e) => {
-    if (!dialog.open) return;
+    if (!dialog.open || $("mixDialog").open || $("outputDialog").open) return;
     if (e.target.matches("input[type=search]")) {
       if (e.code === "Escape") {
         e.preventDefault();
@@ -13589,6 +14218,7 @@ function setupTrial() {
     endTrialHover();
     hoveredTile = null;
     saveLocal("editor", true);
+    flowFrames = [];
     trial = null;
     $("trialBoard").replaceChildren();
     $("trialChoices").replaceChildren();
@@ -13893,6 +14523,546 @@ function setupAtelier() {
 }
 </script>
     <script>"use strict";
+
+// The two work copies are independent of saved profiles and of the favourites list.
+const mixPart = (react, color, speed, delayMs, durationMs) => ({
+  react,
+  color,
+  speed,
+  delayMs,
+  durationMs,
+  enabled: true,
+});
+const startingMix = () => [
+  mixPart(2, "#fffaf5", 74, 0, 250),
+  mixPart(1, "#965cff", 48, 60, 1300),
+  mixPart(13, "#60dfff", 35, 210, 1750),
+];
+const mixTracks = () => trial.banks[trial.bank];
+const currentPart = () => mixTracks()[trial.part];
+function readMix(raw) {
+  if (!Array.isArray(raw) || raw.length > 4) throw Error();
+  return raw.map((item) => {
+    const range = (key, min, max) =>
+      Number.isInteger(item[key]) && item[key] >= min && item[key] <= max;
+    if (
+      !item ||
+      !validHex(item.color) ||
+      typeof item.enabled !== "boolean" ||
+      !range("react", 1, reactions.length - 1) ||
+      !range("speed", 0, 100) ||
+      !range("delayMs", 0, 2000) ||
+      !range("durationMs", 100, 5000)
+    )
+      throw Error();
+    const { react, color, speed, delayMs, durationMs, enabled } = item;
+    return { react, color, speed, delayMs, durationMs, enabled };
+  });
+}
+function readLocalMix(key, fallback, parse) {
+  try {
+    const stored = JSON.parse(localStorage.getItem("prism." + key));
+    return stored === null ? fallback : parse(stored);
+  } catch {
+    return fallback;
+  }
+}
+function recipeStyle(part, level) {
+  return {
+    ...defaults,
+    fx: 9,
+    react: part.react,
+    only: true,
+    angle: 0,
+    colors: defaults.colors,
+    accent: part.color,
+    speed: part.speed,
+    level,
+    blend: "screen",
+  };
+}
+function mixLights(parts, level) {
+  return parts
+    .filter((p) => p.enabled)
+    .map((p) =>
+      prepare({
+        ...recipeStyle(p, level),
+        delayMs: p.delayMs,
+        durationMs: p.durationMs,
+      }),
+    );
+}
+function mixPixel(lights, i, t, events) {
+  let rgb = darkPixel;
+  if (events.length)
+    for (const step of lights)
+      rgb = composite(
+        rgb,
+        color(step, board.lamps[i], i, t, events),
+        "screen",
+        100,
+      );
+  return rgb;
+}
+function makeMixLayers() {
+  return mixTracks().map((part) => {
+    const layer = emptyLayer(all.length, reactions[part.react]);
+    layer.enabled = part.enabled;
+    layer.delayMs = part.delayMs;
+    layer.durationMs = part.durationMs;
+    const style = recipeStyle(part, +$("trialBrightness").value);
+    for (const k of board.keys)
+      for (const i of k.ids) layer.pixels[i] = structuredClone(style);
+    return layer;
+  });
+}
+function mixLabel(parts) {
+  const names = parts.filter((p) => p.enabled).map((p) => reactions[p.react]);
+  return (names.join(" + ") || "Без света").slice(0, 42);
+}
+function setMixUI(on) {
+  trial.mixing = on;
+  trial.mixOff = false;
+  $("mixTab").setAttribute("aria-pressed", on);
+  for (const id of ["mixPanel", "mixBanks", "mixLibrary"]) $(id).hidden = !on;
+  for (const id of ["trialAll", "trialChoices", "trialSettings"])
+    $(id).hidden = on;
+  $("trialSearch").hidden = true;
+  $("trialBlack").disabled = false;
+  $("trialBlack").lastChild.nodeValue = "Погасить";
+  if (!on) return;
+  $("trialReactions").setAttribute("aria-pressed", "false");
+  $("trialMotions").setAttribute("aria-pressed", "false");
+  trialSettings(false);
+  trial.expanded = false;
+  hoveredTile = null;
+  trial.reaction = true;
+  trial.id = null;
+  trial.back = trial.under = null;
+  if (!trial.banks) {
+    trial.banks = readLocalMix("mixDesk", [startingMix(), []], (b) => [
+      readMix(b[0]),
+      readMix(b[1]),
+    ]);
+    trial.bank = 0;
+    trial.part = 0;
+  }
+  resetTrial();
+  drawMix();
+}
+function updateMix() {
+  const level = +$("trialBrightness").value,
+    parts = mixTracks();
+  const on = parts.some((p) => p.enabled);
+  const bank = trial.bank ? "B" : "A";
+  trial.style = { parts, level };
+  trial.cfg = trial.mixOff ? [] : mixLights(parts, level);
+  trial.back = trial.under = null;
+  $("trialTitle").textContent = "Микс " + bank + "  /  " + mixLabel(parts);
+  $("trialBrightness").nextElementSibling.value = level + "%";
+  tintRange($("trialBrightness"));
+  const same =
+    trial.saved === JSON.stringify([trial.style, null, model, current]);
+  $("trialSave").disabled = storageBlocked || !parts.length || same;
+  $("trialSave").textContent = same ? "✓ Сохранено" : "Сохранить как профиль";
+  $("trialDemo").hidden = !on || trial.mixOff;
+  $("trialBlack").disabled = !on && !trial.mixOff;
+  $("trialBlack").lastChild.nodeValue = trial.mixOff ? "Включить" : "Погасить";
+  $("trialHint").textContent =
+    trial.message ||
+    (trial.mixOff
+      ? "Проба выключена. Нажмите «Включить», чтобы продолжить."
+      : profile().blackout ||
+          !profile().master ||
+          profile().disabled.includes("Клавиши")
+        ? "Включите подсветку в редакторе для проверки."
+        : !level
+          ? "Увеличьте яркость"
+          : on
+            ? "Нажмите клавишу или запустите пробу"
+            : "Свет выключен");
+  const favorite = findMix(parts, level) >= 0;
+  $("mixStar").disabled = !parts.length;
+  $("mixStar").textContent = favorite ? "★" : "☆";
+  $("mixStar").setAttribute("aria-pressed", favorite);
+  $("mixStar").title = $("mixStar").ariaLabel = favorite
+    ? "Убрать из избранного"
+    : "Сохранить в избранное";
+}
+function drawMix() {
+  const list = mixTracks();
+  trial.message = "";
+  trial.part = Math.max(0, Math.min(list.length - 1, trial.part));
+  $("mixA").setAttribute("aria-pressed", !trial.bank);
+  $("mixB").setAttribute("aria-pressed", !!trial.bank);
+  $("mixCopy").textContent = trial.bank ? "B → A" : "A → B";
+  $("mixCopy").disabled = !list.length;
+  $("mixTools").hidden = !list.length;
+  $("mixEmpty").hidden = !!list.length;
+  $("mixAdd").hidden = list.length === 4;
+  $("mixTracks").replaceChildren();
+  list.forEach((p, j) => {
+    const b = add($("mixTracks"), "button");
+    b.setAttribute("aria-pressed", j === trial.part);
+    b.classList.toggle("bypassed", !p.enabled);
+    add(b, "i").style.background = p.color;
+    add(b, "span", reactions[p.react]);
+    b.title =
+      reactions[p.react] + " · " + p.delayMs + " мс + " + p.durationMs + " мс";
+    b.onclick = () => {
+      trial.part = j;
+      drawMix();
+    };
+  });
+  const part = currentPart();
+  if (part) {
+    $("mixEffect").value = part.react;
+    $("mixColor").value = part.color;
+    $("mixEnable").setAttribute("aria-pressed", part.enabled);
+    $("mixEnable").textContent = part.enabled ? "Вкл" : "Выкл";
+    for (const [id, key] of [
+      ["mixDelay", "delayMs"],
+      ["mixSpeed", "speed"],
+      ["mixDuration", "durationMs"],
+    ]) {
+      const el = $(id);
+      el.value = part[key];
+      el.previousElementSibling.value =
+        part[key] + (key === "speed" ? "%" : " мс");
+      tintRange(el);
+    }
+  }
+  updateMix();
+}
+function commitMix(clear = true) {
+  if (clear) resetTrial();
+  saveLocal("mixDesk", trial.banks);
+  drawMix();
+}
+function startMixDemo() {
+  resetTrial();
+  const double = mixTracks().some((p) => p.enabled && pairedEffect(p.react));
+  for (const code of double ? ["KeyA", "KeyL"] : ["KeyG"])
+    trialDown(
+      board.keys.find((k) => k.code === code),
+      code,
+      true,
+    );
+}
+function mixPreset(parts, level) {
+  if (!parts.length || !percent(level)) throw Error();
+  return { parts: readMix(parts), level };
+}
+let favorites = [];
+function findMix(parts, level) {
+  if (!parts.length) return -1;
+  const signature = JSON.stringify(mixPreset(parts, level));
+  return favorites.findIndex((p) => JSON.stringify(p) === signature);
+}
+function saveMixList(next) {
+  try {
+    localStorage.setItem("prism.mixes", JSON.stringify(next));
+    favorites = next;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function starMix() {
+  const parts = mixTracks(),
+    level = +$("trialBrightness").value,
+    index = findMix(parts, level);
+  const next = favorites.slice();
+  if (index >= 0) next.splice(index, 1);
+  else if (next.length >= 32)
+    return showTrialMessage(
+      "В избранном 32 микса. Удалите один, чтобы сохранить новый.",
+    );
+  else next.unshift(mixPreset(parts, level));
+  const saved = saveMixList(next);
+  showTrialMessage(
+    !saved
+      ? "Не удалось записать избранное"
+      : index >= 0
+        ? "Микс удалён из избранного"
+        : "Добавлено в «Мои миксы»",
+  );
+}
+function loadMixPreset(preset) {
+  trial.banks[trial.bank] = structuredClone(preset.parts);
+  trial.part = 0;
+  $("trialBrightness").value = preset.level;
+  $("mixDialog").close();
+  commitMix();
+}
+function openMixList() {
+  const root = $("mixGrid");
+  root.replaceChildren();
+  $("mixExport").disabled = !mixTracks().length;
+  $("mixNotice").textContent = favorites.length
+    ? "Выберите микс, чтобы загрузить его в текущий вариант."
+    : "Сохраните микс кнопкой ☆ или импортируйте JSON.";
+  const entries = favorites.map(({ parts, level }, i) => {
+    const b = add(root, "button");
+    const canvas = add(b, "canvas");
+    canvas.width = 272;
+    canvas.height = 98;
+    add(b, "span", mixLabel(parts));
+    b.onclick = () => loadMixPreset(favorites[i]);
+    const lights = mixLights(parts, level);
+    return {
+      b,
+      canvas,
+      lights,
+      end: Math.max(...parts.map((p) => (p.delayMs + p.durationMs) / 1000)),
+    };
+  });
+  $("mixDialog").showModal();
+  const taps = ["KeyG", "KeyL"].map((code) => {
+    const { ids } = board.keys.find((k) => k.code === code);
+    return { ...board.lamps[ids[0]], ids, time: 0, up: 0.64 };
+  });
+  let last = -Infinity;
+  const start = performance.now();
+  function paint(now) {
+    if (!$("mixDialog").open || root.firstChild !== entries[0]?.b) return;
+    if (!reduceMotion.matches) requestAnimationFrame(paint);
+    if (now - last < 90) return;
+    last = now;
+    const visible = root.getBoundingClientRect();
+    for (const { b, canvas, lights, end } of entries) {
+      const rect = b.getBoundingClientRect();
+      if (
+        !reduceMotion.matches &&
+        (rect.bottom < visible.top || rect.top > visible.bottom)
+      )
+        continue;
+      const ctx = canvas.getContext("2d");
+      const t = reduceMotion.matches
+        ? (lights[0]?.delayMs || 0) / 1000 + 0.06
+        : ((now - start) / 1000) % (end + 0.24);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const k of board.keys) {
+        const rgb = mixPixel(lights, k.ids[0], t, taps);
+        ctx.fillStyle = rgb.some(Boolean)
+          ? "rgb(" + rgb.join(",") + ")"
+          : "#383c43";
+        ctx.beginPath();
+        ctx.roundRect(keyPosition(k) * 16, k.y * 15, k.w * 16 - 2, 12, 2);
+        ctx.fill();
+      }
+    }
+  }
+  paint(start);
+}
+function setupMix() {
+  favorites = readLocalMix("mixes", [], (list) =>
+    list.slice(0, 32).map((p) => mixPreset(p.parts, p.level)),
+  );
+  $("mixTab").onclick = () => {
+    if (!trial.mixing) setMixUI(true);
+  };
+  $("mixA").onclick = $("mixB").onclick = (e) => {
+    trial.bank = Number(e.currentTarget.id === "mixB");
+    trial.part = 0;
+    drawMix();
+  };
+  $("mixCopy").onclick = () => {
+    const dest = 1 - trial.bank;
+    if (
+      trial.banks[dest].length &&
+      !confirm("Заменить вариант " + (dest ? "B" : "A") + " копией текущего?")
+    )
+      return;
+    trial.banks[dest] = structuredClone(mixTracks());
+    trial.bank = dest;
+    commitMix(false);
+  };
+  for (let i = 1; i < reactions.length; i++)
+    $("mixEffect").add(new Option(reactions[i], i));
+  $("mixAdd").onclick = () => {
+    const parts = mixTracks();
+    if (parts.length === 4) return;
+    trial.part = parts.length;
+    parts.push(
+      startingMix()[trial.part] || mixPart(40, "#ff7b5c", 60, 300, 1400),
+    );
+    commitMix();
+  };
+  $("mixRemove").onclick = () => {
+    mixTracks().splice(trial.part, 1);
+    commitMix();
+  };
+  $("mixEnable").onclick = () => {
+    currentPart().enabled = !currentPart().enabled;
+    commitMix();
+  };
+  for (const [id, key] of [
+    ["mixEffect", "react"],
+    ["mixColor", "color"],
+    ["mixSpeed", "speed"],
+    ["mixDelay", "delayMs"],
+    ["mixDuration", "durationMs"],
+  ]) {
+    $(id).oninput = (e) => {
+      currentPart()[key] = key === "color" ? e.target.value : +e.target.value;
+      commitMix(false);
+    };
+  }
+  $("mixStar").onclick = starMix;
+  $("mixBrowse").onclick = openMixList;
+  $("mixImport").onclick = () => $("mixFile").click();
+  $("mixExport").onclick = () => {
+    const item = mixPreset(mixTracks(), +$("trialBrightness").value);
+    const file = new Blob(
+      [JSON.stringify({ format: "PrismMix", version: 1, ...item }, null, 2)],
+      { type: "application/json" },
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = "PRISM-Mix-" + (trial.bank ? "B" : "A") + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  };
+  $("mixFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 32768) throw Error();
+      const data = JSON.parse(await file.text());
+      if (data?.format !== "PrismMix" || data.version !== 1) throw Error();
+      if ($("mixDialog").open) loadMixPreset(mixPreset(data.parts, data.level));
+    } catch {
+      $("mixNotice").textContent =
+        "Не удалось открыть файл. Выберите JSON микса PRISM.";
+    }
+  };
+}
+
+// Output preferences are per installation and do not bake corrections into saved colours.
+const quality = { refreshRate: 30, saturation: 100, gamma: 100, pairFlow: 0 };
+let gammaCurve = [],
+  flowFrames = [],
+  nextFrame = 0;
+function corrected(rgb) {
+  if (quality.gamma === 100 && quality.saturation === 100) return rgb;
+  const grey = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  return rgb.map(
+    (c) =>
+      gammaCurve[
+        Math.min(
+          255,
+          Math.max(
+            0,
+            Math.round(grey + ((c - grey) * quality.saturation) / 100),
+          ),
+        )
+      ],
+  );
+}
+function updateQuality() {
+  for (const key of Object.keys(quality)) {
+    const el = $(key);
+    quality[key] = Number(el.value);
+    if (el.type === "range") {
+      tintRange(el);
+      el.nextElementSibling.value =
+        key === "saturation"
+          ? el.value + "%"
+          : (quality.gamma / 100).toFixed(2);
+    }
+  }
+  gammaCurve = Array.from({ length: 256 }, (_, i) =>
+    Math.round(255 * (i / 255) ** (quality.gamma / 100)),
+  );
+  flowFrames = [];
+  nextFrame = 0;
+  saveLocal("quality", quality);
+}
+function setupQuality() {
+  const stored = readLocalMix("quality", {}, (v) => v);
+  for (const key of Object.keys(quality)) {
+    const el = $(key);
+    if (Number.isFinite(stored[key])) el.value = stored[key];
+    if (!el.value) el.value = quality[key];
+    el.oninput = updateQuality;
+  }
+  updateQuality();
+  $("qualityReset").onclick = () => {
+    $("gamma").value = $("saturation").value = 100;
+    $("pairFlow").value = 0;
+    $("refreshRate").value = 30;
+    updateQuality();
+  };
+  const choices = [...$("themes").children];
+  choices.forEach((source) => {
+    const button = add($("finishes"), "button", source.textContent);
+    button.onclick = () => {
+      source.click();
+      syncTheme();
+    };
+  });
+  function syncTheme() {
+    choices.forEach((source, i) =>
+      $("finishes").children[i].setAttribute(
+        "aria-pressed",
+        source.classList.contains("active"),
+      ),
+    );
+  }
+  $("outputSettings").onclick = $("trialQuality").onclick = () => {
+    syncTheme();
+    $("outputDialog").showModal();
+  };
+}
+function flowPair(data, map, now) {
+  const p = profile(),
+    ms = quality.pairFlow;
+  if (!ms || testing || p.blackout || !p.master || !idleScale) {
+    flowFrames = [];
+    return pairMap.map((i) =>
+      testing || i < 0 || p.blackout || !p.master || !idleScale
+        ? darkPixel
+        : data[map[i]],
+    );
+  }
+  flowFrames.push({ time: now, data });
+  while (flowFrames.length > 2 && flowFrames[1].time < now - ms)
+    flowFrames.shift();
+  return pairMap.map((i) => {
+    if (i < 0 || mutedKeys.has(i)) return darkPixel;
+    const lamp = board.lamps[i],
+      zone = caseStyles[caseZones.indexOf(lamp.zone)];
+    if (
+      p.disabled.includes(lamp.zone) ||
+      zone?.mode === "off" ||
+      zone?.level === 0
+    )
+      return darkPixel;
+    const t = now - ms * (0.28 + 0.72 * clamp(lamp.x / 16));
+    if (t < flowFrames[0].time) return darkPixel;
+    let a = 0,
+      b = flowFrames.length - 1;
+    while (b - a > 1) {
+      const j = (a + b) >> 1;
+      if (flowFrames[j].time > t) b = j;
+      else a = j;
+    }
+    const lo = flowFrames[a],
+      hi = flowFrames[b],
+      id = map[i];
+    return hi.time === lo.time
+      ? lo.data[id]
+      : mix(
+          lo.data[id],
+          hi.data[id],
+          clamp((t - lo.time) / (hi.time - lo.time)),
+        ).map(Math.round);
+  });
+}
+</script>
+    <script>"use strict";
 const $ = (id) => document.getElementById(id);
 const add = (root, tag, txt = "", cls = "") => {
   const el = document.createElement(tag);
@@ -14145,6 +15315,7 @@ function emptyPixel(i) {
 const config = () =>
   brushTools.includes(tool) ? brush : source(selected.values().next().value);
 function refresh() {
+  flowFrames = [];
   clearPressed();
   compiled = Array(all.length);
   all.forEach(compile);
@@ -14698,7 +15869,7 @@ function endStroke(e) {
 for (const type of ["pointerup", "pointercancel", "blur"])
   window.addEventListener(type, endStroke);
 window.onkeydown = (e) => {
-  if ($("trial").open) return;
+  if ($("trial").open || $("outputDialog").open) return;
   if ($("lab").open || $("studioDialog").open || $("layerDialog").open) return;
   if (deskShortcut(e)) return;
   if ($("routeDialog").open) {
@@ -15095,7 +16266,9 @@ navigator.hid?.addEventListener("disconnect", (e) => {
 window.addEventListener("pagehide", () => disconnect());
 function frame(now, timer = false) {
   if (!timer) requestAnimationFrame(frame);
-  if (now - last < 32) return;
+  if (now + 1 < nextFrame) return;
+  const period = 1000 / quality.refreshRate;
+  nextFrame = (now - nextFrame >= period ? now : nextFrame) + period;
   if (!paused) clock += Math.min(0.1, (now - last) / 1000);
   last = now;
   updateOutput(now);
@@ -15139,12 +16312,12 @@ function frame(now, timer = false) {
         : [0, 0, 0]
       : outputRGB(l, i, cfg, hits);
     if (profile().blackout || mutedKeys.has(i)) rgb = [0, 0, 0];
-    if (!testing) rgb = finalLight(rgb, i, now);
+    if (!testing) rgb = corrected(finalLight(rgb, i, now));
     else lastColors = [];
     data[map[i]] = rgb;
     // Hover never changes live USB output or the saved profile.
     if (preview?.cfg[i] && !testing && !profile().blackout)
-      rgb = outputRGB(l, i, preview.cfg[i], previewHits);
+      rgb = corrected(outputRGB(l, i, preview.cfg[i], previewHits));
     const css = "rgb(" + rgb.join(",") + ")";
     if (leds[i].rgb !== css) {
       leds[i].style.setProperty("--rgb", css);
@@ -15181,6 +16354,8 @@ setupFinish();
 setupLab();
 setupTrial();
 setupAtelier();
+setupQuality();
+setupMix();
 try {
   const m = localStorage.getItem("prism.model");
   if (["68", "79", "81"].includes(m)) $("model").value = m;

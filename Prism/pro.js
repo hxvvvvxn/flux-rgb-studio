@@ -28,6 +28,8 @@ function validLayer(l, n) {
     ) &&
     [
       ["rotation", 360],
+      ["delayMs", 2000],
+      ["durationMs", 5000],
       ["rate", 200],
     ].every(
       ([k, max]) =>
@@ -138,6 +140,8 @@ function syncPro() {
     "revLayer",
     "rate",
     "rotation",
+    "delayMs",
+    "durationMs",
     "mask",
     "maskAdd",
     "maskCut",
@@ -152,9 +156,12 @@ function syncPro() {
   for (const [id, value, suffix] of [
     ["rate", l.rate ?? 100, "%"],
     ["rotation", l.rotation ?? 0, "°"],
+    ["delayMs", l.delayMs ?? 0, " мс"],
+    ["durationMs", l.durationMs ?? 0, " мс"],
   ]) {
     $(id).value = value;
-    $(id + "Val").textContent = value + suffix;
+    $(id + "Val").textContent =
+      id === "durationMs" && !value ? "Авто" : value + suffix;
     tintRange($(id));
   }
   $("toggleGroup").disabled = !l.group;
@@ -210,7 +217,7 @@ function setupPro() {
       change(activeLayer());
       refresh();
     };
-  for (const id of ["rate", "rotation"]) {
+  for (const id of ["rate", "rotation", "delayMs", "durationMs"]) {
     let changing = false;
     $(id).oninput = (e) => {
       if (!changing) checkpoint();
@@ -691,7 +698,7 @@ function setupSources() {
   });
   setInterval(() => {
     if (document.hidden) frame(performance.now(), true);
-  }, 33);
+  }, 16);
   let rules = {},
     auto = false,
     busy = false,

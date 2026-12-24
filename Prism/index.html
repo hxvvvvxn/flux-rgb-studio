@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 1.5</title>
+    <title>PRISM Studio · 2.0</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="lab.css" />
     <link rel="stylesheet" href="trial.css" />
     <link rel="stylesheet" href="atelier.css" />
+    <link rel="stylesheet" href="mix.css" />
   </head>
   <body>
     <header>
@@ -29,7 +30,7 @@
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 1.5</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.0</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -675,7 +676,7 @@
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 1.5</small>
+        ><small>PRISM · 2.0</small>
       </div>
     </main>
     <dialog id="naming">
@@ -832,6 +833,22 @@
           id="rotationVal"
         ></output
       ></label>
+      <label
+        >Задержка отклика<input
+          type="range"
+          min="0"
+          max="2000"
+          step="10"
+          id="delayMs" /><output id="delayMsVal"></output
+      ></label>
+      <label
+        >Длительность<input
+          type="range"
+          min="0"
+          max="5000"
+          step="50"
+          id="durationMs" /><output id="durationMsVal"></output
+      ></label>
       <h3 id="maskTitle">Маска</h3>
       <div class="line">
         <button id="mask">Только выделенные</button
@@ -875,6 +892,7 @@
         ><button data-theme="ivory">Ivory</button
         ><button data-theme="titanium">Titanium</button>
       </div>
+      <button id="outputSettings">Цвет и частота обновления</button>
       <button id="openLab">
         <span>Конструктор эффектов</span
         ><small>Палитра · движение · отклик</small>
@@ -959,7 +977,7 @@
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 1.5 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.0 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -1053,6 +1071,16 @@
           <select id="trialModel" aria-label="Клавиатура"></select>
           <button id="trialUSB">Подключить USB</button>
           <div class="push"></div>
+          <button
+            id="trialQuality"
+            title="Оформление и вывод"
+            aria-label="Оформление и вывод"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" />
+            </svg>
+          </button>
           <button id="trialExit" title="Открыть полный редактор · Esc">
             <svg viewBox="0 0 24 24">
               <path d="M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10" />
@@ -1083,6 +1111,7 @@
           <div class="modeSwitch">
             <button id="trialReactions">Отклики</button
             ><button id="trialMotions">Эффекты</button>
+            <button id="mixTab" aria-pressed="false">Конструктор</button>
           </div>
           <button id="trialAll" aria-expanded="false"></button>
           <input
@@ -1093,12 +1122,62 @@
             hidden
           />
           <div class="push"></div>
+          <div id="mixBanks" hidden>
+            <button id="mixA" title="Вариант A">A</button>
+            <button id="mixB" title="Вариант B">B</button>
+            <button id="mixCopy" title="Скопировать в соседний вариант">
+              A → B
+            </button>
+          </div>
           <button id="trialBlack">
             <svg viewBox="0 0 24 24">
               <path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg
             >Погасить
           </button>
         </div>
+        <section id="mixPanel" hidden aria-label="Компоненты отклика">
+          <div id="mixRail">
+            <div id="mixTracks"></div>
+            <button id="mixAdd" title="Добавить отклик">＋ Добавить</button>
+          </div>
+          <div id="mixTools">
+            <select id="mixEffect" aria-label="Отклик"></select>
+            <input id="mixColor" type="color" aria-label="Цвет отклика" />
+            <label
+              >Скорость<output></output
+              ><input id="mixSpeed" type="range" min="0" max="100"
+            /></label>
+            <label
+              >Задержка<output></output
+              ><input id="mixDelay" type="range" min="0" max="2000" step="10"
+            /></label>
+            <label
+              >Длительность<output></output
+              ><input
+                id="mixDuration"
+                type="range"
+                min="100"
+                max="5000"
+                step="50"
+            /></label>
+            <button
+              id="mixEnable"
+              aria-label="Включить или выключить отклик"
+            ></button>
+            <button
+              id="mixRemove"
+              title="Удалить отклик"
+              aria-label="Удалить отклик"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M3 6h18M10 3h4M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+              </svg>
+            </button>
+          </div>
+          <div id="mixEmpty" hidden>
+            Добавьте первый отклик на тёмное полотно.
+          </div>
+        </section>
         <div id="trialChoices"></div>
         <div id="trialOptions" hidden>
           <div id="trialSwatches" aria-label="Цвет">
@@ -1146,6 +1225,16 @@
           >
             Настроить
           </button>
+          <div id="mixLibrary" hidden>
+            <button
+              id="mixStar"
+              title="Сохранить в избранное"
+              aria-label="Сохранить в избранное"
+            >
+              ☆
+            </button>
+            <button id="mixBrowse">Мои миксы</button>
+          </div>
           <div class="push"></div>
           <button
             class="primary"
@@ -1156,6 +1245,70 @@
           </button>
         </div>
       </div>
+    </dialog>
+    <dialog id="outputDialog" class="pro">
+      <div class="line">
+        <h2>Оформление и вывод</h2>
+        <div class="push"></div>
+        <button data-close>Готово</button>
+      </div>
+      <div id="finishes" class="line"></div>
+      <label
+        >Частота обновления<select id="refreshRate">
+          <option value="20">20 Гц</option>
+          <option value="30">30 Гц</option>
+          <option value="60">60 Гц</option>
+        </select></label
+      >
+      <label
+        >Насыщенность<input
+          id="saturation"
+          type="range"
+          min="0"
+          max="170"
+          value="100" /><output></output
+      ></label>
+      <label
+        >Гамма<input
+          id="gamma"
+          type="range"
+          min="60"
+          max="220"
+          value="100"
+          step="5" /><output></output
+      ></label>
+      <label
+        >Вторая клавиатура<select id="pairFlow">
+          <option value="0">Синхронно</option>
+          <option value="150">Волна · 150 мс</option>
+          <option value="350">Волна · 350 мс</option>
+          <option value="650">Волна · 650 мс</option>
+        </select></label
+      >
+      <small
+        >Частота зависит от экрана и USB. Вторую клавиатуру можно подключить в
+        студии редактора.</small
+      >
+      <button id="qualityReset">Сбросить параметры вывода</button>
+    </dialog>
+    <dialog id="mixDialog" class="pro">
+      <div class="line">
+        <h2>Мои миксы</h2>
+        <div class="push"></div>
+        <button data-close>Готово</button>
+      </div>
+      <div class="line">
+        <button id="mixImport">Импорт JSON</button
+        ><button id="mixExport">Экспорт текущего</button>
+        <input
+          id="mixFile"
+          type="file"
+          accept=".json,application/json"
+          hidden
+        />
+      </div>
+      <div id="mixGrid"></div>
+      <small id="mixNotice" role="status"></small>
     </dialog>
     <script src="engine.js"></script>
     <script src="gallery.js"></script>
@@ -1170,6 +1323,7 @@
     <script src="lab.js"></script>
     <script src="trial.js"></script>
     <script src="atelier.js"></script>
+    <script src="mix.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

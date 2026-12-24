@@ -1,0 +1,381 @@
+/* The deck keeps the board visible while editing a response. */
+body[data-finish] #trial .simpleNav {
+  background: var(--paper);
+}
+body[data-finish] #trial .simpleWidth {
+  width: min(1240px, 94%);
+}
+body[data-finish] #trialStage {
+  background:
+    radial-gradient(
+      ellipse at 50% 20%,
+      color-mix(in srgb, var(--bed), var(--ink) 13%),
+      transparent 74%
+    ),
+    var(--bed);
+}
+#trial .wordmark svg {
+  stroke: var(--hot);
+  width: 29px;
+  height: 29px;
+}
+#trial .stageLine {
+  min-width: 0;
+}
+#trial #trialTitle {
+  font-size: clamp(16px, 1.45vw, 22px);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#trialDevice {
+  flex-shrink: 0;
+}
+#trial #trialQuality {
+  border-color: transparent;
+  border-radius: 50%;
+  min-width: 36px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+}
+#trial #trialQuality:hover {
+  border-color: var(--stroke);
+}
+#trial .trialPanel {
+  padding-block: clamp(10px, 1.8vh, 22px);
+  gap: clamp(9px, 1.5vh, 16px);
+}
+#trial #trialChoices:not(.expanded) button[data-mode] {
+  height: clamp(76px, 10vh, 100px);
+  justify-content: center;
+}
+#trial .modeSwitch button {
+  font-weight: 580;
+  letter-spacing: -0.015em;
+  min-width: 0;
+  padding: 7px 16px;
+}
+#trial .modeSwitch button[aria-pressed="true"] {
+  color: var(--hot);
+  background: var(--selected);
+}
+#trial .trialFooter {
+  min-height: 37px;
+}
+#trial #trialSave {
+  border: 0;
+  border-radius: 10px;
+  padding-inline: 20px;
+}
+#trial :is(#mixBanks, #mixLibrary, #mixRail, #mixTracks, #mixTools) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#trial #mixBanks {
+  gap: 4px;
+  padding-right: 12px;
+  border-right: 1px solid var(--stroke);
+}
+#trial :is(#mixA, #mixB, #mixCopy) {
+  min-height: 30px;
+  font-size: 12px;
+  padding: 6px 11px;
+  font-variant-numeric: tabular-nums;
+}
+#trial
+  :is(#mixBanks, #mixTracks, #mixLibrary, #mixTools)
+  button[aria-pressed="true"],
+#finishes button[aria-pressed="true"] {
+  color: var(--hot);
+  background: var(--selected);
+  border-color: color-mix(in srgb, var(--hot), transparent 40%);
+}
+#trial #mixPanel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#trial #mixRail {
+  min-height: 40px;
+}
+#trial #mixTracks {
+  max-width: 100%;
+}
+#trial #mixTracks:empty {
+  display: none;
+}
+#trial #mixTracks button {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  border-radius: 10px;
+  padding-inline: 12px;
+  background: var(--bed);
+  max-width: 230px;
+}
+#trial #mixTracks button span {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#mixTracks i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #8883;
+}
+#mixTracks .bypassed span {
+  text-decoration: line-through;
+  color: var(--caption);
+}
+#mixTracks .bypassed i {
+  opacity: 0.32;
+}
+#trial #mixAdd {
+  flex-shrink: 0;
+  border: 1px dashed var(--stroke);
+  color: var(--caption);
+}
+#trial #mixTools {
+  background: var(--bed);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  padding: 14px;
+  gap: clamp(10px, 1.75vw, 26px);
+}
+#trial #mixTools label {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 8px 4px;
+  color: var(--caption);
+  font-size: 12px;
+}
+#trial #mixTools output {
+  width: auto;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 12px;
+}
+#trial #mixTools input[type="range"] {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 4px 0;
+  min-width: 0;
+}
+#trial #mixEffect {
+  width: clamp(135px, 15vw, 210px);
+  background: var(--paper);
+  font-weight: 600;
+  min-width: 0;
+}
+#trial #mixColor {
+  background: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  border: 0;
+}
+#mixColor::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+#mixColor::-webkit-color-swatch {
+  border-radius: 9px;
+  border: 1px solid #8886;
+}
+#trial #mixEnable {
+  width: 60px;
+  padding-inline: 4px;
+}
+#trial #mixRemove {
+  display: grid;
+  place-items: center;
+  padding: 6px 9px;
+  border: 0;
+  color: var(--caption);
+}
+#trial #mixRemove:hover {
+  color: #fa654e;
+}
+#trial #mixStar {
+  font: 20px/1 system-ui;
+  padding: 6px 9px;
+}
+#trial #mixEmpty {
+  color: var(--caption);
+  font-size: 13px;
+  padding: 16px 0;
+}
+#trial .trialFooter:has(#mixLibrary:not([hidden])) {
+  gap: 12px;
+}
+#outputDialog #finishes {
+  flex-wrap: nowrap;
+}
+#finishes button {
+  flex: 1;
+}
+#outputDialog label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+#outputDialog :is(button, select),
+#mixDialog button {
+  font-size: 13px;
+}
+#outputDialog small,
+#mixDialog small {
+  line-height: 1.55;
+  color: var(--caption);
+}
+body[data-finish] #mixDialog {
+  width: min(655px, 92vw);
+}
+#mixGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 10px;
+  overflow: auto;
+  max-height: 58vh;
+}
+#mixGrid button {
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+  background: var(--bed);
+  display: grid;
+  gap: 10px;
+}
+#mixGrid button:hover {
+  border-color: var(--hot);
+}
+#mixGrid button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mixGrid canvas {
+  width: 100%;
+  max-width: 300px;
+  display: block;
+  margin: auto;
+}
+@media (min-height: 780px) and (min-width: 1300px) {
+  #trialBoard {
+    width: min(89%, 1180px, 265cqh);
+  }
+  #trialBoard.centauri {
+    width: min(89%, 1180px, 224cqh);
+  }
+}
+@media (max-width: 1090px) {
+  #trial #mixTools {
+    gap: 9px;
+    padding: 10px;
+  }
+  #trial #mixTools label,
+  #trial #mixTools output {
+    font-size: 11px;
+  }
+  #trial #mixTools label {
+    grid-template-columns: auto;
+    gap: 3px;
+  }
+  #trial #mixTools output {
+    text-align: left;
+  }
+  #trial .modeSwitch button {
+    padding-inline: 10px;
+  }
+  #trial #trialSearch {
+    width: 145px;
+  }
+  #trial .simpleNav > .simpleWidth {
+    gap: 6px;
+  }
+  #trial .trialTabs {
+    gap: 7px;
+  }
+  #trial #mixEffect {
+    width: 135px;
+    padding-inline: 6px;
+  }
+  #trial #mixTracks button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  #trial #trialSave {
+    padding-inline: 12px;
+  }
+  #trial .trialFooter:has(#mixLibrary:not([hidden])) input {
+    width: 125px;
+  }
+}
+@media (max-height: 700px) {
+  #trial:has(#mixPanel:not([hidden])) #trialStage {
+    min-height: 232px;
+  }
+  #trial #mixPanel {
+    gap: 6px;
+  }
+  #trial #mixTools {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 790px) {
+  #trial .simpleWidth {
+    width: 96%;
+  }
+  #trial .wordmark {
+    font-size: 0;
+    gap: 0;
+    margin-right: 0;
+  }
+  #trial #mixTools,
+  #trial #mixRail,
+  #trial #mixTracks,
+  #trial .trialFooter,
+  #trial .trialTabs {
+    flex-wrap: wrap;
+  }
+  #trial #mixTools label {
+    min-width: 92px;
+  }
+  #trial #mixBanks {
+    padding-right: 0;
+    border: 0;
+  }
+  #trial .trialTabs > .push {
+    display: none;
+  }
+  #trial .modeSwitch button {
+    padding-inline: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mixPanel:not([hidden]),
+  #trialOptions:not([hidden]) {
+    animation: appear 0.16s ease-out;
+  }
+}

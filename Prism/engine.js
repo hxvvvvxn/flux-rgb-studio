@@ -567,7 +567,67 @@ function kineticColor(s, l, now, hits, base) {
   const tint = s.accentRGB || mix(palette(s.rgb, hue), [255, 255, 255], white);
   return mix(base, tint, clamp((strength * (s.power ?? 100)) / 100));
 }
+// Timing belongs to a layer. The motion beneath its reaction uses the original clock.
+// Reuse the same event window for all LEDs sampled in the same frame.
+const timingCache = new WeakMap();
+function responseWindow(s, seconds, hits) {
+  const delay = (s.delayMs || 0) / 1000,
+    duration = (s.durationMs || 0) / 1000;
+  let memo = timingCache.get(hits);
+  if (!memo || memo.seconds !== seconds || memo.size !== hits.length) {
+    memo = { seconds, size: hits.length, windows: new Map() };
+    timingCache.set(hits, memo);
+  }
+  const key = [delay, duration, s.trigger].join("/");
+  if (memo.windows.has(key)) return memo.windows.get(key);
+  const now = seconds - delay,
+    active = [],
+    tails = [];
+  for (const h of hits) {
+    const span = contactWindow(h, s.trigger, now);
+    if (!span) continue;
+    const age = now - span.start;
+    if (duration && age >= duration) continue;
+    const fade = Math.min(0.32, duration * 0.38);
+    if (duration && age > duration - fade) {
+      const t = clamp((duration - age) / fade);
+      tails.push({ hit: h, weight: t * t * (3 - 2 * t) });
+    } else active.push(h);
+  }
+  const view = { now, active, tails };
+  memo.windows.set(key, view);
+  return view;
+}
 function color(s, l, id, seconds, hits) {
+  if (
+    !(s.delayMs || s.durationMs) ||
+    !hits.length ||
+    !(s.react || s.fx === 10 || s.fx === 11)
+  )
+    return rawColor(s, l, id, seconds, hits);
+  const { now, active, tails } = responseWindow(s, seconds, hits);
+  const base = s.only ? null : rawColor(s, l, id, seconds, []);
+  const layer = s.only ? s : { ...s, only: true };
+  let light = active.length ? rawColor(layer, l, id, now, active) : [0, 0, 0];
+  // A fading chord may use a partner only while that contact is still in the window.
+  for (const { hit, weight } of tails) {
+    const events = [hit];
+    if ([35, 38, 39].includes(s.react)) {
+      const index = hits.indexOf(hit);
+      const partner = hits[index - 1];
+      if (
+        partner &&
+        (active.includes(partner) || tails.some((t) => t.hit === partner))
+      )
+        events.unshift(partner);
+    }
+    const rgb = rawColor(layer, l, id, now, events);
+    for (let j = 0; j < 3; j++)
+      light[j] = Math.max(light[j], Math.round(rgb[j] * weight));
+  }
+  return s.only ? light : composite(base, light, "screen", 100);
+}
+function rawColor(s, l, id, seconds, hits) {
   const t = seconds * (s.speed / 180) * (s.reverse ? -1 : 1),
     x = l.x - (s.center?.[0] ?? 8),
     y = l.y - (s.center?.[1] ?? 2.5),

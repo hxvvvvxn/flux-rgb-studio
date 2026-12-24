@@ -115,6 +115,8 @@ function composeAt(i, override = null, onBase = false) {
       continue;
     const next = prepare({
       ...s,
+      delayMs: layer.delayMs || 0,
+      durationMs: layer.durationMs || 0,
       speed: (s.speed * (layer.rate ?? 100)) / 100,
       angle: s.angle + (layer.rotation ?? 0),
       reverse: !!s.reverse !== !!layer.rev,
