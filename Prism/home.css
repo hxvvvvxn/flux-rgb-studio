@@ -804,3 +804,88 @@ body.atHome {
 #home .areaName input {
   color: var(--ink);
 }
+#home #hCompare {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#home #hCompare button {
+  min-height: 26px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+#home #hCompare b {
+  font-weight: 700;
+}
+#home #hCompare span {
+  max-width: clamp(72px, 8vw, 140px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home #hCompareDone {
+  background: transparent;
+}
+#home .compareCopy {
+  background: var(--selected);
+  color: var(--hot);
+  border-color: var(--hot);
+}
+#home .compareSwatch {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  width: 100%;
+  gap: 3px;
+}
+#home .compareSwatch i {
+  height: 11px;
+  background: var(--stroke);
+  border-radius: 3px;
+}
+#home .hLine {
+  cursor: pointer;
+  padding: 9px 5px;
+}
+#home .hLine.inspected {
+  background: color-mix(in srgb, var(--selected), transparent 40%);
+  border-radius: 9px;
+}
+#home .hLine .layerMark {
+  position: relative;
+  min-height: 32px;
+  width: 32px;
+  border-radius: 9px;
+  padding: 0;
+  flex: none;
+}
+#home .layerMark:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 5px;
+  background: var(--layerColors, var(--stroke));
+}
+#home .hNow {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  #home #hCompare span {
+    max-width: 68px;
+  }
+  #home .hLine button:not(.layerMark) {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 740px) {
+  #home #hCompare button {
+    padding-block: 3px;
+    min-height: 24px;
+  }
+}
+@media (max-width: 820px) {
+  #home #hCompare span {
+    display: none;
+  }
+}

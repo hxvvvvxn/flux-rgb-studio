@@ -1028,10 +1028,32 @@ function homeShellPanel(root, side) {
 }
 function homeLayersPanel(root, side) {
   const p = profile();
+  const inspected = p.stack.includes(home.inspected)
+    ? home.inspected
+    : p.stack[p.active];
   add(root, "strong", "Сверху вниз · " + p.stack.length + " / " + limitLayers);
   for (const [i, l] of [...p.stack.entries()].reverse()) {
     const row = add(root, "div", "", "hLine");
     areaHint(row, l);
+    row.classList.toggle("inspected", l === inspected);
+    const selectLayer = () => {
+      if (solo() && solo() !== l) endLayerSolo();
+      home.inspected = l;
+      homeSync();
+      $("hDetails").scrollTop = 0;
+    };
+    const mark = homeButton(row, "", selectLayer, l === inspected, "layerMark");
+    mark.ariaLabel = "Параметры слоя " + l.name;
+    const style = l.pixels.find(Boolean);
+    if (style)
+      mark.style.setProperty(
+        "--layerColors",
+        style.accent ||
+          "linear-gradient(125deg," + style.colors.join(",") + ")",
+      );
+    row.onclick = (e) => {
+      if (!e.target.closest("button")) selectLayer();
+    };
     const names = [
       ...homeDescribe(l.pixels, false),
       ...homeDescribe(l.pixels, true),
@@ -1067,10 +1089,14 @@ function homeLayersPanel(root, side) {
     homeButton(
       row,
       l.enabled ? "Вкл." : "Выкл.",
-      () => homeEdit(() => (l.enabled = !l.enabled)),
+      () => {
+        endLayerSolo();
+        homeEdit(() => (l.enabled = !l.enabled));
+      },
       l.enabled,
     ).disabled = !!l.locked;
     const act = (op) => {
+      endLayerSolo();
       p.active = i;
       stackAction(op);
     };
@@ -1086,8 +1112,6 @@ function homeLayersPanel(root, side) {
         l.name;
       b.disabled = !!l.locked || blocked;
     }
-    if (l.locked)
-      homeButton(row, "Снять защиту", () => homeEdit(() => (l.locked = false)));
   }
   add(
     root,
@@ -1095,6 +1119,7 @@ function homeLayersPanel(root, side) {
     "Фон · " +
       (p.background ? homeNames(homeDescribe(p.settings, false)) : "Выкл."),
   );
+  if (inspected) return layerInspector(side, inspected);
   const links = homeGroup(side, "Добавить на клавиатуру");
   for (const page of ["light", "response", "ink"])
     homeButton(links, homePages[page][0], () => homePage(page));
@@ -1117,7 +1142,14 @@ function homeCopy() {
 function homeProfilesPanel(root, side) {
   const list = add(root, "div", "", "hProfiles");
   profiles.forEach((p, i) => {
-    const b = homeButton(list, "", () => switchProfile(i), i === current);
+    const b = homeButton(
+      list,
+      "",
+      () => {
+        if (i !== current) switchProfile(i);
+      },
+      i === current,
+    );
     add(b, "b", $("profile").options[i].textContent);
     add(
       b,
@@ -1181,6 +1213,7 @@ function homeDevicePanel(root, side) {
   homeButton(side, "Настроить корпус", () => homePage("shell"));
 }
 function homePage(page) {
+  endLayerSolo();
   homeBrushEnd();
   home.picking = null;
   home.routing = null;
@@ -1192,6 +1225,7 @@ function homePage(page) {
 }
 function homeSync(reset = false) {
   if (!home.open) return;
+  compareBar();
   const p = profile(),
     layer = homeTarget(),
     ink = homeInk();
@@ -1267,11 +1301,13 @@ function homeSync(reset = false) {
       home.routing === "source"
         ? "Выберите клавиши запуска"
         : "Выберите клавиши подсветки";
+  if (solo()) $("hState").textContent = "Только слой · " + solo().name;
   $("hStored").textContent = $("storage").textContent;
   if (home.quiet) return;
   areaOutline(null);
   $("home").dataset.page = home.page;
-  $("hTitle").textContent = homePages[home.page][0];
+  $("hTitle").textContent =
+    home.page === "compare" ? "Сравнение" : homePages[home.page][0];
   for (const b of $("hNav").children)
     b.setAttribute("aria-pressed", b.dataset.page === home.page);
   const root = $("hLibrary"),
@@ -1316,6 +1352,7 @@ function homeSync(reset = false) {
       layers: homeLayersPanel,
       profiles: homeProfilesPanel,
       device: homeDevicePanel,
+      compare: comparePanel,
     })[home.page](root, side);
   root.scrollTop = reset ? 0 : y;
   side.scrollTop = reset ? 0 : z;
@@ -1326,6 +1363,7 @@ function homeBlank() {
   homePage("light");
 }
 function homePro() {
+  endLayerSolo();
   homeBrushEnd();
   areaOutline(null);
   for (const k of board.keys)
@@ -1368,6 +1406,15 @@ function homeShow() {
   homePage(home.page);
 }
 function homeKey(e) {
+  if (e.code === "Escape" && home.page === "compare") {
+    compareExitPage();
+    return;
+  }
+  if (e.code === "Escape" && solo()) {
+    endLayerSolo();
+    homeSync();
+    return;
+  }
   if (home.picking && e.code === "Escape") {
     areaCancel();
     return;

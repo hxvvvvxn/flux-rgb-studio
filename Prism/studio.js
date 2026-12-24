@@ -102,8 +102,7 @@ function visible(i, top = profile().stack.length - 1) {
 function compile(i) {
   compiled[i] = composeAt(i);
 }
-function composeAt(i, override = null, onBase = false) {
-  const p = profile();
+function composeAt(i, override = null, onBase = false, p = profile()) {
   let cfg =
     p.background && !solo()
       ? prepare(onBase && override ? override : p.settings[i])

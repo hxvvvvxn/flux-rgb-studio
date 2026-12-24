@@ -151,7 +151,7 @@ function store() {
   try {
     localStorage.setItem(
       bankStorage(key()),
-      JSON.stringify({ profiles, current, slots }),
+      JSON.stringify({ profiles, current, slots, comparison: comparison || undefined }),
     );
     lastStoreOK = true;
     $("storage").textContent = "Сохранено локально";
@@ -191,6 +191,7 @@ function load() {
   );
   profiles = [fresh()];
   current = 0;
+  readComparison(null);
   try {
     storageBlocked = false;
     const saved =
@@ -207,6 +208,7 @@ function load() {
     if (obj && Number.isInteger(obj.current) && obj.profiles[obj.current]) {
       profiles = obj.profiles.map((p) => validate(p));
       current = obj.current;
+      readComparison(obj.comparison);
       if (Array.isArray(obj.slots) && obj.slots.length === 5)
         slots = obj.slots.map((i) =>
           Number.isInteger(i) && profiles[i] ? i : null,
@@ -263,6 +265,8 @@ function refresh() {
   homeSync();
 }
 function switchProfile(i) {
+  compareBeforeSwitch(i);
+  home.inspected=null;
   home.isolate=false;home.selectedResponse=null;resetArea();
   closeZoneFocus();
   beginFade();
@@ -291,11 +295,13 @@ function switchProfile(i) {
   $("profile").value = i;
   $("ontoLayer").checked = false;
   showSlots();
+  compareAfterSwitch();
   selected = new Set(all);
   refresh();
 }
 function snapshot() {
   return { state: structuredClone(profile()), tool, ids: [...selected],
+    inspected:profile().stack.indexOf(home.inspected),
     area:profile().stack.indexOf(home.area),
     response:profile().stack.indexOf(home.selectedResponse) };
 }
@@ -317,6 +323,7 @@ function restore(from, to) {
   scrub = false;
   profiles[current] = entry.state;
   home.picking=null;
+  home.inspected=profile().stack[entry.inspected]||null;
   home.area=profile().stack[entry.area]||null;
   home.selectedResponse=profile().stack[entry.response]||null;
   tool = entry.tool;
@@ -1105,6 +1112,7 @@ $("files").onclick = () => {
 $("del").onclick = () => {
   if (profiles.length > 1 && confirm("Удалить «" + profile().name + "»?")) {
     slots = slots.map((n) => (n === current ? null : n > current ? n - 1 : n));
+    readComparison(null);
     profiles.splice(current, 1);
     switchProfile(0);
     $("menu").close();

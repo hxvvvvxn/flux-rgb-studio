@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>PRISM Studio · 2.3</title>
+    <title>PRISM Studio · 2.4</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 34'%3E%3Cpath d='M3 30 18 4l15 26H14l4-7h4l-4-7-8 14' stroke='%23ff9367' stroke-width='3.5' fill='none'/%3E%3C/svg%3E"
@@ -7145,12 +7145,97 @@ body.atHome {
 #home .areaName input {
   color: var(--ink);
 }
+#home #hCompare {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#home #hCompare button {
+  min-height: 26px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+#home #hCompare b {
+  font-weight: 700;
+}
+#home #hCompare span {
+  max-width: clamp(72px, 8vw, 140px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home #hCompareDone {
+  background: transparent;
+}
+#home .compareCopy {
+  background: var(--selected);
+  color: var(--hot);
+  border-color: var(--hot);
+}
+#home .compareSwatch {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  width: 100%;
+  gap: 3px;
+}
+#home .compareSwatch i {
+  height: 11px;
+  background: var(--stroke);
+  border-radius: 3px;
+}
+#home .hLine {
+  cursor: pointer;
+  padding: 9px 5px;
+}
+#home .hLine.inspected {
+  background: color-mix(in srgb, var(--selected), transparent 40%);
+  border-radius: 9px;
+}
+#home .hLine .layerMark {
+  position: relative;
+  min-height: 32px;
+  width: 32px;
+  border-radius: 9px;
+  padding: 0;
+  flex: none;
+}
+#home .layerMark:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 5px;
+  background: var(--layerColors, var(--stroke));
+}
+#home .hNow {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  #home #hCompare span {
+    max-width: 68px;
+  }
+  #home .hLine button:not(.layerMark) {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 740px) {
+  #home #hCompare button {
+    padding-block: 3px;
+    min-height: 24px;
+  }
+}
+@media (max-width: 820px) {
+  #home #hCompare span {
+    display: none;
+  }
+}
 </style>
   </head>
   <body>
     <div id="home" hidden>
       <div id="hBar">
-        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.3</small></div>
+        <div id="hBrand"><svg viewBox="0 0 36 34"><path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14"/></svg>PRISM <small>2.4</small></div>
         <button id="hModel"></button><span id="hLink"></span>
         <button id="hUndo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4"/></svg></button>
         <button id="hRedo" aria-label="Повторить"><svg viewBox="0 0 24 24"><path d="m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h4"/></svg></button>
@@ -7165,7 +7250,7 @@ body.atHome {
       <div id="hStage">
         <div id="hSurface"><div id="hBoard"></div></div>
         <div id="hStrip">
-          <span id="hState"></span><button hidden id="hRecover">Включить клавиши</button>
+          <div id="hCompare" aria-label="Сравнение профилей"></div><span id="hState"></span><button hidden id="hRecover">Включить клавиши</button>
           <label>Общая яркость <input id="hMaster" type="range" min="0" max="100"/><output id="hValue"></output></label>
         </div>
       </div>
@@ -7186,7 +7271,7 @@ body.atHome {
         >
           <path d="M3 30 18 4l15 26H14l4-7h4l-4-7-8 14" />
         </svg>
-        <b class="brand">PRISM</b><span class="tag">STUDIO 2.3</span>
+        <b class="brand">PRISM</b><span class="tag">STUDIO 2.4</span>
 
         <div class="divider"></div>
         <select id="model" aria-label="Модель">
@@ -7833,7 +7918,7 @@ body.atHome {
         <span id="hint"></span>
         <div class="push"></div>
         <span id="where"></span><span id="storage">Автосохранение</span
-        ><small>PRISM · 2.3</small>
+        ><small>PRISM · 2.4</small>
       </div>
     </main>
     <dialog id="naming">
@@ -8144,7 +8229,7 @@ body.atHome {
           <button id="checkUpdate">Проверить GitHub</button
           ><button id="openUpdate" hidden>Скачать ZIP</button>
         </div>
-        <small id="updateStatus" role="status">PRISM 2.3 · Windows x64</small>
+        <small id="updateStatus" role="status">PRISM 2.4 · Windows x64</small>
       </details>
       <div id="gamePanel" hidden>
         <h3>Профили приложений</h3>
@@ -10689,8 +10774,7 @@ function visible(i, top = profile().stack.length - 1) {
 function compile(i) {
   compiled[i] = composeAt(i);
 }
-function composeAt(i, override = null, onBase = false) {
-  const p = profile();
+function composeAt(i, override = null, onBase = false, p = profile()) {
   let cfg =
     p.background && !solo()
       ? prepare(onBase && override ? override : p.settings[i])
@@ -12229,6 +12313,10 @@ function outputRGB(l, i, cfg, events) {
     return [0, 0, 0];
   const zone = caseStyles[caseZones.indexOf(l.zone)];
   if (zone?.mode === "off") return [0, 0, 0];
+  if(home.open && soloLayer && solo()) {
+    if(board.lamps[i]!==l)return darkPixel;
+    return renderPixel(cfg,i,events).map(v=>Math.round(v*p.master/100));
+  }
   if (home.sample) {
     if (l.zone !== "Клавиши") return darkPixel;
     return renderPixel(home.sample[i], i, events).map(v=>Math.round(v*p.master/100));
@@ -14237,7 +14325,7 @@ function setupSystem() {
       const version = await pc.system("update");
       status.textContent = version
         ? "Доступна версия " + version
-        : "PRISM 2.3 · последняя версия";
+        : "PRISM 2.4 · последняя версия";
       $("openUpdate").hidden = !version;
       $("studioOpen").classList.toggle("available", !!version);
     } catch {
@@ -16675,6 +16763,293 @@ function setupZones() {
 </script>
     <script>"use strict";
 
+// Both sides are ordinary profiles, so exiting comparison never discards edits.
+// The bank remembers just two indices. Undo histories stay in RAM.
+let comparison = null;
+const compareHistory = new Map();
+function readComparison(pair) {
+  compareHistory.clear();
+  comparison =
+    Array.isArray(pair) &&
+    pair.length === 2 &&
+    pair[0] !== pair[1] &&
+    pair.includes(current) &&
+    pair.every((i) => Number.isInteger(i) && i >= 0 && profiles[i])
+      ? pair
+      : null;
+}
+function compareBeforeSwitch(index) {
+  if (!comparison) return;
+  if (!comparison.includes(index)) {
+    readComparison(null);
+    return;
+  }
+  if (current !== index && historyStack)
+    compareHistory.set(current, {
+      historyStack,
+      redoStack,
+      area: home.area,
+      response: home.selectedResponse,
+    });
+}
+function compareAfterSwitch() {
+  const saved = compareHistory.get(current);
+  if (!comparison || !saved) return;
+  historyStack = saved.historyStack;
+  redoStack = saved.redoStack;
+  home.area = saved.area;
+  home.selectedResponse = saved.response;
+  compareHistory.delete(current);
+}
+function compareExitPage() {
+  const page = home.beforeCompare || "light";
+  home.beforeCompare = null;
+  homePage(page);
+}
+function compareStart(index) {
+  if (home.stroke || index === current) return;
+  const duplicate = index == null;
+  if (duplicate) {
+    const base = profile().name.slice(0, 40) + " · B";
+    let name = base;
+    for (let n = 2; profiles.some((other) => other.name === name); n++)
+      name = base + " " + n;
+    profiles.push({ ...structuredClone(profile()), name, workbench: false });
+    index = profiles.length - 1;
+  }
+  readComparison([current, index]);
+  if (duplicate) {
+    // Refuse to start a new copy if it cannot be saved on this device.
+    store();
+    if (!lastStoreOK) {
+      profiles.pop();
+      readComparison(null);
+      store();
+      homeNote("Недостаточно места для копии. Выберите готовый профиль.");
+      return;
+    }
+  }
+  switchProfile(index);
+  fadeFrom = null;
+  compareExitPage();
+}
+function compareCard(root, i) {
+  const p = profiles[i];
+  const b = homeButton(root, "", () => compareStart(i), false, "compareCard");
+  add(b, "b", $("profile").options[i].textContent);
+  add(
+    b,
+    "small",
+    p.blackout
+      ? "Свет выключен"
+      : (p.piece || "Слоёв · " + p.stack.length) + "  /  " + p.master + "%",
+  );
+  const strip = add(b, "span", "", "compareSwatch");
+
+  for (const k of board.keys.filter((k) => /^Key[QWERTYUIOP]$/.test(k.code))) {
+    const i = k.ids[0];
+    const cfg = composeAt(i, null, false, p);
+    const rgb =
+      p.blackout ||
+      !p.master ||
+      p.offKeys?.includes(i) ||
+      p.disabled.includes("Клавиши")
+        ? darkPixel
+        : renderPixel(cfg, i, []).map((v) => Math.round((v * p.master) / 100));
+    const chip = add(strip, "i");
+    if (rgb.some(Boolean))
+      chip.style.backgroundColor = "rgb(" + rgb.join(",") + ")";
+  }
+}
+function comparePanel(root, side) {
+  add(root, "strong", "B · Выберите второй вариант", "hNow");
+  const list = add(root, "div", "", "hProfiles");
+  const copy = homeButton(
+    list,
+    "",
+    () => compareStart(null),
+    null,
+    "compareCopy",
+  );
+  add(copy, "b", "+ Копия для правок");
+  add(copy, "small", "Сохранить оригинал в A");
+  copy.disabled = storageBlocked;
+  profiles.forEach((p, i) => {
+    if (i !== current) compareCard(list, i);
+  });
+  add(side, "strong", "A · " + profile().name, "hNow");
+  add(
+    side,
+    "p",
+    "Кнопки A и B переключают подсветку на макете и по USB. Правки сохраняются в выбранном профиле. У каждого своя отмена.",
+  );
+  homeButton(side, "Отмена", compareExitPage);
+}
+function compareBar() {
+  const root = $("hCompare");
+  const signature = JSON.stringify([
+    comparison,
+    current,
+    comparison?.map((i) => profiles[i].name),
+    home.page === "compare",
+  ]);
+  if (root.signature === signature) return;
+  root.signature = signature;
+  root.replaceChildren();
+  if (!comparison) {
+    const choosing = home.page === "compare";
+    homeButton(root, choosing ? "Отмена" : "Сравнить", () => {
+      if (choosing) return compareExitPage();
+      home.beforeCompare = home.page;
+      homePage("compare");
+    });
+    return;
+  }
+  comparison.forEach((i, n) => {
+    const label = n === 0 ? "A" : "B";
+    const b = homeButton(
+      root,
+      "",
+      () => {
+        if (home.stroke || current === i) return;
+        switchProfile(i);
+        fadeFrom = null;
+      },
+      i === current,
+    );
+    add(b, "b", label);
+    add(b, "span", profiles[i].name);
+    b.ariaLabel = label + " · " + profiles[i].name;
+    b.dataset.variant = label;
+  });
+  const finish = homeButton(root, "Готово", () => {
+    readComparison(null);
+    store();
+    homeSync();
+    homeNote("Оба профиля сохранены");
+    if (!lastStoreOK)
+      homeNote("Не удалось сохранить. Экспортируйте профили в JSON.");
+  });
+  finish.id = "hCompareDone";
+}
+function endLayerSolo() {
+  if (!soloLayer) return;
+  soloLayer = null;
+  hits = [];
+  clearPressed();
+  all.forEach(compile);
+}
+function layerInspector(root, layer) {
+  const p = profile();
+  add(root, "strong", layer.name, "hNow");
+  const actions = add(root, "div", "", "hOptions");
+  homeButton(
+    actions,
+    solo() === layer ? "Все слои" : "Только слой",
+    () => {
+      if (solo() === layer) endLayerSolo();
+      else {
+        soloLayer = layer;
+        clearPressed();
+        hits = [];
+        fadeFrom = null;
+        all.forEach(compile);
+      }
+      homeSync();
+    },
+    solo() === layer,
+  ).disabled = !layer.pixels.some(Boolean);
+  homeButton(
+    actions,
+    layer.locked ? "Снять защиту" : "Защитить",
+    () => homeEdit(() => (layer.locked = !layer.locked)),
+    !!layer.locked,
+  );
+  if (comparison) {
+    const targetLetter = current === comparison[0] ? "B" : "A";
+    homeButton(actions, "Копировать в " + targetLetter, () =>
+      copyComparedLayer(layer),
+    );
+  }
+  if (layer.locked) {
+    add(root, "p", "Слой защищён от изменения.");
+    return;
+  }
+  homeRange(root, "Непрозрачность", layer.opacity ?? 100, (value, first) => {
+    homeEdit(
+      () => {
+        layer.opacity = value;
+      },
+      first,
+      false,
+    );
+  });
+  const row = homeGroup(root, "Наложение");
+  for (const option of $("layerBlend").options) {
+    homeButton(
+      row,
+      option.value ? option.textContent : "Авто",
+      () =>
+        homeEdit(() => {
+          if (option.value) layer.blend = option.value;
+          else delete layer.blend;
+        }),
+      (layer.blend ?? "") === option.value,
+    );
+  }
+  homeButton(root, "Дублировать слой", () => {
+    if (!homeGuard(null)) return;
+    endLayerSolo();
+    homeEdit(() => {
+      const index = p.stack.indexOf(layer) + 1;
+      const copy = structuredClone(layer);
+      copy.name = layer.name.slice(0, 30) + " · копия";
+      if (copy.role === "paint") copy.role = "zone";
+      p.stack.splice(index, 0, copy);
+      p.active = index;
+      home.inspected = copy;
+    });
+  }).disabled = p.stack.length >= limitLayers;
+}
+
+// Copy through the destination's normal history. Never replace its existing
+// paint or change its USB map, power, muted keys, or the source profile.
+function copyComparedLayer(layer) {
+  if (!comparison || !profile().stack.includes(layer) || home.stroke) return;
+  const destination = comparison.find((i) => i !== current);
+  const target = profiles[destination];
+  if (target.stack.length >= limitLayers)
+    return homeNote("В другом профиле заняты все восемь слоёв.");
+  const copy = structuredClone(layer);
+  const exists = (name) => target.stack.some((l) => l.name === name);
+  for (let n = 2; exists(copy.name); n++)
+    copy.name = layer.name.slice(0, 34) + " · " + n;
+  if (copy.role === "paint" && target.stack.some((l) => l.role === "paint"))
+    copy.role = "zone";
+  const source = comparison[0] === current ? "A" : "B";
+  switchProfile(destination);
+  homeEdit((p) => {
+    const firstResponse = p.stack.findIndex(homePure);
+    const at =
+      homePure(copy) || firstResponse === -1 ? p.stack.length : firstResponse;
+    p.stack.splice(at, 0, copy);
+    p.active = at;
+    home.inspected = copy;
+    if (homePure(copy)) home.selectedResponse = copy;
+    else if (isArea(copy)) home.area = copy;
+  });
+  $("hLibrary")
+    .querySelector(".inspected")
+    ?.scrollIntoView({ block: "nearest" });
+  homeNote(
+    lastStoreOK
+      ? "Слой из " + source + " добавлен · Ctrl+Z отменяет"
+      : "Недостаточно места. Сохраните профиль в JSON.",
+  );
+}
+</script>
+    <script>"use strict";
+
 // The selection is temporary. Create a normal, sparse profile layer only when
 // the user selects an effect. Cancel and navigation never consume a layer.
 const areaGroups = [
@@ -18104,10 +18479,32 @@ function homeShellPanel(root, side) {
 }
 function homeLayersPanel(root, side) {
   const p = profile();
+  const inspected = p.stack.includes(home.inspected)
+    ? home.inspected
+    : p.stack[p.active];
   add(root, "strong", "Сверху вниз · " + p.stack.length + " / " + limitLayers);
   for (const [i, l] of [...p.stack.entries()].reverse()) {
     const row = add(root, "div", "", "hLine");
     areaHint(row, l);
+    row.classList.toggle("inspected", l === inspected);
+    const selectLayer = () => {
+      if (solo() && solo() !== l) endLayerSolo();
+      home.inspected = l;
+      homeSync();
+      $("hDetails").scrollTop = 0;
+    };
+    const mark = homeButton(row, "", selectLayer, l === inspected, "layerMark");
+    mark.ariaLabel = "Параметры слоя " + l.name;
+    const style = l.pixels.find(Boolean);
+    if (style)
+      mark.style.setProperty(
+        "--layerColors",
+        style.accent ||
+          "linear-gradient(125deg," + style.colors.join(",") + ")",
+      );
+    row.onclick = (e) => {
+      if (!e.target.closest("button")) selectLayer();
+    };
     const names = [
       ...homeDescribe(l.pixels, false),
       ...homeDescribe(l.pixels, true),
@@ -18143,10 +18540,14 @@ function homeLayersPanel(root, side) {
     homeButton(
       row,
       l.enabled ? "Вкл." : "Выкл.",
-      () => homeEdit(() => (l.enabled = !l.enabled)),
+      () => {
+        endLayerSolo();
+        homeEdit(() => (l.enabled = !l.enabled));
+      },
       l.enabled,
     ).disabled = !!l.locked;
     const act = (op) => {
+      endLayerSolo();
       p.active = i;
       stackAction(op);
     };
@@ -18162,8 +18563,6 @@ function homeLayersPanel(root, side) {
         l.name;
       b.disabled = !!l.locked || blocked;
     }
-    if (l.locked)
-      homeButton(row, "Снять защиту", () => homeEdit(() => (l.locked = false)));
   }
   add(
     root,
@@ -18171,6 +18570,7 @@ function homeLayersPanel(root, side) {
     "Фон · " +
       (p.background ? homeNames(homeDescribe(p.settings, false)) : "Выкл."),
   );
+  if (inspected) return layerInspector(side, inspected);
   const links = homeGroup(side, "Добавить на клавиатуру");
   for (const page of ["light", "response", "ink"])
     homeButton(links, homePages[page][0], () => homePage(page));
@@ -18193,7 +18593,14 @@ function homeCopy() {
 function homeProfilesPanel(root, side) {
   const list = add(root, "div", "", "hProfiles");
   profiles.forEach((p, i) => {
-    const b = homeButton(list, "", () => switchProfile(i), i === current);
+    const b = homeButton(
+      list,
+      "",
+      () => {
+        if (i !== current) switchProfile(i);
+      },
+      i === current,
+    );
     add(b, "b", $("profile").options[i].textContent);
     add(
       b,
@@ -18257,6 +18664,7 @@ function homeDevicePanel(root, side) {
   homeButton(side, "Настроить корпус", () => homePage("shell"));
 }
 function homePage(page) {
+  endLayerSolo();
   homeBrushEnd();
   home.picking = null;
   home.routing = null;
@@ -18268,6 +18676,7 @@ function homePage(page) {
 }
 function homeSync(reset = false) {
   if (!home.open) return;
+  compareBar();
   const p = profile(),
     layer = homeTarget(),
     ink = homeInk();
@@ -18343,11 +18752,13 @@ function homeSync(reset = false) {
       home.routing === "source"
         ? "Выберите клавиши запуска"
         : "Выберите клавиши подсветки";
+  if (solo()) $("hState").textContent = "Только слой · " + solo().name;
   $("hStored").textContent = $("storage").textContent;
   if (home.quiet) return;
   areaOutline(null);
   $("home").dataset.page = home.page;
-  $("hTitle").textContent = homePages[home.page][0];
+  $("hTitle").textContent =
+    home.page === "compare" ? "Сравнение" : homePages[home.page][0];
   for (const b of $("hNav").children)
     b.setAttribute("aria-pressed", b.dataset.page === home.page);
   const root = $("hLibrary"),
@@ -18392,6 +18803,7 @@ function homeSync(reset = false) {
       layers: homeLayersPanel,
       profiles: homeProfilesPanel,
       device: homeDevicePanel,
+      compare: comparePanel,
     })[home.page](root, side);
   root.scrollTop = reset ? 0 : y;
   side.scrollTop = reset ? 0 : z;
@@ -18402,6 +18814,7 @@ function homeBlank() {
   homePage("light");
 }
 function homePro() {
+  endLayerSolo();
   homeBrushEnd();
   areaOutline(null);
   for (const k of board.keys)
@@ -18444,6 +18857,15 @@ function homeShow() {
   homePage(home.page);
 }
 function homeKey(e) {
+  if (e.code === "Escape" && home.page === "compare") {
+    compareExitPage();
+    return;
+  }
+  if (e.code === "Escape" && solo()) {
+    endLayerSolo();
+    homeSync();
+    return;
+  }
   if (home.picking && e.code === "Escape") {
     areaCancel();
     return;
@@ -18715,7 +19137,7 @@ function store() {
   try {
     localStorage.setItem(
       bankStorage(key()),
-      JSON.stringify({ profiles, current, slots }),
+      JSON.stringify({ profiles, current, slots, comparison: comparison || undefined }),
     );
     lastStoreOK = true;
     $("storage").textContent = "Сохранено локально";
@@ -18755,6 +19177,7 @@ function load() {
   );
   profiles = [fresh()];
   current = 0;
+  readComparison(null);
   try {
     storageBlocked = false;
     const saved =
@@ -18771,6 +19194,7 @@ function load() {
     if (obj && Number.isInteger(obj.current) && obj.profiles[obj.current]) {
       profiles = obj.profiles.map((p) => validate(p));
       current = obj.current;
+      readComparison(obj.comparison);
       if (Array.isArray(obj.slots) && obj.slots.length === 5)
         slots = obj.slots.map((i) =>
           Number.isInteger(i) && profiles[i] ? i : null,
@@ -18827,6 +19251,8 @@ function refresh() {
   homeSync();
 }
 function switchProfile(i) {
+  compareBeforeSwitch(i);
+  home.inspected=null;
   home.isolate=false;home.selectedResponse=null;resetArea();
   closeZoneFocus();
   beginFade();
@@ -18855,11 +19281,13 @@ function switchProfile(i) {
   $("profile").value = i;
   $("ontoLayer").checked = false;
   showSlots();
+  compareAfterSwitch();
   selected = new Set(all);
   refresh();
 }
 function snapshot() {
   return { state: structuredClone(profile()), tool, ids: [...selected],
+    inspected:profile().stack.indexOf(home.inspected),
     area:profile().stack.indexOf(home.area),
     response:profile().stack.indexOf(home.selectedResponse) };
 }
@@ -18881,6 +19309,7 @@ function restore(from, to) {
   scrub = false;
   profiles[current] = entry.state;
   home.picking=null;
+  home.inspected=profile().stack[entry.inspected]||null;
   home.area=profile().stack[entry.area]||null;
   home.selectedResponse=profile().stack[entry.response]||null;
   tool = entry.tool;
@@ -19669,6 +20098,7 @@ $("files").onclick = () => {
 $("del").onclick = () => {
   if (profiles.length > 1 && confirm("Удалить «" + profile().name + "»?")) {
     slots = slots.map((n) => (n === current ? null : n > current ? n - 1 : n));
+    readComparison(null);
     profiles.splice(current, 1);
     switchProfile(0);
     $("menu").close();

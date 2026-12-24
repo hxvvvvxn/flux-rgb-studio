@@ -18,6 +18,6 @@ mv "$dest/electron.exe" "$dest/Prism.exe"
 cp native/package.json native/*.cjs Prism.html prism.ico "$dest/resources/app/"
 cp README.md "$dest"
 "${ZIG:-zig}" cc -target x86_64-windows-gnu -Os -s native/foreground.c -luser32 -o "$dest/resources/app/foreground.exe"
-(cd "$dir" && zip -q -r Prism-2.3-Standalone-x64.zip PRISM)
-mv "$dir/Prism-2.3-Standalone-x64.zip" "$cache/"
-echo "$cache/Prism-2.3-Standalone-x64.zip"
+(cd "$dir" && zip -q -r Prism-2.4-Standalone-x64.zip PRISM)
+mv "$dir/Prism-2.4-Standalone-x64.zip" "$cache/"
+echo "$cache/Prism-2.4-Standalone-x64.zip"
